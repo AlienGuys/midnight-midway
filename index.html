@@ -547,6 +547,127 @@
   }
   #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+  /* ========== PHASE 1: CHAPTER CARD, BRANCHING DIALOGUE, SELFIE & FINGERPRINT SEAL ========== */
+  #chapterBanner {
+    position: fixed; inset: 0; z-index: 7500; pointer-events: none;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(circle, rgba(16,8,24,0.82), rgba(4,2,8,0.94));
+    opacity: 0; transition: opacity 0.65s ease;
+    text-align: center; padding: 20px;
+  }
+  #chapterBanner.show { opacity: 1; }
+  .chap-kicker {
+    font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.3em;
+    color: var(--teal-ghost); text-transform: uppercase; margin-bottom: 8px;
+  }
+  .chap-title {
+    font-family: var(--font-display); font-size: clamp(1.5rem, 5.5vw, 3.1rem);
+    color: var(--gold-bright); text-shadow: 0 0 24px rgba(224,179,84,0.65), 0 4px 16px #000;
+  }
+  .chap-sub {
+    font-style: italic; font-size: clamp(0.95rem, 2.4vw, 1.2rem);
+    color: var(--parchment); margin-top: 8px; opacity: 0.88;
+  }
+
+  /* Interactive Branching Dialogue Box */
+  #dialogueBox {
+    position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%);
+    width: min(760px, 94vw); z-index: 480;
+    display: none; flex-direction: column; gap: 10px;
+    background: linear-gradient(165deg, rgba(24,13,32,0.97), rgba(11,6,16,0.98));
+    border: 2px solid var(--gold); border-radius: 14px;
+    padding: 14px 16px;
+    box-shadow: 0 18px 55px rgba(0,0,0,0.9), 0 0 28px rgba(168,28,46,0.35);
+    animation: fadeIn 0.22s ease;
+  }
+  #dialogueBox.open { display: flex; }
+  .dlg-top { display: flex; gap: 14px; align-items: flex-start; }
+  .dlg-portrait {
+    width: 74px; height: 74px; flex-shrink: 0; border-radius: 12px;
+    border: 2px solid var(--gold); background: #120819;
+    overflow: hidden; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 16px rgba(224,179,84,0.28);
+  }
+  .dlg-portrait img { width: 100%; height: 100%; object-fit: cover; }
+  .dlg-body { flex: 1; min-width: 0; }
+  .dlg-speaker {
+    font-family: var(--font-title); font-size: 0.82rem; letter-spacing: 0.14em;
+    color: var(--gold-bright); text-transform: uppercase; margin-bottom: 4px;
+  }
+  .dlg-text {
+    font-size: clamp(0.98rem, 2.5vw, 1.12rem); line-height: 1.5; color: var(--parchment);
+    min-height: 46px; cursor: pointer;
+  }
+  .dlg-choices {
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end;
+    border-top: 1px dashed rgba(224,179,84,0.28); padding-top: 10px;
+  }
+  .dlg-choice-btn {
+    background: linear-gradient(180deg, #32163b, #1a0b22);
+    border: 1.5px solid rgba(224,179,84,0.6); border-radius: 8px;
+    color: var(--gold-bright); padding: 8px 14px;
+    font-family: var(--font-title); font-size: 0.78rem; font-weight: 700;
+    cursor: pointer; transition: 0.16s; text-align: left;
+  }
+  .dlg-choice-btn:hover { background: #5a1529; border-color: #fff0bd; transform: translateY(-2px); }
+
+  /* Selfie Camera & Fingerprint Seal Inside Contract */
+  .identity-grid {
+    display: grid; grid-template-columns: 150px 1fr; gap: 14px; align-items: center;
+    background: rgba(91,13,23,0.09); border: 1.5px dashed #8a5c28;
+    border-radius: 10px; padding: 12px; margin: 10px 0 12px;
+  }
+  @media (max-width: 560px) { .identity-grid { grid-template-columns: 1fr; justify-items: center; text-align: center; } }
+  .photo-frame {
+    width: 132px; height: 148px; border-radius: 8px;
+    background: #1d1216; border: 3px solid #6b4317;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.4), inset 0 0 22px rgba(0,0,0,0.7);
+    position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;
+  }
+  .photo-frame video, .photo-frame canvas, .photo-frame img {
+    width: 100%; height: 100%; object-fit: cover;
+  }
+  .photo-frame video { transform: scaleX(-1); filter: sepia(0.75) contrast(1.18) brightness(0.88); }
+  .photo-stamp {
+    position: absolute; bottom: 4px; left: 0; right: 0; text-align: center;
+    font-family: var(--font-mono); font-size: 0.62rem; font-weight: 700;
+    color: #ffe08a; background: rgba(20,8,12,0.72); padding: 2px 0; letter-spacing: 0.12em;
+  }
+  .avatar-picks { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .avatar-chip {
+    background: rgba(255,250,235,0.75); border: 1.5px solid #8a5c28; color: #3c1c0b;
+    border-radius: 6px; padding: 5px 9px; font-size: 0.78rem; font-weight: 700;
+    cursor: pointer; font-family: var(--font-title);
+  }
+  .avatar-chip.active { background: #6e0b18; color: #ffe8b0; border-color: #6e0b18; }
+
+  /* Hold-to-Stamp Fingerprint Wax Seal */
+  .fp-wrap { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+  .fp-pad {
+    width: 96px; height: 96px; border-radius: 50%; position: relative;
+    background: radial-gradient(circle at 35% 30%, #b82035, #520712 80%);
+    border: 3px solid #d4a359; cursor: pointer; touch-action: none;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 8px 22px rgba(91,13,23,0.6), inset 0 0 18px rgba(0,0,0,0.5);
+    transition: transform 0.15s, box-shadow 0.2s;
+  }
+  .fp-pad.holding {
+    transform: scale(0.95);
+    box-shadow: 0 0 32px rgba(255, 65, 95, 0.9), inset 0 0 22px rgba(255,215,120,0.4);
+  }
+  .fp-pad svg.ring { position: absolute; inset: -5px; width: 106px; height: 106px; transform: rotate(-90deg); pointer-events: none; }
+  .fp-pad svg.ridges { width: 58px; height: 58px; pointer-events: none; opacity: 0.85; transition: opacity 0.2s, filter 0.2s; }
+  .fp-pad.holding svg.ridges { opacity: 1; filter: drop-shadow(0 0 6px #ffe08a); }
+  .fp-hint { font-family: var(--font-mono); font-size: 0.68rem; color: #5b0d17; font-weight: 700; text-align: center; max-width: 155px; }
+
+  /* HUD Selfie Mini Avatar */
+  .hud-avatar {
+    width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--gold-bright);
+    overflow: hidden; background: #26122c; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center; font-size: 0.85rem;
+  }
+  .hud-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
   ::-webkit-scrollbar { width: 7px; height: 7px; }
   ::-webkit-scrollbar-track { background: #0d0713; }
   ::-webkit-scrollbar-thumb { background: #5a3c28; border-radius: 4px; }
@@ -557,6 +678,21 @@
 <div id="glitchOverlay"></div>
 <div id="goldFlash"></div>
 <div id="toast"></div>
+<div id="chapterBanner">
+  <div class="chap-kicker" id="chapKicker">PROLOGUE • 23:55</div>
+  <div class="chap-title" id="chapTitle">THE LAST BUS STOP</div>
+  <div class="chap-sub" id="chapSub">Kabut dingin turun di halte yang kosong...</div>
+</div>
+<div id="dialogueBox">
+  <div class="dlg-top">
+    <div class="dlg-portrait" id="dlgPortrait"></div>
+    <div class="dlg-body">
+      <div class="dlg-speaker" id="dlgSpeaker">Viktor Moreau</div>
+      <div class="dlg-text" id="dlgText" onclick="skipDialogueTyping()"></div>
+    </div>
+  </div>
+  <div class="dlg-choices" id="dlgChoices"></div>
+</div>
 <div id="curtain">
   <div class="curtain-half curtain-left"></div>
   <div class="curtain-half curtain-right"></div>
@@ -632,9 +768,51 @@
         </li>
       </ul>
 
+      <div class="identity-grid">
+        <div class="photo-frame" id="selfieFrame">
+          <video id="selfieVideo" autoplay playsinline muted style="display:none;"></video>
+          <canvas id="selfieCanvas" width="220" height="248" style="display:none;"></canvas>
+          <div id="selfiePlaceholder" style="font-size:3.1rem;">🕯️</div>
+          <div class="photo-stamp">VISITOR #014</div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:7px; width:100%;">
+          <strong style="font-family:var(--font-title); font-size:0.86rem; color:#5b0d17;">
+            📸 Potret Pengunjung #014 (Muncul di Dialog &amp; Escape Pass!)
+          </strong>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button type="button" class="btn btn-sm" id="openCamBtn" onclick="toggleSelfieCamera()" style="padding:7px 12px;">📸 Buka Kamera Selfie</button>
+            <button type="button" class="btn btn-gold btn-sm" id="snapSelfieBtn" onclick="captureSelfie()" style="display:none; padding:7px 12px;">✨ Jepret Foto!</button>
+            <label class="btn btn-ghost btn-sm" style="padding:7px 11px; color:#2b1208; background:rgba(255,250,235,0.85); border-color:#7c5222; cursor:pointer;">
+              📁 Upload Foto
+              <input type="file" accept="image/*" style="display:none;" onchange="handlePhotoUpload(event)">
+            </label>
+          </div>
+          <div class="avatar-picks">
+            <button type="button" class="avatar-chip active" onclick="pickFallbackAvatar('🕯️', this)">🕯️ Pengelana</button>
+            <button type="button" class="avatar-chip" onclick="pickFallbackAvatar('🎭', this)">🎭 Bertopeng</button>
+            <button type="button" class="avatar-chip" onclick="pickFallbackAvatar('🦉', this)">🦉 Detektif</button>
+          </div>
+        </div>
+      </div>
+
       <div class="sign-row">
         <input id="playerNameInput" class="name-input" type="text" maxlength="26" placeholder="Ketik Namamu (Pengunjung #014)...">
-        <button class="wax-btn" onclick="signContract()">🕯️ CAP STEMPEL &amp; MASUK</button>
+        <div class="fp-wrap">
+          <div id="fingerprintPad" class="fp-pad" title="Tahan untuk Cap Sidik Jari">
+            <svg class="ring" viewBox="0 0 106 106">
+              <circle cx="53" cy="53" r="48" fill="none" stroke="rgba(255,224,138,0.22)" stroke-width="5"/>
+              <circle id="fpProgressCircle" cx="53" cy="53" r="48" fill="none" stroke="#ffe08a" stroke-width="5" stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="301.6"/>
+            </svg>
+            <svg class="ridges" viewBox="0 0 64 64" fill="none" stroke="#ffe8b0" stroke-width="2.4" stroke-linecap="round">
+              <path d="M18 38 C16 24, 24 14, 32 14 C40 14, 48 22, 46 36"/>
+              <path d="M23 44 C21 30, 25 20, 32 20 C39 20, 43 28, 41 42"/>
+              <path d="M28 48 C27 36, 28 26, 32 26 C36 26, 37 35, 36 46"/>
+              <path d="M14 32 C13 18, 22 9, 32 9 C42 9, 51 17, 50 32"/>
+              <path d="M32 32 L32 50"/>
+            </svg>
+          </div>
+          <div id="fpHintText" class="fp-hint">👆 TAHAN SIDIK JARI<br>(1 detik untuk cap segel!)</div>
+        </div>
       </div>
     </div>
   </div>
@@ -646,7 +824,7 @@
 
   <div class="hud-bar">
     <div class="hud-group">
-      <div class="hud-pill clock">🕰️ <span id="hudClock">23:55</span></div>
+      <div class="hud-pill clock"><span class="hud-avatar" id="hudAvatar">🕯️</span> 🕰️ <span id="hudClock">23:55</span></div>
       <div class="hud-pill">🎟️ <span id="hudLives">♥♥♥</span></div>
       <div class="hud-pill">🗝️ <span id="hudKeys">0/3</span></div>
       <div class="hud-pill">🔍 <span id="hudHints">1</span></div>
@@ -840,9 +1018,13 @@
       Menu navigasi cepat untuk meninjau langsung seluruh 4 unsur pembelajaran di dalam game (Tujuan, Materi &amp; Lab Maya, Latihan Soal PG A–E, dan Refleksi Zoltar):
     </p>
     <div class="nav-grid">
+      <button class="nav-tile" onclick="quickJump('world0')">
+        <strong>🌧️ Prologue: Halte Bus (World 0)</strong>
+        <span>Mainkan adegan pembuka 2.5D &amp; dialog Viktor</span>
+      </button>
       <button class="nav-tile" onclick="quickJump('contract')">
-        <strong>1. Tujuan Pembelajaran</strong>
-        <span>Kontrak Masuk Karnaval (Prolog Ringmaster)</span>
+        <strong>1. Tujuan Pembelajaran + Selfie &amp; Sidik Jari</strong>
+        <span>Kontrak Masuk Karnaval (Unsur 1)</span>
       </button>
       <button class="nav-tile" onclick="quickJump('map')">
         <strong>🗺️ Peta Karnaval 2D</strong>
@@ -1109,7 +1291,7 @@ const MUSIC = {
     const s = STATE.screen;
     if (s === 'endingScreen') return STATE.bossDefeated ? 'dawn' : 'calm';
     if (s === 'boothScreen') return (STATE.currentBooth && STATE.currentBooth.isBoss) ? 'boss' : 'booth';
-    if (s === 'mapScreen') return 'map';
+    if (s === 'mapScreen') return STATE.currentWorld === 'world0' ? 'title' : 'map';
     return 'title';
   },
 
@@ -1195,30 +1377,47 @@ function toggleAudio() {
 /* ============================================================================
    2. STATE, PERSISTENCE & 12 VERIFIED MATH QUESTIONS (PG A-E)
 ============================================================================ */
-const SAVE_KEY = 'midnight_midway_save_v2';
+const SAVE_KEY = 'midnight_midway_save_v3';
 const STATE = {
   playerName: 'Pengunjung #014',
+  playerPhoto: null,
+  playerAvatar: '🕯️',
+  currentWorld: 'world0',
+  world0Stage: 0,
+  storyFlags: {},
   lives: 3, maxLives: 3, hints: 1,
   score: 0, combo: 0, maxCombo: 0,
   totalAnswered: 0, totalCorrect: 0,
   keys: [false, false, false],
   boothCleared: [false, false, false],
+  solvedQuestions: {},
+  bossSolved: [false, false, false],
   bossDefeated: false,
   loreFound: [false, false, false],
   currentBooth: null, qIndex: 0,
   answeredCurrent: false, lastAnswerCorrect: false, hintUsedOnCurrent: false,
+  teacherDemo: false,
   stars: [4, 4, 4],
   screen: 'titleScreen'
 };
 
 function saveProgress() {
+  if (STATE.teacherDemo) return; // Isolate Teacher Demo Mode from overwriting student's save!
   try {
     const data = {
-      playerName: STATE.playerName, lives: STATE.lives, hints: STATE.hints,
-      score: STATE.score, combo: STATE.combo, maxCombo: STATE.maxCombo,
+      playerName: STATE.playerName, playerPhoto: STATE.playerPhoto, playerAvatar: STATE.playerAvatar,
+      currentWorld: STATE.currentWorld, world0Stage: STATE.world0Stage, storyFlags: STATE.storyFlags,
+      lives: STATE.lives, hints: STATE.hints, score: STATE.score, combo: STATE.combo, maxCombo: STATE.maxCombo,
       totalAnswered: STATE.totalAnswered, totalCorrect: STATE.totalCorrect,
       keys: STATE.keys, boothCleared: STATE.boothCleared,
-      bossDefeated: STATE.bossDefeated, loreFound: STATE.loreFound, stars: STATE.stars
+      solvedQuestions: STATE.solvedQuestions, bossSolved: STATE.bossSolved,
+      bossDefeated: STATE.bossDefeated, loreFound: STATE.loreFound, stars: STATE.stars,
+      playerX: typeof PLAYER !== 'undefined' ? PLAYER.x : 540,
+      playerY: typeof PLAYER !== 'undefined' ? PLAYER.y : 635,
+      playerFacing: typeof PLAYER !== 'undefined' ? PLAYER.facing : -Math.PI/2,
+      savedScreen: STATE.screen,
+      currentBoothId: STATE.currentBooth ? STATE.currentBooth.id : null,
+      qIndex: STATE.qIndex
     };
     localStorage.setItem(SAVE_KEY, JSON.stringify(data));
   } catch (e) {}
@@ -1227,18 +1426,66 @@ function saveProgress() {
 function checkSavedGame() {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
-    if (raw) document.getElementById('continueSaveBtn').style.display = 'inline-flex';
-  } catch (e) {}
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === 'object' && Array.isArray(parsed.keys)) {
+      document.getElementById('continueSaveBtn').style.display = 'inline-flex';
+    }
+  } catch (e) {
+    try { localStorage.removeItem(SAVE_KEY); } catch(err) {}
+  }
 }
 
 function resumeSavedGame() {
+  let saved = null;
   try {
     const raw = localStorage.getItem(SAVE_KEY);
-    if (raw) Object.assign(STATE, JSON.parse(raw));
-  } catch (e) {}
+    if (raw) saved = JSON.parse(raw);
+  } catch (e) {
+    showToast('⚠️ Data simpanan rusak — memulai sesi baru.');
+    startPrologue();
+    return;
+  }
+  if (!saved || typeof saved !== 'object') { startPrologue(); return; }
+
+  STATE.teacherDemo = false;
+  if (typeof saved.playerName === 'string') STATE.playerName = saved.playerName;
+  STATE.playerPhoto = typeof saved.playerPhoto === 'string' ? saved.playerPhoto : null;
+  STATE.playerAvatar = typeof saved.playerAvatar === 'string' ? saved.playerAvatar : '🕯️';
+  STATE.currentWorld = (saved.currentWorld === 'world0' || saved.currentWorld === 'midway') ? saved.currentWorld : 'midway';
+  STATE.world0Stage = Number.isInteger(saved.world0Stage) ? saved.world0Stage : 0;
+  STATE.storyFlags = (saved.storyFlags && typeof saved.storyFlags === 'object') ? saved.storyFlags : {};
+  STATE.lives = Number.isFinite(saved.lives) ? Math.max(1, Math.min(STATE.maxLives, saved.lives)) : 3;
+  STATE.hints = Number.isFinite(saved.hints) ? Math.max(0, saved.hints) : 1;
+  STATE.score = Number.isFinite(saved.score) ? saved.score : 0;
+  STATE.combo = Number.isFinite(saved.combo) ? saved.combo : 0;
+  STATE.maxCombo = Number.isFinite(saved.maxCombo) ? saved.maxCombo : 0;
+  STATE.totalAnswered = Number.isFinite(saved.totalAnswered) ? saved.totalAnswered : 0;
+  STATE.totalCorrect = Number.isFinite(saved.totalCorrect) ? saved.totalCorrect : 0;
+  if (Array.isArray(saved.keys) && saved.keys.length === 3) STATE.keys = saved.keys.map(Boolean);
+  if (Array.isArray(saved.boothCleared) && saved.boothCleared.length === 3) STATE.boothCleared = saved.boothCleared.map(Boolean);
+  if (Array.isArray(saved.bossSolved) && saved.bossSolved.length === 3) STATE.bossSolved = saved.bossSolved.map(Boolean);
+  if (Array.isArray(saved.loreFound) && saved.loreFound.length === 3) STATE.loreFound = saved.loreFound.map(Boolean);
+  if (Array.isArray(saved.stars) && saved.stars.length === 3) STATE.stars = saved.stars.map(n => Math.max(1, Math.min(5, +n || 4)));
+  STATE.solvedQuestions = (saved.solvedQuestions && typeof saved.solvedQuestions === 'object') ? saved.solvedQuestions : {};
+  STATE.bossDefeated = Boolean(saved.bossDefeated && STATE.keys.every(Boolean) && STATE.bossSolved.every(Boolean));
+
+  if (Number.isFinite(saved.playerX) && Number.isFinite(saved.playerY)) {
+    PLAYER.x = Math.max(58, Math.min(WORLD.w - 58, saved.playerX));
+    PLAYER.y = Math.max(125, Math.min(WORLD.h - 66, saved.playerY));
+    PLAYER.facing = Number.isFinite(saved.playerFacing) ? saved.playerFacing : -Math.PI/2;
+  }
+
   SFX.init(); SFX.startMusic(); SFX.playKey();
   showToast(`🕯️ Selamat datang kembali, ${STATE.playerName}!`);
-  transitionTo('mapScreen', () => { updateHUD(); resizeMap(); });
+
+  // Restore exact booth & question index if saved mid-challenge!
+  if (saved.savedScreen === 'boothScreen' && Number.isInteger(saved.currentBoothId) && BOOTHS[saved.currentBoothId]) {
+    const resumeQ = Number.isInteger(saved.qIndex) ? Math.max(0, Math.min(BOOTHS[saved.currentBoothId].questions.length - 1, saved.qIndex)) : 0;
+    enterBooth(saved.currentBoothId, resumeQ);
+  } else {
+    transitionTo('mapScreen', () => { updateHUD(); resizeMap(); });
+  }
 }
 
 function resetAndReload() {
@@ -1352,7 +1599,7 @@ const BOOTHS = [
       { title: '1. Kejadian Saling Lepas (ATAU, tanpa irisan)', formula: 'P(A ∪ B) = P(A) + P(B)', desc: 'Dua kejadian tidak mungkin terjadi bersamaan (irisan = 0). Contoh: jumlah dadu 4 ATAU 10.' },
       { title: '2. Kejadian Tidak Saling Lepas (ATAU, ada irisan)', formula: 'P(A ∪ B) = P(A) + P(B) − P(A ∩ B)', desc: 'Bisa terjadi bersamaan! Harus dikurangi irisannya agar tidak terhitung ganda (misal: As Merah ada 2 kartu).' },
       { title: '3. Kejadian Saling Bebas (DAN, tidak saling memengaruhi)', formula: 'P(A ∩ B) = P(A) × P(B)', desc: 'Hasil kejadian pertama tidak mengubah peluang kejadian kedua (lempar dadu DAN ambil bola, atau dengan pengembalian).' },
-      { title: '4. Kejadian Bersyarat (DAN, TANPA pengembalian)', formula: 'P(A ∩ B) = P(A) × P(B | A)', desc: 'Kejadian pertama mengubah sisa ruang sampel! Jika 1 bola diambil tanpa pengembalian, total bola berkurang 1.' }
+      { title: '4. Kejadian Bersyarat — Definisi Umum & Penerapan', formula: 'P(B | A) = P(A ∩ B) / P(A)  (P(A) > 0)   ⇔   P(A ∩ B) = P(A) × P(B | A)', desc: 'Peluang terjadinya B dengan syarat A sudah terjadi. Salah satu contoh penerapannya di karnaval adalah mengambil 2 bola TANPA pengembalian (isi kotak berkurang 1 setelah pengambilan pertama!).' }
     ],
     questions: [
       {
@@ -1448,6 +1695,7 @@ function transitionTo(screenId, onMid) {
   isTransitioning = true;
   clearTimeout(boothExitTimer);
   clearInputs();
+  camZoom = 1; camZoomTarget = 1; camFocusX = null; camFocusY = null;
   const c = document.getElementById('curtain');
   c.classList.add('closed');
   setTimeout(() => {
@@ -1455,6 +1703,7 @@ function transitionTo(screenId, onMid) {
     document.getElementById(screenId).classList.add('active');
     STATE.screen = screenId;
     if (onMid) onMid();
+    saveProgress();
     setTimeout(() => { c.classList.remove('closed'); isTransitioning = false; }, 120);
   }, 450);
 }
@@ -1476,6 +1725,11 @@ function updateHUD() {
   document.getElementById('boothLives').textContent = hearts;
   document.getElementById('boothHints').textContent = STATE.hints;
 
+  const hudAv = document.getElementById('hudAvatar');
+  if (hudAv) {
+    hudAv.innerHTML = STATE.playerPhoto ? `<img src="${STATE.playerPhoto}" alt="P14">` : STATE.playerAvatar;
+  }
+
   const comboPill = document.getElementById('hudComboPill');
   if (STATE.combo >= 2) {
     comboPill.style.display = 'inline-flex';
@@ -1485,7 +1739,11 @@ function updateHUD() {
   }
 
   const obj = document.getElementById('mapObjective');
-  if (STATE.bossDefeated) {
+  if (STATE.currentWorld === 'world0') {
+    obj.textContent = STATE.world0Stage === 0
+      ? '🌧️ 23:55 • Periksa benda kuningan berkilau di aspal dekat halte bus...'
+      : '🕯️ Gerbang Midnight Midway muncul! Temui Viktor Moreau di depan gerbang!';
+  } else if (STATE.bossDefeated) {
     obj.textContent = '✨ Kutukan patah! Kunjungi Mesin Zoltar di Selatan untuk Refleksi & Escape Pass!';
   } else if (keysCount === 3) {
     obj.textContent = '🔥 3 Kunci terkumpul! Rantai Big Top hancur — hadapi Ringmaster di Utara!';
@@ -1586,30 +1844,363 @@ function updateHUD() {
 })();
 
 /* ============================================================================
-   5. PROLOGUE & CONTRACT
+   5. PHASE 1: CHAPTER CARDS, BRANCHING DIALOGUE, SELFIE CAM & FINGERPRINT SEAL
 ============================================================================ */
+function showChapterCard(kicker, title, sub, dur = 2400) {
+  const b = document.getElementById('chapterBanner');
+  document.getElementById('chapKicker').textContent = kicker;
+  document.getElementById('chapTitle').textContent = title;
+  document.getElementById('chapSub').textContent = sub;
+  b.classList.add('show');
+  clearTimeout(showChapterCard._tid);
+  showChapterCard._tid = setTimeout(() => b.classList.remove('show'), dur);
+}
+
+/* ---- Portrait Factory (Includes Real-Life Vintage Selfie for Player!) ---- */
+function getPortraitHTML(who) {
+  if (who === 'player') {
+    if (STATE.playerPhoto) return `<img src="${STATE.playerPhoto}" alt="Pengunjung #014">`;
+    return `<div style="font-size:2.3rem;">${STATE.playerAvatar}</div>`;
+  }
+  if (who === 'viktor') {
+    return `<svg viewBox="0 0 80 80" width="70" height="70">
+      <rect x="20" y="6" width="40" height="24" rx="3" fill="#180814" stroke="#e0b354" stroke-width="2"/>
+      <rect x="20" y="23" width="40" height="5" fill="#a81c2e"/>
+      <ellipse cx="40" cy="31" rx="30" ry="6" fill="#240b1d" stroke="#e0b354" stroke-width="2"/>
+      <circle cx="40" cy="51" r="17" fill="#120916" stroke="#8f6b29" stroke-width="1.5"/>
+      <ellipse cx="33" cy="48" rx="4" ry="2.6" fill="#ffd97d"/><ellipse cx="47" cy="48" rx="4" ry="2.6" fill="#ffd97d"/>
+      <circle cx="47" cy="48" r="6" fill="none" stroke="#e0b354" stroke-width="1.3"/>
+      <path d="M31 58 Q40 66 49 58" fill="none" stroke="#ffd97d" stroke-width="2" stroke-linecap="round"/>
+    </svg>`;
+  }
+  if (who === 'lina') {
+    return `<svg viewBox="0 0 80 80" width="70" height="70">
+      <circle cx="40" cy="44" r="24" fill="#1b2638" stroke="#4de2c4" stroke-width="2"/>
+      <circle cx="40" cy="42" r="15" fill="#f3e5c8"/>
+      <path d="M24 38 Q40 16 56 38 Q56 26 40 20 Q24 26 24 38Z" fill="#1a1226"/>
+      <circle cx="34" cy="42" r="2.2" fill="#180c20"/><circle cx="46" cy="42" r="2.2" fill="#180c20"/>
+      <path d="M35 50 Q40 53 45 50" fill="none" stroke="#6b2838" stroke-width="1.8"/>
+    </svg>`;
+  }
+  return `<div style="font-size:2.1rem;">🎪</div>`;
+}
+
+/* ---- Interactive Branching Dialogue Engine ---- */
+const DIALOGUE = {
+  active: false, nodes: null, current: null, onDone: null, fullText: '', timer: null
+};
+
+function startDialogue(nodes, startId, onDone) {
+  if (isTransitioning) return;
+  clearInputs();
+  DIALOGUE.active = true;
+  DIALOGUE.nodes = nodes;
+  DIALOGUE.onDone = onDone || null;
+  document.getElementById('dialogueBox').classList.add('open');
+  const jz = document.getElementById('joystickZone');
+  if (jz) jz.style.display = 'none';
+  renderDialogueNode(startId);
+}
+
+function renderDialogueNode(nodeId) {
+  if (!nodeId || !DIALOGUE.nodes[nodeId]) { closeDialogue(); return; }
+  const n = DIALOGUE.nodes[nodeId];
+  DIALOGUE.current = n;
+  document.getElementById('dlgPortrait').innerHTML = getPortraitHTML(n.who || 'viktor');
+  document.getElementById('dlgSpeaker').textContent = n.who === 'player' ? `${STATE.playerName} (#014)` : (n.speaker || 'Narator');
+  const txtEl = document.getElementById('dlgText');
+  const chEl = document.getElementById('dlgChoices');
+  txtEl.textContent = '';
+  chEl.innerHTML = '';
+  DIALOGUE.fullText = n.text;
+
+  let i = 0;
+  clearInterval(DIALOGUE.timer);
+  DIALOGUE.timer = setInterval(() => {
+    txtEl.textContent += DIALOGUE.fullText[i++] || '';
+    if (i >= DIALOGUE.fullText.length) {
+      clearInterval(DIALOGUE.timer);
+      renderDialogueChoices(n);
+    }
+  }, 16);
+}
+
+function skipDialogueTyping() {
+  if (!DIALOGUE.active || !DIALOGUE.current) return;
+  clearInterval(DIALOGUE.timer);
+  document.getElementById('dlgText').textContent = DIALOGUE.fullText;
+  if (!document.getElementById('dlgChoices').children.length) renderDialogueChoices(DIALOGUE.current);
+}
+
+function renderDialogueChoices(n) {
+  const chEl = document.getElementById('dlgChoices');
+  const choices = n.choices && n.choices.length ? n.choices : [{ label: 'Lanjut →', next: n.next || null }];
+  chEl.innerHTML = '';
+  choices.forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'dlg-choice-btn';
+    btn.textContent = c.label;
+    btn.onclick = () => {
+      SFX.playClick();
+      if (c.flag) { STATE.storyFlags[c.flag] = true; saveProgress(); }
+      if (c.onPick) c.onPick();
+      if (c.next) renderDialogueNode(c.next);
+      else closeDialogue();
+    };
+    chEl.appendChild(btn);
+  });
+}
+
+function closeDialogue() {
+  clearInterval(DIALOGUE.timer);
+  DIALOGUE.active = false;
+  document.getElementById('dialogueBox').classList.remove('open');
+  const jz = document.getElementById('joystickZone');
+  if (jz) jz.style.display = 'flex';
+  const cb = DIALOGUE.onDone;
+  DIALOGUE.onDone = null;
+  if (cb) cb();
+}
+
+/* ---- Real-Life Vintage Selfie Camera & Uploader ---- */
+let selfieStream = null;
+async function toggleSelfieCamera() {
+  SFX.playClick();
+  const vid = document.getElementById('selfieVideo');
+  const snapBtn = document.getElementById('snapSelfieBtn');
+  const openBtn = document.getElementById('openCamBtn');
+  if (selfieStream) {
+    stopSelfieCamera();
+    return;
+  }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    showToast('📷 Browser tidak mendukung kamera. Gunakan Upload Foto atau Avatar!');
+    return;
+  }
+  try {
+    snapBtn.disabled = true;
+    snapBtn.textContent = '⏳ Menyiapkan Kamera...';
+    selfieStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 320, height: 320 }, audio: false });
+    vid.srcObject = selfieStream;
+    vid.style.display = 'block';
+    document.getElementById('selfieCanvas').style.display = 'none';
+    document.getElementById('selfiePlaceholder').style.display = 'none';
+    snapBtn.style.display = 'inline-flex';
+    openBtn.textContent = '✕ Tutup Kamera';
+    const markReady = () => {
+      if (!selfieStream) return;
+      snapBtn.disabled = false;
+      snapBtn.textContent = '✨ Jepret Foto!';
+    };
+    vid.onloadeddata = markReady;
+    if (vid.readyState >= 2) markReady();
+  } catch (err) {
+    stopSelfieCamera();
+    showToast('📷 Izin kamera ditolak / tidak ada webcam — pakai Upload Foto atau pilih Avatar!');
+  }
+}
+
+function stopSelfieCamera() {
+  if (selfieStream) {
+    selfieStream.getTracks().forEach(tr => tr.stop());
+    selfieStream = null;
+  }
+  const vid = document.getElementById('selfieVideo');
+  if (vid) { vid.onloadeddata = null; vid.srcObject = null; vid.style.display = 'none'; }
+  const snapBtn = document.getElementById('snapSelfieBtn');
+  if (snapBtn) { snapBtn.style.display = 'none'; snapBtn.disabled = false; snapBtn.textContent = '✨ Jepret Foto!'; }
+  const openBtn = document.getElementById('openCamBtn');
+  if (openBtn) openBtn.textContent = '📸 Buka Kamera Selfie';
+  if (!STATE.playerPhoto) document.getElementById('selfiePlaceholder').style.display = 'block';
+  else document.getElementById('selfieCanvas').style.display = 'block';
+}
+
+function applyVintagePhoto(source, mirror = false) {
+  const c = document.getElementById('selfieCanvas');
+  const ctx = c.getContext('2d');
+  const cw = c.width, ch = c.height;
+  const sw = source.videoWidth || source.naturalWidth || cw;
+  const sh = source.videoHeight || source.naturalHeight || ch;
+  const scale = Math.max(cw / sw, ch / sh);
+  const dw = sw * scale, dh = sh * scale;
+
+  ctx.save();
+  if (mirror) { ctx.translate(cw, 0); ctx.scale(-1, 1); }
+  ctx.drawImage(source, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
+  ctx.restore();
+
+  // 1928 Creepy Vintage Sepia + Contrast + Subtle Film Grain Filter
+  const img = ctx.getImageData(0, 0, cw, ch);
+  const d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const r = d[i], g = d[i+1], b = d[i+2];
+    const grain = (Math.random() - 0.5) * 18;
+    const sr = Math.min(255, Math.max(0, (r * 0.393 + g * 0.769 + b * 0.189) * 0.96 + grain));
+    const sg = Math.min(255, Math.max(0, (r * 0.349 + g * 0.686 + b * 0.168) * 0.90 + grain));
+    const sb = Math.min(255, Math.max(0, (r * 0.272 + g * 0.534 + b * 0.131) * 0.84 + grain));
+    d[i] = sr; d[i+1] = sg; d[i+2] = sb;
+  }
+  ctx.putImageData(img, 0, 0);
+
+  // Dark Gothic Vignette + Gold Corner Frame
+  const vg = ctx.createRadialGradient(cw/2, ch/2, cw*0.22, cw/2, ch/2, cw*0.75);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(18,5,10,0.68)');
+  ctx.fillStyle = vg; ctx.fillRect(0, 0, cw, ch);
+  ctx.strokeStyle = 'rgba(224,179,84,0.65)'; ctx.lineWidth = 4; ctx.strokeRect(4, 4, cw-8, ch-8);
+
+  STATE.playerPhoto = c.toDataURL('image/jpeg', 0.75);
+  c.style.display = 'block';
+  document.getElementById('selfiePlaceholder').style.display = 'none';
+  document.querySelectorAll('.avatar-chip').forEach(ch => ch.classList.remove('active'));
+  updateHUD();
+  showToast('📸 Potret Vintage Pengunjung #014 berhasil dicetak!');
+}
+
+function captureSelfie() {
+  const vid = document.getElementById('selfieVideo');
+  if (!vid || !selfieStream) return;
+  if (vid.readyState < 2 || !vid.videoWidth) {
+    showToast('⏳ Tunggu sebentar hingga kamera siap menampilkan gambar...');
+    return;
+  }
+  SFX.playStamp();
+  const gf = document.getElementById('goldFlash');
+  gf.classList.add('active'); setTimeout(() => gf.classList.remove('active'), 260);
+  applyVintagePhoto(vid, true);
+  stopSelfieCamera();
+}
+
+function handlePhotoUpload(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  stopSelfieCamera();
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => { SFX.playStamp(); applyVintagePhoto(img, false); };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function pickFallbackAvatar(icon, btn) {
+  SFX.playClick();
+  stopSelfieCamera();
+  STATE.playerPhoto = null;
+  STATE.playerAvatar = icon;
+  document.getElementById('selfieCanvas').style.display = 'none';
+  const ph = document.getElementById('selfiePlaceholder');
+  ph.textContent = icon; ph.style.display = 'block';
+  document.querySelectorAll('.avatar-chip').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  updateHUD();
+}
+
+/* ---- Interactive Hold-to-Stamp Fingerprint Wax Seal ---- */
+(function initFingerprintPad() {
+  const pad = document.getElementById('fingerprintPad');
+  const ring = document.getElementById('fpProgressCircle');
+  const hint = document.getElementById('fpHintText');
+  if (!pad || !ring) return;
+  const CIRC = 301.6;
+  let holding = false, progress = 0, rafId = null, lastTs = 0, pulseTick = 0, sealed = false;
+
+  function step(ts) {
+    if (!holding) return;
+    const dt = Math.min(0.06, (ts - lastTs) / 1000);
+    lastTs = ts;
+    progress = Math.min(1, progress + dt / 1.05);
+    ring.style.strokeDashoffset = (CIRC * (1 - progress)).toFixed(1);
+    if (++pulseTick % 8 === 0) SFX.tone(170 + progress * 340, 0.08, 'triangle', 0.07);
+    hint.textContent = `🩸 MENYEGEL... ${Math.round(progress * 100)}%`;
+
+    if (progress >= 1 && !sealed) {
+      sealed = true; holding = false;
+      pad.classList.remove('holding');
+      if (navigator.vibrate) try { navigator.vibrate([35, 30, 60]); } catch(e){}
+      hint.textContent = '✨ SEGEL SAH!';
+      signContract();
+      setTimeout(() => { sealed = false; progress = 0; ring.style.strokeDashoffset = CIRC; hint.innerHTML = '👆 TAHAN SIDIK JARI<br>(1 detik untuk cap segel!)'; }, 1200);
+      return;
+    }
+    rafId = requestAnimationFrame(step);
+  }
+
+  function startHold(e) {
+    e.preventDefault();
+    if (sealed || isTransitioning) return;
+    SFX.init(); SFX.startMusic();
+    holding = true; lastTs = performance.now(); pulseTick = 0;
+    pad.classList.add('holding');
+    try { pad.setPointerCapture(e.pointerId); } catch(err){}
+    if (navigator.vibrate) try { navigator.vibrate(15); } catch(err){}
+    rafId = requestAnimationFrame(step);
+  }
+  function stopHold() {
+    if (!holding || sealed) return;
+    holding = false;
+    cancelAnimationFrame(rafId);
+    pad.classList.remove('holding');
+    progress = 0;
+    ring.style.strokeDashoffset = CIRC;
+    hint.innerHTML = '👆 TAHAN SIDIK JARI<br>(1 detik untuk cap segel!)';
+  }
+  pad.addEventListener('pointerdown', startHold);
+  pad.addEventListener('pointerup', stopHold);
+  pad.addEventListener('pointercancel', stopHold);
+  pad.addEventListener('pointerleave', stopHold);
+})();
+
+/* ---- Prologue Entry: Spawns into Playable World 0 (Halte Bus Berkabut 23:55)! ---- */
 function startPrologue() {
-  SFX.init(); SFX.setMusicMode('midway'); SFX.startMusic(); SFX.playStamp();
+  STATE.teacherDemo = false;
+  SFX.init(); SFX.startMusic(); SFX.playStamp();
+  enterWorld0();
+}
+
+function enterWorld0() {
+  STATE.currentWorld = 'world0';
+  STATE.world0Stage = 0;
+  PLAYER.x = 270; PLAYER.y = 485; PLAYER.facing = 0;
+  transitionTo('mapScreen', () => {
+    updateHUD(); resizeMap();
+    showChapterCard('PROLOGUE • 23:55', 'THE LAST BUS STOP', 'Bus terakhir sudah berlalu… sesuatu berkilau di aspal basah.', 2600);
+  });
+}
+
+function openContractScreen() {
   transitionTo('prologueScreen', () => {
-    const text = 'Selamat datang, Pengunjung #014… Halte busmu sudah menghilang ditelan kabut pukul 23:55. Di karnavalku, semua wahana terlihat seperti nasib—padahal segalanya bisa dihitung. Tandatangani Kontrak Tujuan di bawah ini untuk membuka gerbang, dan temukan Jurnal Pengunjung #013 sebelum terlambat!';
+    const text = 'Tunjukkan wajahmu pada kamera kuningan ini, tuliskan namamu, dan TEKAN & TAHAN sidik jarimu di segel lilin merah. Begitu kontrak disahkan, gerbang Midnight Midway terbuka untukmu…';
     const el = document.getElementById('prologueDialogue');
     el.textContent = '';
+    if (STATE.playerName && STATE.playerName !== 'Pengunjung #014') {
+      document.getElementById('playerNameInput').value = STATE.playerName;
+    }
     let i = 0;
-    clearInterval(startPrologue._tid);
-    startPrologue._tid = setInterval(() => {
+    clearInterval(openContractScreen._tid);
+    openContractScreen._tid = setInterval(() => {
       el.textContent += text[i++] || '';
-      if (i >= text.length) clearInterval(startPrologue._tid);
+      if (i >= text.length) clearInterval(openContractScreen._tid);
     }, 16);
   });
 }
 
 function signContract() {
+  stopSelfieCamera();
   const val = document.getElementById('playerNameInput').value.trim();
   STATE.playerName = val || 'Pengunjung #014';
+  STATE.currentWorld = 'midway';
+  STATE.world0Stage = 2;
+  PLAYER.x = 540; PLAYER.y = 635; PLAYER.facing = -Math.PI/2;
   gateOpenAmt = 0;
   SFX.playStamp();
-  showToast(`🕯️ Kontrak disahkan untuk ${STATE.playerName}!`);
-  transitionTo('mapScreen', () => { updateHUD(); resizeMap(); });
+  const gf = document.getElementById('goldFlash');
+  gf.classList.add('active'); setTimeout(() => gf.classList.remove('active'), 420);
+  showToast(`🩸 Sidik jari disahkan untuk ${STATE.playerName}!`);
+  transitionTo('mapScreen', () => {
+    updateHUD(); resizeMap();
+    showChapterCard('CHAPTER I • 00:00', 'MIDNIGHT MIDWAY', 'Tiga distrik terkutuk menanti di balik kabut…', 2500);
+  });
 }
 
 /* ============================================================================
@@ -1684,6 +2275,10 @@ function resizeMap() {
 window.addEventListener('resize', () => { if (STATE.screen === 'mapScreen') resizeMap(); });
 
 window.addEventListener('keydown', e => {
+  if (DIALOGUE.active) {
+    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); skipDialogueTyping(); }
+    return;
+  }
   const modalOpen = !!document.querySelector('.modal-backdrop.open');
   if (modalOpen) {
     if (e.key === 'Escape') document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
@@ -1760,9 +2355,68 @@ function zoomIntoLandmark(lm, action) {
 }
 
 function triggerNearbyInteract() {
-  if (!nearbyTarget || isTransitioning) return;
+  if (!nearbyTarget || isTransitioning || DIALOGUE.active) return;
   SFX.playClick();
-  if (nearbyTarget.type === 'lore') collectLore(nearbyTarget.loreObj);
+  if (nearbyTarget.type === 'w0_shelter') {
+    startDialogue({
+      s1: {
+        who: 'player', text: 'Papan jadwal halte berkarat... "Bus Terakhir: 23:40". Jam tanganku berhenti di 23:55.',
+        choices: [
+          { label: 'Lihat ke arah jalan basah', next: 's2' },
+          { label: 'Tutup', next: null }
+        ]
+      },
+      s2: {
+        who: 'player', text: 'Tunggu—di sebelah kanan aspal ada kartu kuningan kecil yang berkilau sendiri di tengah kabut...',
+        choices: [{ label: 'Hampiri benda berkilau itu', next: null }]
+      }
+    }, 's1');
+  } else if (nearbyTarget.type === 'w0_ticket') {
+    STATE.world0Stage = 1;
+    lightningFlash = 0.72;
+    SFX.playThunder();
+    document.body.classList.add('shake');
+    setTimeout(() => document.body.classList.remove('shake'), 500);
+    updateHUD();
+    startDialogue({
+      t1: {
+        who: 'player', text: 'Sebuah tiket kuningan tua... bertuliskan: "PENGUNJUNG #014 — PINTU TERBUKA 23:55. — V. Moreau".',
+        next: 't2'
+      },
+      t2: {
+        who: 'viktor', speaker: 'Suara dari Dalam Kabut',
+        text: 'Tepat waktu sekali, Pengunjung #014… Lihat ke utara. Halte busmu sudah tiada.',
+        choices: [{ label: 'Menoleh ke arah Gerbang Besi →', next: null }]
+      }
+    }, 't1');
+  } else if (nearbyTarget.type === 'w0_viktor') {
+    startDialogue({
+      v1: {
+        who: 'viktor', speaker: 'Viktor Moreau — The Ringmaster',
+        text: 'Selamat datang di Midnight Midway, pasar malam 1928 yang tak pernah fajar. Semua wahana di sini adil… selama kau sanggup menghitung nasibmu sendiri.',
+        choices: [
+          { label: '❓ "Ke mana halte busku? Siapa kamu?"', flag: 'askedViktor', next: 'v2a' },
+          { label: '🔎 "Kenapa nomorku #014? Apa yang terjadi pada #013?"', flag: 'askedLina', next: 'v2b' },
+          { label: '⚔️ "Buka gerbangnya. Aku terima tantanganmu."', flag: 'boldEntry', next: 'v3' }
+        ]
+      },
+      v2a: {
+        who: 'viktor', speaker: 'Viktor Moreau — The Ringmaster',
+        text: 'Namaku Viktor Moreau. Halte itu hanya muncul lagi jika kau berhasil mematahkan 3 segel wahana dan menemuiku di Big Top sebelum fajar.',
+        next: 'v3'
+      },
+      v2b: {
+        who: 'viktor', speaker: 'Viktor Moreau — The Ringmaster',
+        text: 'Oh, mata yang tajam! Pengunjung #013—gadis bernama Lina—masih ada di dalam sana, meninggalkan sobekan buku matematikanya di mana-mana. Mungkin kau bisa menyelamatkannya… atau bernasib sama.',
+        next: 'v3'
+      },
+      v3: {
+        who: 'viktor', speaker: 'Viktor Moreau — The Ringmaster',
+        text: 'Sebelum gerbang besi ini berayun terbuka, abadikan potretmu dan bubuhkan cap sidik jarimu pada Kontrak Tujuan Pembelajaran kami!',
+        choices: [{ label: '📜 Buka Kontrak & Siapkan Potret #014 →', next: null }]
+      }
+    }, 'v1', () => openContractScreen());
+  } else if (nearbyTarget.type === 'lore') collectLore(nearbyTarget.loreObj);
   else if (nearbyTarget.type === 'booth') zoomIntoLandmark(nearbyTarget, () => enterBooth(nearbyTarget.boothId));
   else if (nearbyTarget.type === 'boss') {
     const keysCount = STATE.keys.filter(Boolean).length;
@@ -1808,11 +2462,17 @@ function openJournal() {
 }
 
 function getNextObjectivePoint() {
+  if (STATE.currentWorld === 'world0') {
+    return STATE.world0Stage === 0 ? { x: 735, y: 485 } : { x: 540, y: 270 };
+  }
   if (STATE.bossDefeated) return LANDMARKS[4];
   const nextBooth = [0, 1, 2].find(i => !STATE.keys[i]);
   if (nextBooth !== undefined) return LANDMARKS[nextBooth];
   return LANDMARKS[3];
 }
+
+// Rain streaks for World 0 (Halte Bus Berkabut)
+const W0_RAIN = Array.from({length: 55}, () => ({ x: Math.random()*1080, y: Math.random()*760, l: 12 + Math.random()*14 }));
 
 let mapTick = 0, stepSoundCd = 0, lastMapTime = performance.now();
 function mapLoop(now) {
@@ -1821,7 +2481,7 @@ function mapLoop(now) {
   lastMapTime = now || performance.now();
 
   if (STATE.screen !== 'mapScreen' || !mapCtx) return;
-  const modalOpen = !!document.querySelector('.modal-backdrop.open');
+  const modalOpen = !!document.querySelector('.modal-backdrop.open') || DIALOGUE.active;
 
   try {
     mapTick += 0.03 * dt;
@@ -1839,7 +2499,6 @@ function mapLoop(now) {
       if (lightningFlash > 0) lightningFlash = Math.max(0, lightningFlash - 0.025 * dt);
     }
 
-    // Wandering ghostly red balloon & drifting mist
     BALLOON.x += BALLOON.vx * dt;
     if (BALLOON.x > WORLD.w - 90 || BALLOON.x < 90) BALLOON.vx *= -1;
     MIST_CLOUDS.forEach(m => { m.x += m.sp * dt; if (m.x - m.rx > WORLD.w) m.x = -m.rx; });
@@ -1868,18 +2527,19 @@ function mapLoop(now) {
 
     if (Math.hypot(dx, dy) > 0.05) {
       let nx = Math.max(58, Math.min(WORLD.w - 58, PLAYER.x + dx * PLAYER.speed * dt));
-      let ny = Math.max(125, Math.min(WORLD.h - 66, PLAYER.y + dy * PLAYER.speed * dt));
+      let ny = Math.max(STATE.currentWorld === 'world0' ? 245 : 125, Math.min(WORLD.h - 66, PLAYER.y + dy * PLAYER.speed * dt));
 
-      // Gentle elliptical 2.5D tent footprint collision so player walks physically around/behind tents!
-      LANDMARKS.forEach(lm => {
-        const rx = lm.r * 0.72, ry = lm.r * 0.42;
-        const ex = (nx - lm.x) / rx, ey = (ny - lm.y) / ry;
-        const ed = Math.hypot(ex, ey);
-        if (ed > 0.001 && ed < 1) {
-          nx = lm.x + (ex / ed) * rx;
-          ny = lm.y + (ey / ed) * ry;
-        }
-      });
+      if (STATE.currentWorld !== 'world0') {
+        LANDMARKS.forEach(lm => {
+          const rx = lm.r * 0.72, ry = lm.r * 0.42;
+          const ex = (nx - lm.x) / rx, ey = (ny - lm.y) / ry;
+          const ed = Math.hypot(ex, ey);
+          if (ed > 0.001 && ed < 1) {
+            nx = lm.x + (ex / ed) * rx;
+            ny = lm.y + (ey / ed) * ry;
+          }
+        });
+      }
 
       PLAYER.x = nx; PLAYER.y = ny;
       PLAYER.facing = Math.atan2(dy, dx);
@@ -1892,24 +2552,39 @@ function mapLoop(now) {
       }
     }
 
-    // Nearest interactable
+    // Nearest interactable (World 0 vs Midway)
     nearbyTarget = null;
     let bestD = Infinity;
-    LANDMARKS.forEach(lm => {
-      const d = Math.hypot(PLAYER.x - lm.x, (PLAYER.y - lm.y) * 1.25);
-      if (d < lm.r + 54 && d < bestD) { bestD = d; nearbyTarget = lm; }
-    });
-    LORE_NOTES.forEach(ln => {
-      if (STATE.loreFound[ln.id]) return;
-      const d = Math.hypot(PLAYER.x - ln.x, PLAYER.y - ln.y);
-      if (d < 56 && d < bestD) { bestD = d; nearbyTarget = { type: 'lore', loreObj: ln, label: 'Ambil Sobekan Jurnal #013' }; }
-    });
+    if (STATE.currentWorld === 'world0') {
+      if (STATE.world0Stage === 0) {
+        const dTick = Math.hypot(PLAYER.x - 735, PLAYER.y - 485);
+        if (dTick < 68 && dTick < bestD) { bestD = dTick; nearbyTarget = { type: 'w0_ticket', x: 735, y: 485, r: 32 }; }
+        const dSh = Math.hypot(PLAYER.x - 290, PLAYER.y - 380);
+        if (dSh < 95 && dSh < bestD) { bestD = dSh; nearbyTarget = { type: 'w0_shelter', x: 290, y: 380, r: 50 }; }
+      } else {
+        const dVik = Math.hypot(PLAYER.x - 540, PLAYER.y - 285);
+        if (dVik < 95) nearbyTarget = { type: 'w0_viktor', x: 540, y: 285, r: 52 };
+      }
+    } else {
+      LANDMARKS.forEach(lm => {
+        const d = Math.hypot(PLAYER.x - lm.x, (PLAYER.y - lm.y) * 1.25);
+        if (d < lm.r + 54 && d < bestD) { bestD = d; nearbyTarget = lm; }
+      });
+      LORE_NOTES.forEach(ln => {
+        if (STATE.loreFound[ln.id]) return;
+        const d = Math.hypot(PLAYER.x - ln.x, PLAYER.y - ln.y);
+        if (d < 56 && d < bestD) { bestD = d; nearbyTarget = { type: 'lore', loreObj: ln, label: 'Ambil Sobekan Jurnal #013' }; }
+      });
+    }
 
     const promptDiv = document.getElementById('interactPrompt');
     const promptBtn = document.getElementById('interactBtn');
-    if (nearbyTarget && camZoomTarget <= 1.05) {
+    if (nearbyTarget && !DIALOGUE.active && camZoomTarget <= 1.05) {
       promptDiv.style.display = 'block';
-      if (nearbyTarget.type === 'lore') promptBtn.textContent = '📜 Ambil Catatan #013';
+      if (nearbyTarget.type === 'w0_shelter') promptBtn.textContent = '🚏 Periksa Jadwal Halte';
+      else if (nearbyTarget.type === 'w0_ticket') promptBtn.textContent = '🎟️ Pungut Tiket Kuningan #014';
+      else if (nearbyTarget.type === 'w0_viktor') promptBtn.textContent = '🎩 Bicara dengan Viktor Moreau';
+      else if (nearbyTarget.type === 'lore') promptBtn.textContent = '📜 Ambil Catatan #013';
       else if (nearbyTarget.type === 'boss') {
         const k = STATE.keys.filter(Boolean).length;
         promptBtn.textContent = k < 3 ? `⛓️ Big Top (Terkunci ${k}/3 Kunci)` : '👑 Masuk Big Top (Final Boss!)';
@@ -1917,9 +2592,196 @@ function mapLoop(now) {
       else promptBtn.textContent = `🎪 Masuk ${nearbyTarget.label}`;
     } else { promptDiv.style.display = 'none'; }
 
-    drawOverworld25D(dt);
+    if (STATE.currentWorld === 'world0') drawWorld0BusStop(dt);
+    else drawOverworld25D(dt);
   } catch (err) {
     console.error('2.5D Overworld error:', err);
+  }
+}
+
+/* ---- WORLD 0 RENDERER: 2.5D FOGGY LAST BUS STOP (23:55) ---- */
+function drawWorld0BusStop(dt = 1) {
+  const W = mapCanvas.width, H = mapCanvas.height;
+  const baseFit = Math.min(W / WORLD.w, H / WORLD.h);
+  mapScale = Math.max(baseFit, W < 740 ? 0.92 : baseFit * 1.04) * camZoom;
+  const camX = W / 2 - PLAYER.x * mapScale;
+  const camY = H / 2 - (PLAYER.y - 25) * mapScale;
+  const minX = W - WORLD.w * mapScale, minY = H - WORLD.h * mapScale;
+  mapOffX = WORLD.w * mapScale <= W ? (W - WORLD.w * mapScale) / 2 : Math.min(0, Math.max(minX, camX));
+  mapOffY = WORLD.h * mapScale <= H ? (H - WORLD.h * mapScale) / 2 : Math.min(0, Math.max(minY, camY));
+
+  mapCtx.fillStyle = '#06050c';
+  mapCtx.fillRect(0, 0, W, H);
+  mapCtx.save();
+  mapCtx.translate(mapOffX, mapOffY);
+  mapCtx.scale(mapScale, mapScale);
+
+  // Night Sky -> Sidewalk -> Wet Asphalt Road
+  const sky = mapCtx.createLinearGradient(0, 0, 0, WORLD.h);
+  sky.addColorStop(0, STATE.world0Stage === 1 ? '#1c0926' : '#080b16');
+  sky.addColorStop(0.45, STATE.world0Stage === 1 ? '#220e2c' : '#111624');
+  sky.addColorStop(1, '#0a0b12');
+  mapCtx.fillStyle = sky; mapCtx.fillRect(0, 0, WORLD.w, WORLD.h);
+
+  // Sidewalk slab & curb
+  mapCtx.fillStyle = '#1b1d2b'; mapCtx.fillRect(0, 320, WORLD.w, 120);
+  mapCtx.fillStyle = '#2d3145'; mapCtx.fillRect(0, 434, WORLD.w, 10);
+  // Wet dark asphalt road + dashed center line
+  mapCtx.fillStyle = '#10121c'; mapCtx.fillRect(0, 444, WORLD.w, 260);
+  mapCtx.strokeStyle = 'rgba(224,195,120,0.32)'; mapCtx.lineWidth = 4; mapCtx.setLineDash([28, 22]);
+  mapCtx.beginPath(); mapCtx.moveTo(0, 565); mapCtx.lineTo(WORLD.w, 565); mapCtx.stroke();
+  mapCtx.setLineDash([]);
+
+  // Shimmering wet puddles
+  [[220, 520, 46, 16], [690, 505, 58, 18], [510, 610, 64, 18]].forEach(([px, py, rx, ry]) => {
+    mapCtx.fillStyle = STATE.world0Stage === 1 ? 'rgba(170,60,115,0.18)' : 'rgba(120,165,220,0.14)';
+    mapCtx.beginPath(); mapCtx.ellipse(px, py, rx, ry, 0, 0, Math.PI*2); mapCtx.fill();
+  });
+
+  // Tap target ripple
+  if (PLAYER.targetX !== null) {
+    const tr = Math.max(3, 12 + Math.sin(mapTick*5)*4);
+    mapCtx.strokeStyle = 'rgba(255,224,138,0.72)'; mapCtx.lineWidth = 2;
+    mapCtx.beginPath(); mapCtx.ellipse(PLAYER.targetX, PLAYER.targetY, tr, tr * 0.56, 0, 0, Math.PI*2); mapCtx.stroke();
+  }
+
+  // Footstep dust
+  PLAYER.dust.forEach(p => { p.life -= 0.04 * dt; });
+  PLAYER.dust = PLAYER.dust.filter(p => p.life > 0.03);
+  PLAYER.dust.forEach(p => {
+    const rad = Math.max(0.25, 4 * p.life);
+    mapCtx.fillStyle = `rgba(180,210,255,${Math.max(0, p.life * 0.3)})`;
+    mapCtx.beginPath(); mapCtx.ellipse(p.x, p.y, rad, rad * 0.6, 0, 0, Math.PI*2); mapCtx.fill();
+  });
+
+  const lanternX = PLAYER.x + Math.cos(PLAYER.facing) * 18;
+  const lanternY = PLAYER.y + Math.sin(PLAYER.facing) * 8;
+  const queue = [];
+
+  // Stage 0: Bus Shelter & Sodium Streetlamp | Stage 1: Materialized Midnight Gate + Viktor Moreau!
+  if (STATE.world0Stage === 0) {
+    queue.push({
+      sortY: 365,
+      draw: () => {
+        // 2.5D Metal Bus Shelter
+        drawCastShadow(mapCtx, 290, 385, 75, 72, lanternX, lanternY);
+        mapCtx.fillStyle = '#202638'; mapCtx.strokeStyle = '#6c7a96'; mapCtx.lineWidth = 2;
+        mapCtx.fillRect(220, 295, 140, 88); mapCtx.strokeRect(220, 295, 140, 88);
+        // Illuminated timetable panel
+        mapCtx.fillStyle = 'rgba(255,228,150,0.22)'; mapCtx.fillRect(235, 312, 48, 42);
+        mapCtx.fillStyle = '#ffe08a'; mapCtx.font = '700 8px monospace'; mapCtx.textAlign = 'center';
+        mapCtx.fillText('23:55', 259, 336);
+        // Slanted roof + bench
+        mapCtx.fillStyle = '#2c354c';
+        mapCtx.beginPath(); mapCtx.moveTo(210, 296); mapCtx.lineTo(228, 282); mapCtx.lineTo(372, 282); mapCtx.lineTo(368, 296); mapCtx.closePath();
+        mapCtx.fill(); mapCtx.stroke();
+        mapCtx.fillStyle = '#4f3828'; mapCtx.fillRect(292, 355, 58, 12);
+        mapCtx.fillStyle = '#b9c6e0'; mapCtx.font = '700 11px Cinzel, serif';
+        mapCtx.fillText('HALTE BUS SELATAN', 290, 274);
+      }
+    });
+    // Lonely Streetlamp
+    queue.push({ sortY: 410, draw: () => drawLampPost25D(mapCtx, { x: 435, y: 410, h: 115 }, lanternX, lanternY) });
+    // Glowing Brass Ticket #014 on wet asphalt!
+    queue.push({
+      sortY: 485,
+      draw: () => {
+        const bob = Math.sin(mapTick * 4) * 3.5;
+        const g = mapCtx.createRadialGradient(735, 482 + bob, 2, 735, 482 + bob, 44);
+        g.addColorStop(0, 'rgba(255, 224, 120, 0.78)'); g.addColorStop(1, 'transparent');
+        mapCtx.fillStyle = g; mapCtx.beginPath(); mapCtx.arc(735, 482 + bob, 44, 0, Math.PI*2); mapCtx.fill();
+        mapCtx.save(); mapCtx.translate(735, 480 + bob); mapCtx.rotate(-0.18);
+        mapCtx.fillStyle = '#e5b858'; mapCtx.strokeStyle = '#fff3c2'; mapCtx.lineWidth = 1.6;
+        mapCtx.fillRect(-14, -8, 28, 16); mapCtx.strokeRect(-14, -8, 28, 16);
+        mapCtx.fillStyle = '#4c0a14'; mapCtx.font = '700 8px monospace'; mapCtx.textAlign = 'center';
+        mapCtx.fillText('#014', 0, 3);
+        mapCtx.restore();
+        mapCtx.fillStyle = '#ffe08a'; mapCtx.font = '700 11px Cinzel, serif'; mapCtx.textAlign = 'center';
+        mapCtx.fillText('✨ Tiket Kuningan #014', 735, 514);
+      }
+    });
+  } else {
+    // Stage 1: Towering Wrought-Iron Carnival Gate + Viktor Moreau materializes out of purple fog!
+    queue.push({
+      sortY: 235,
+      draw: () => {
+        const gx = 540, gy = 250;
+        [-115, 115].forEach(ox => {
+          mapCtx.fillStyle = '#25152e'; mapCtx.strokeStyle = '#e0b354'; mapCtx.lineWidth = 2;
+          mapCtx.fillRect(gx + ox - 14, gy - 110, 28, 114); mapCtx.strokeRect(gx + ox - 14, gy - 110, 28, 114);
+          mapCtx.fillStyle = '#ffe08a'; mapCtx.beginPath(); mapCtx.arc(gx + ox, gy - 116, 7, 0, Math.PI*2); mapCtx.fill();
+        });
+        mapCtx.strokeStyle = '#e0b354'; mapCtx.lineWidth = 4;
+        mapCtx.beginPath(); mapCtx.moveTo(gx - 115, gy - 108); mapCtx.quadraticCurveTo(gx, gy - 165, gx + 115, gy - 108); mapCtx.stroke();
+        mapCtx.fillStyle = '#2e0b19'; mapCtx.fillRect(gx - 92, gy - 142, 184, 28);
+        mapCtx.strokeStyle = '#ffd97d'; mapCtx.lineWidth = 1.8; mapCtx.strokeRect(gx - 92, gy - 142, 184, 28);
+        mapCtx.fillStyle = '#ffe08a'; mapCtx.font = '900 14px Cinzel, serif'; mapCtx.textAlign = 'center';
+        mapCtx.fillText('MIDNIGHT MIDWAY', gx, gy - 123);
+        // Closed iron bars
+        mapCtx.strokeStyle = 'rgba(200,170,130,0.65)'; mapCtx.lineWidth = 2;
+        for (let b = -90; b <= 90; b += 18) {
+          mapCtx.beginPath(); mapCtx.moveTo(gx + b, gy - 102); mapCtx.lineTo(gx + b, gy + 2); mapCtx.stroke();
+        }
+      }
+    });
+    // Viktor Moreau 2.5D Figure standing before the Gate!
+    queue.push({
+      sortY: 285,
+      draw: () => {
+        const vx = 540, vy = 285, vBob = Math.sin(mapTick * 2.2) * 2;
+        const aura = mapCtx.createRadialGradient(vx, vy - 22, 6, vx, vy - 22, 64);
+        aura.addColorStop(0, 'rgba(224,179,84,0.42)'); aura.addColorStop(1, 'transparent');
+        mapCtx.fillStyle = aura; mapCtx.beginPath(); mapCtx.arc(vx, vy - 22, 64, 0, Math.PI*2); mapCtx.fill();
+        mapCtx.fillStyle = 'rgba(0,0,0,0.6)'; mapCtx.beginPath(); mapCtx.ellipse(vx, vy + 2, 18, 8, 0, 0, Math.PI*2); mapCtx.fill();
+        // Tall Ringmaster Coat
+        mapCtx.fillStyle = '#3c0814'; mapCtx.strokeStyle = '#ffd97d'; mapCtx.lineWidth = 1.8;
+        mapCtx.beginPath(); mapCtx.moveTo(vx - 15, vy); mapCtx.lineTo(vx - 10, vy - 38 + vBob); mapCtx.lineTo(vx + 10, vy - 38 + vBob); mapCtx.lineTo(vx + 15, vy); mapCtx.closePath();
+        mapCtx.fill(); mapCtx.stroke();
+        // Head + Glowing Eyes + Top Hat
+        mapCtx.fillStyle = '#140818'; mapCtx.beginPath(); mapCtx.arc(vx, vy - 45 + vBob, 9, 0, Math.PI*2); mapCtx.fill();
+        mapCtx.fillStyle = '#ffe08a';
+        mapCtx.beginPath(); mapCtx.arc(vx - 3.5, vy - 45 + vBob, 1.8, 0, Math.PI*2); mapCtx.arc(vx + 3.5, vy - 45 + vBob, 1.8, 0, Math.PI*2); mapCtx.fill();
+        mapCtx.fillStyle = '#180814'; mapCtx.fillRect(vx - 11, vy - 68 + vBob, 22, 16); mapCtx.strokeRect(vx - 11, vy - 68 + vBob, 22, 16);
+        mapCtx.fillRect(vx - 17, vy - 53 + vBob, 34, 4);
+        mapCtx.fillStyle = '#ffe08a'; mapCtx.font = '700 12px Cinzel, serif'; mapCtx.textAlign = 'center';
+        mapCtx.fillText('🎩 Viktor Moreau (The Ringmaster)', vx, vy + 24);
+      }
+    });
+  }
+
+  let finalLantern = { lx: lanternX, ly: lanternY - 16 };
+  queue.push({ sortY: PLAYER.y, draw: () => { finalLantern = drawPlayer25D(mapCtx); } });
+  queue.sort((a, b) => a.sortY - b.sortY);
+  queue.forEach(item => item.draw());
+
+  // Light falling rain streaks + drifting purple mist
+  mapCtx.strokeStyle = 'rgba(175, 200, 240, 0.24)'; mapCtx.lineWidth = 1;
+  W0_RAIN.forEach(r => {
+    r.y += 7 * dt; r.x -= 1.4 * dt;
+    if (r.y > WORLD.h) { r.y = -20; r.x = Math.random() * WORLD.w; }
+    mapCtx.beginPath(); mapCtx.moveTo(r.x, r.y); mapCtx.lineTo(r.x - 3, r.y + r.l); mapCtx.stroke();
+  });
+  MIST_CLOUDS.forEach(m => {
+    const mg = mapCtx.createRadialGradient(m.x, m.y, 10, m.x, m.y, m.rx);
+    mg.addColorStop(0, STATE.world0Stage === 1 ? 'rgba(150,70,185,0.18)' : 'rgba(120,135,175,0.10)');
+    mg.addColorStop(1, 'transparent');
+    mapCtx.fillStyle = mg; mapCtx.beginPath(); mapCtx.ellipse(m.x, m.y, m.rx, m.ry, 0, 0, Math.PI*2); mapCtx.fill();
+  });
+
+  mapCtx.restore();
+
+  // Darkness + Warm Lantern Pool
+  const pxS = mapOffX + finalLantern.lx * mapScale, pyS = mapOffY + finalLantern.ly * mapScale;
+  const lRad = Math.max(50, 240 * mapScale);
+  const darkAlpha = Math.max(0.15, 0.72 - lightningFlash);
+  const darkGrad = mapCtx.createRadialGradient(pxS, pyS, lRad * 0.28, pxS, pyS, lRad * 1.85);
+  darkGrad.addColorStop(0, 'rgba(255,205,115,0.09)');
+  darkGrad.addColorStop(0.5, `rgba(10,8,20,${darkAlpha * 0.34})`);
+  darkGrad.addColorStop(1, `rgba(4,3,10,${darkAlpha})`);
+  mapCtx.fillStyle = darkGrad; mapCtx.fillRect(0, 0, W, H);
+  if (lightningFlash > 0.02) {
+    mapCtx.fillStyle = `rgba(215,225,255,${lightningFlash * 0.45})`;
+    mapCtx.fillRect(0, 0, W, H);
   }
 }
 
@@ -2496,9 +3358,9 @@ mapLoop();
 ============================================================================ */
 let guardianAnimTick = 0, guardianHurtTimer = 0, guardianGrinTimer = 0;
 
-function enterBooth(boothId) {
+function enterBooth(boothId, startQIndex = 0) {
   STATE.currentBooth = BOOTHS[boothId];
-  STATE.qIndex = 0;
+  STATE.qIndex = Math.max(0, Math.min(STATE.currentBooth.questions.length - 1, startQIndex));
   STATE.answeredCurrent = false;
   STATE.lastAnswerCorrect = false;
   STATE.hintUsedOnCurrent = false;
@@ -2506,21 +3368,26 @@ function enterBooth(boothId) {
 
   transitionTo('boothScreen', () => {
     const b = STATE.currentBooth;
-    document.getElementById('boothTitle').textContent = b.name;
-    document.getElementById('boothSubtitle').textContent = b.subtitle;
+    const isReplay = (!b.isBoss && STATE.boothCleared[b.id]) || (b.isBoss && STATE.bossDefeated);
+    document.getElementById('boothTitle').textContent = isReplay ? `${b.name} (Latihan Ulang)` : b.name;
+    document.getElementById('boothSubtitle').textContent = isReplay ? `✓ Sudah Ditaklukkan — ${b.subtitle}` : b.subtitle;
     document.getElementById('guardianName').textContent = b.guardian;
-    document.getElementById('guardianSpeech').textContent = b.introSpeech;
+    document.getElementById('guardianSpeech').textContent = isReplay
+      ? `"Kau kembali lagi, ${STATE.playerName}? Silakan berlatih lagi di Lab Maya atau soalnya—kunci & skor pertama sudah menjadi milikmu."`
+      : b.introSpeech;
     document.getElementById('scratchpadDrawer').classList.remove('open');
     updateBoothHP();
     renderMateriAndLab(b);
     renderQuestion();
-    switchBoothTab(b.isBoss ? 'quiz' : 'lab');
+    switchBoothTab((b.isBoss || startQIndex > 0) ? 'quiz' : 'lab');
     updateHUD();
   });
 }
 
 function exitBoothToMap() {
   SFX.playClick();
+  STATE.currentBooth = null;
+  STATE.qIndex = 0;
   SFX.setMusicMode(STATE.bossDefeated ? 'dawn' : 'midway');
   transitionTo('mapScreen', () => { updateHUD(); resizeMap(); });
 }
@@ -2713,7 +3580,7 @@ function renderMateriAndLab(booth) {
           <option value="without">TANPA Pengembalian (Bersyarat)</option>
           <option value="with">DENGAN Pengembalian (Saling Bebas)</option>
         </select>
-        <button class="btn btn-gold btn-sm" onclick="drawLab3()">✋ Tarik 1 Bola</button>
+        <button class="btn btn-gold btn-sm" id="lab3DrawBtn" onclick="drawLab3()">✋ Tarik 1 Bola</button>
         <button class="btn btn-ghost btn-sm" onclick="resetLab3()">↺ Reset</button>
       </div>
       <div class="sim-output" id="lab3Output"></div>
@@ -2772,8 +3639,8 @@ function swapLab1() {
   lab1Picked.reverse();
   const mode = document.getElementById('labMode1').value;
   lab1SwappedMsg = mode === 'P'
-    ? '✓ Urutan dibalik → DIHITUNG SUSUNAN BARU (+1 cara di Permutasi!)'
-    : '≈ Urutan dibalik → TETAP 1 KELOMPOK SAMA (tidak dihitung ulang di Kombinasi!)';
+    ? '✓ Contoh susunan baru! Membalik urutan menghasilkan 1 variasi berbeda—dan rumus P(n,r) menghitung SELURUH urutan yang mungkin.'
+    : '≈ Tetap 1 kelompok sama! Membalik urutan tidak menambah hitungan baru di Kombinasi C(n,r).';
   updateLab1(false);
 }
 
@@ -2832,8 +3699,8 @@ function spinFortuneWheel() {
   anim();
 }
 
-let lab2Rolls = 0, lab2Hits = 0, lab2Last = [4, 4];
-function resetLab2() { lab2Rolls = 0; lab2Hits = 0; renderLab2(); }
+let lab2Rolls = 0, lab2Hits = 0, lab2Last = [0, 0];
+function resetLab2() { lab2Rolls = 0; lab2Hits = 0; lab2Last = [0, 0]; renderLab2(); }
 function rollLab2(times) {
   SFX.playSpin();
   const target = +document.getElementById('labTargetSum').value;
@@ -2857,10 +3724,11 @@ function renderLab2() {
   }
   const p = fav / 36, fh = (p * lab2Rolls).toFixed(1);
   const emp = lab2Rolls ? ((lab2Hits / lab2Rolls) * 100).toFixed(1) : '0.0';
+  const lastTxt = lab2Rolls > 0 ? `[${lab2Last[0]}+${lab2Last[1]}=${lab2Last[0]+lab2Last[1]}]` : '— (belum dilempar)';
   document.getElementById('lab2Output').innerHTML = `
     <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; font-family:var(--font-mono); font-size:0.75rem; color:var(--gold-bright);">
       <span>n(A)=${fav}, n(S)=36 → P(A)=${fav}/36 (${(p*100).toFixed(1)}%)</span>
-      <span>Dadu Terakhir: [${lab2Last[0]}+${lab2Last[1]}=${lab2Last[0]+lab2Last[1]}]</span>
+      <span>Dadu Terakhir: ${lastTxt}</span>
     </div>
     <div style="font-family:var(--font-mono); font-size:0.75rem; color:var(--teal-ghost); margin:5px 0;">
       N=${lab2Rolls} | Nyata: ${lab2Hits} (${emp}%) | Frekuensi Harapan (Fh): ${fh}
@@ -2873,7 +3741,10 @@ function renderLab2() {
 let lab3Gold = 5, lab3Purple = 3, lab3Drawn = [], lab3VennOverlap = true;
 function resetLab3() { lab3Gold = 5; lab3Purple = 3; lab3Drawn = []; renderLab3(); }
 function drawLab3() {
-  if (lab3Drawn.length >= 2) resetLab3();
+  if (lab3Drawn.length >= 2) {
+    showToast('↺ 2 bola sudah diambil! Klik Reset untuk memulai percobaan baru.');
+    return;
+  }
   SFX.playSpin();
   const mode = document.getElementById('labMode3').value;
   const total = lab3Gold + lab3Purple;
@@ -2886,6 +3757,11 @@ function renderLab3() {
   const mode = document.getElementById('labMode3').value;
   const total = lab3Gold + lab3Purple;
   const ballsHtml = '🟡'.repeat(lab3Gold) + '🟣'.repeat(lab3Purple);
+  const drawBtn = document.getElementById('lab3DrawBtn');
+  if (drawBtn) {
+    drawBtn.disabled = lab3Drawn.length >= 2;
+    drawBtn.textContent = lab3Drawn.length >= 2 ? '✓ 2/2 Bola Diambil (Klik Reset)' : `✋ Tarik Bola #${lab3Drawn.length + 1}`;
+  }
   const theo = mode === 'without'
     ? 'P(Emas₁ ∩ Emas₂) = (5/8) × (4/7) = 20/56 = 5/14 (35.7%)'
     : 'P(Emas₁ ∩ Emas₂) = (5/8) × (5/8) = 25/64 (39.1%)';
@@ -2899,8 +3775,9 @@ function renderLab3() {
     <div style="font-family:var(--font-mono); font-size:0.75rem; color:var(--teal-ghost); margin-bottom:7px;">${theo}</div>
     <div style="font-size:0.88rem; color:var(--parchment); margin-bottom:9px;">
       ${lab3Drawn.length === 0
-        ? 'Klik <strong>"Tarik 1 Bola"</strong> 2× untuk melihat penyebut berubah di mode Tanpa Pengembalian!'
-        : lab3Drawn.map((d, i) => `<div>Ambil #${i+1}: ${d.icon} <strong>${d.color}</strong> → P = <span style="color:var(--gold-bright);">${d.p}</span></div>`).join('')}
+        ? 'Klik <strong>"Tarik Bola #1"</strong> lalu <strong>"#2"</strong> untuk melihat penyebut berubah di mode Tanpa Pengembalian!'
+        : lab3Drawn.map((d, i) => `<div>Ambil #${i+1}: ${d.icon} <strong>${d.color}</strong> → P = <span style="color:var(--gold-bright);">${d.p}</span></div>`).join('') +
+          (lab3Drawn.length >= 2 ? `<div style="color:#ffae42; font-family:var(--font-mono); font-size:0.74rem; margin-top:4px;">✓ Percobaan 2 bola selesai — klik <strong>↺ Reset</strong> untuk coba lagi!</div>` : '')}
     </div>
     <div style="border-top:1px dashed rgba(224,179,84,0.3); padding-top:7px;">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:5px; flex-wrap:wrap;">
@@ -3013,7 +3890,9 @@ function selectAnswer(idx) {
   const b = STATE.currentBooth, q = b.questions[STATE.qIndex];
   const isCorrect = idx === q.answer;
   STATE.lastAnswerCorrect = isCorrect;
-  STATE.totalAnswered++;
+  const qKey = `${b.id}_${STATE.qIndex}`;
+  const alreadySolved = Boolean(STATE.solvedQuestions[qKey]);
+  if (!alreadySolved) STATE.totalAnswered++;
 
   const allBtns = document.querySelectorAll('.tarot-opt');
   allBtns.forEach(btn => btn.disabled = true);
@@ -3024,42 +3903,59 @@ function selectAnswer(idx) {
   const isLast = STATE.qIndex >= b.questions.length - 1;
 
   if (isCorrect) {
-    STATE.totalCorrect++;
-    STATE.combo++;
-    STATE.maxCombo = Math.max(STATE.maxCombo, STATE.combo);
-    const bonus = (STATE.combo >= 2 ? (STATE.combo - 1) * 25 : 0);
-    const gained = (b.isBoss ? 150 : 100) + bonus;
-    STATE.score += gained;
+    STATE.solvedQuestions[qKey] = true;
+    if (b.isBoss) STATE.bossSolved[STATE.qIndex] = true;
+
+    let gained = 0, bonus = 0;
+    if (!alreadySolved) {
+      STATE.totalCorrect++;
+      STATE.combo++;
+      STATE.maxCombo = Math.max(STATE.maxCombo, STATE.combo);
+      bonus = (STATE.combo >= 2 ? (STATE.combo - 1) * 25 : 0);
+      gained = (b.isBoss ? 150 : 100) + bonus;
+      STATE.score += gained;
+    }
+
     guardianHurtTimer = 32;
     SFX.playCorrect();
     const gf = document.getElementById('goldFlash');
     gf.classList.add('active'); setTimeout(()=>gf.classList.remove('active'), 360);
-    spawnFloatText(STATE.combo >= 2 ? `🔥 COMBO ×${STATE.combo}! +${gained}` : `✨ RIG EXPOSED! +${gained}`, '#52e59f');
+    spawnFloatText(
+      alreadySolved ? '✓ LATIHAN BENAR!' : (STATE.combo >= 2 ? `🔥 COMBO ×${STATE.combo}! +${gained}` : `✨ RIG EXPOSED! +${gained}`),
+      '#52e59f'
+    );
+
+    const isReplayBooth = (!b.isBoss && STATE.boothCleared[b.id]) || (b.isBoss && STATE.bossDefeated);
+    const nextLabel = isLast
+      ? (isReplayBooth ? '✓ Selesai Latihan → Kembali ke Peta' : (b.isBoss ? '🌅 Patahkan Topeng Ringmaster!' : '🗝️ Klaim Kunci Kuningan!'))
+      : 'Lanjut Tantangan Berikutnya →';
 
     fb.className = 'feedback-box show good';
     fb.innerHTML = `
-      <strong style="color:var(--success); font-family:var(--font-title);">✨ RIG EXPOSED! Jawaban Benar! (+${gained} Skor${bonus?`, Bonus Streak +${bonus}`:''})</strong>
+      <strong style="color:var(--success); font-family:var(--font-title);">
+        ${alreadySolved ? '✓ Jawaban Benar! (Mode Latihan Ulang — Skor sudah diklaim)' : `✨ RIG EXPOSED! Jawaban Benar! (+${gained} Skor${bonus?`, Bonus Streak +${bonus}`:''})`}
+      </strong>
       <p style="font-size:0.95rem; line-height:1.45;">${q.explain}</p>
-      <div><button class="btn btn-gold btn-sm" onclick="this.disabled=true; nextQuestion()">${isLast ? (b.isBoss ? '🌅 Patahkan Topeng Ringmaster!' : '🗝️ Klaim Kunci Kuningan!') : 'Lanjut Tantangan Berikutnya →'}</button></div>
+      <div><button class="btn btn-gold btn-sm" onclick="this.disabled=true; nextQuestion()">${nextLabel}</button></div>
     `;
   } else {
     STATE.combo = 0;
-    STATE.lives = Math.max(0, STATE.lives - 1);
+    if (!alreadySolved) STATE.lives = Math.max(0, STATE.lives - 1);
     guardianGrinTimer = 42;
     SFX.playWrong();
     document.body.classList.add('shake');
     const gl = document.getElementById('glitchOverlay');
     gl.classList.remove('active'); void gl.offsetWidth; gl.classList.add('active');
     setTimeout(() => document.body.classList.remove('shake'), 500);
-    spawnFloatText('💔 -1 TIKET JIWA!', '#ff3855');
+    spawnFloatText(alreadySolved ? '✗ COBA LAGI!' : '💔 -1 TIKET JIWA!', '#ff3855');
 
     fb.className = 'feedback-box show bad';
+    // STRICT VALIDATION (BUG 01 FIX): No "Continue" button on wrong answer — player must retry or face Bad Ending!
     const nextAction = STATE.lives <= 0
       ? `<button class="btn btn-sm" onclick="openEndingScreen('bad')">🕯️ Lentera Padam… Lihat Nasibmu</button>`
-      : `<button class="btn btn-ghost btn-sm" onclick="retryCurrentQuestion()">↺ Coba Jawab Lagi</button>
-         <button class="btn btn-gold btn-sm" onclick="this.disabled=true; nextQuestion()">${isLast ? 'Selesaikan Tenda →' : 'Lanjut Soal Berikutnya →'}</button>`;
+      : `<button class="btn btn-gold btn-sm" onclick="retryCurrentQuestion()">↺ Coba Jawab Lagi (Wajib Benar untuk Lanjut)</button>`;
     fb.innerHTML = `
-      <strong style="color:#ff8095; font-family:var(--font-title);">💔 Tiket Jiwa Robek! (−1 Nyawa) — Bisikan Pengunjung #013:</strong>
+      <strong style="color:#ff8095; font-family:var(--font-title);">💔 ${alreadySolved ? 'Masih Kurang Tepat!' : 'Tiket Jiwa Robek! (−1 Nyawa)'} — Bisikan Pengunjung #013:</strong>
       <p style="font-size:0.95rem; line-height:1.45;">${q.explain}</p>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">${nextAction}</div>
     `;
@@ -3071,6 +3967,12 @@ function selectAnswer(idx) {
 function retryCurrentQuestion() { SFX.playClick(); renderQuestion(); }
 
 function nextQuestion() {
+  // STRICT GUARD (BUG 01 FIX): Cannot advance unless current question was answered correctly!
+  if (!STATE.answeredCurrent || !STATE.lastAnswerCorrect) {
+    SFX.playWrong();
+    showToast('⚠️ Jawab soal dengan benar terlebih dahulu untuk melanjutkan!');
+    return;
+  }
   SFX.playClick();
   const b = STATE.currentBooth;
   if (STATE.qIndex < b.questions.length - 1) {
@@ -3078,22 +3980,40 @@ function nextQuestion() {
     clearScratchpad();
     renderQuestion();
     updateBoothHP();
+    saveProgress();
   } else {
     if (b.isBoss) {
-      STATE.bossDefeated = true;
-      SFX.setMusicMode('dawn'); SFX.playDawn();
+      // INDEPENDENT BOSS VICTORY VALIDATION (BUG 04 FIX)
+      const allBossSolved = STATE.bossSolved.every(Boolean);
+      const hasAllKeys = STATE.keys.every(Boolean) || STATE.teacherDemo;
+      if (!allBossSolved || !hasAllKeys) {
+        SFX.playWrong();
+        showToast('⚠️ Kumpulkan 3 Kunci dan pecahkan seluruh 3 Ilusi Ringmaster untuk menang!');
+        return;
+      }
+      if (!STATE.bossDefeated) {
+        STATE.bossDefeated = true;
+        SFX.setMusicMode('dawn'); SFX.playDawn();
+      }
+      STATE.currentBooth = null;
       updateHUD();
       openEndingScreen('true');
     } else {
-      STATE.keys[b.keyIndex] = true;
-      STATE.boothCleared[b.id] = true;
-      SFX.playKey();
-      document.getElementById('guardianSpeech').textContent = b.winSpeech;
-      spawnFloatText(`🗝️ KUNCI #${b.keyIndex + 1} DIREBUT!`, '#ffe08a');
-      showToast(`🗝️ Kunci Kuningan #${b.keyIndex + 1} berhasil direbut!`);
+      const wasCleared = STATE.boothCleared[b.id];
+      if (!wasCleared) {
+        STATE.keys[b.keyIndex] = true;
+        STATE.boothCleared[b.id] = true;
+        SFX.playKey();
+        document.getElementById('guardianSpeech').textContent = b.winSpeech;
+        spawnFloatText(`🗝️ KUNCI #${b.keyIndex + 1} DIREBUT!`, '#ffe08a');
+        showToast(`🗝️ Kunci Kuningan #${b.keyIndex + 1} berhasil direbut!`);
+      } else {
+        SFX.playCorrect();
+        showToast('✓ Latihan ulang selesai! Kembali ke peta...');
+      }
       updateHUD();
       clearTimeout(boothExitTimer);
-      boothExitTimer = setTimeout(() => exitBoothToMap(), 1200);
+      boothExitTimer = setTimeout(() => exitBoothToMap(), 1100);
     }
   }
 }
@@ -3102,6 +4022,7 @@ function nextQuestion() {
    8. ENDING & ZOLTAR REFLECTION + ESCAPE PASS PNG
 ============================================================================ */
 function openEndingScreen(mode) {
+  if (mode === 'true' && !STATE.bossDefeated && !STATE.teacherDemo) mode = 'preview';
   transitionTo('endingScreen', () => {
     const scr = document.getElementById('endingScreen');
     const acc = STATE.totalAnswered ? Math.round((STATE.totalCorrect / STATE.totalAnswered) * 100) : 0;
@@ -3188,54 +4109,74 @@ function generateEscapePass() {
 
   ctx.fillStyle = '#ffe08a'; ctx.textAlign = 'center';
   ctx.font = '700 14px "JetBrains Mono", monospace';
-  ctx.fillText('MIDNIGHT MIDWAY • ESCAPE PASS & REFLEKSI MATEMATIKA WAJIB', W/2, 58);
+  ctx.fillText('MIDNIGHT MIDWAY • ESCAPE PASS & REFLEKSI MATEMATIKA WAJIB', W/2, 54);
 
-  ctx.font = '900 32px Cinzel, Georgia, serif';
-  ctx.fillText(STATE.playerName.toUpperCase(), W/2, 102);
+  // Stamp Player's Real Vintage Selfie Photo on the Escape Pass if captured!
+  const drawRestOfPass = () => {
+    const shiftX = STATE.playerPhoto ? 64 : 0;
+    ctx.fillStyle = '#ffe08a'; ctx.textAlign = 'center';
+    ctx.font = '900 30px Cinzel, Georgia, serif';
+    ctx.fillText(STATE.playerName.toUpperCase(), W/2 + shiftX, 98);
+    ctx.fillStyle = '#4de2c4'; ctx.font = '700 14px "JetBrains Mono", monospace';
+    ctx.fillText(`PREDIKAT: ${rank}`, W/2 + shiftX, 123);
 
-  ctx.fillStyle = '#4de2c4'; ctx.font = '700 15px "JetBrains Mono", monospace';
-  ctx.fillText(`PREDIKAT: ${rank}`, W/2, 128);
+    const stats = [
+      ['SKOR AKHIR', `${STATE.score}`],
+      ['AKURASI', `${acc}%`],
+      ['KUNCI', `${STATE.keys.filter(Boolean).length} / 3`],
+      ['STATUS', STATE.bossDefeated ? 'BEBAS 06:00' : 'PROSES']
+    ];
+    const startX = STATE.playerPhoto ? 186 : 66;
+    const boxW = STATE.playerPhoto ? 124 : 146;
+    const gap = STATE.playerPhoto ? 132 : 162;
+    stats.forEach(([k, v], i) => {
+      const bx = startX + i * gap;
+      ctx.fillStyle = 'rgba(224,179,84,0.12)'; ctx.fillRect(bx, 144, boxW, 56);
+      ctx.strokeStyle = 'rgba(224,179,84,0.45)'; ctx.strokeRect(bx, 144, boxW, 56);
+      ctx.fillStyle = '#b9a695'; ctx.font = '600 10.5px "JetBrains Mono", monospace';
+      ctx.fillText(k, bx + boxW/2, 165);
+      ctx.fillStyle = '#ffe08a'; ctx.font = '700 16px Cinzel, serif';
+      ctx.fillText(v, bx + boxW/2, 190);
+    });
 
-  const stats = [
-    ['SKOR AKHIR', `${STATE.score}`],
-    ['AKURASI', `${acc}%`],
-    ['KUNCI', `${STATE.keys.filter(Boolean).length} / 3`],
-    ['STATUS', STATE.bossDefeated ? 'BEBAS 06:00' : 'PROSES']
-  ];
-  stats.forEach(([k, v], i) => {
-    const bx = 66 + i * 162;
-    ctx.fillStyle = 'rgba(224,179,84,0.12)'; ctx.fillRect(bx, 148, 146, 58);
-    ctx.strokeStyle = 'rgba(224,179,84,0.45)'; ctx.strokeRect(bx, 148, 146, 58);
-    ctx.fillStyle = '#b9a695'; ctx.font = '600 11px "JetBrains Mono", monospace';
-    ctx.fillText(k, bx + 73, 170);
-    ctx.fillStyle = '#ffe08a'; ctx.font = '700 18px Cinzel, serif';
-    ctx.fillText(v, bx + 73, 195);
-  });
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#e0b354'; ctx.font = '700 13px "JetBrains Mono", monospace';
+    ctx.fillText(`PEMAHAMAN DIRI:  Peluang #1: ${'★'.repeat(STATE.stars[0])}  |  #2: ${'★'.repeat(STATE.stars[1])}  |  #3: ${'★'.repeat(STATE.stars[2])}`, 54, 242);
+    ctx.fillStyle = '#f3e5c8'; ctx.font = '600 14px Georgia, serif';
+    ctx.fillText(`Wahana Paling Menantang: ${hardest}`, 54, 268);
 
-  ctx.textAlign = 'left';
-  ctx.fillStyle = '#e0b354'; ctx.font = '700 13px "JetBrains Mono", monospace';
-  ctx.fillText(`PEMAHAMAN DIRI:  Peluang #1: ${'★'.repeat(STATE.stars[0])}  |  #2: ${'★'.repeat(STATE.stars[1])}  |  #3: ${'★'.repeat(STATE.stars[2])}`, 54, 240);
-  ctx.fillStyle = '#f3e5c8'; ctx.font = '600 14px Georgia, serif';
-  ctx.fillText(`Wahana Paling Menantang: ${hardest}`, 54, 268);
+    ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fillRect(54, 282, W - 108, 76);
+    ctx.fillStyle = '#f4ead8'; ctx.font = 'italic 15px Georgia, serif';
+    const words = (`"${reflText.replace(/\s+/g, ' ')}"`).split(' ');
+    let line = '', y = 306;
+    for (const w of words) {
+      if (ctx.measureText(line + w).width > W - 134) {
+        ctx.fillText(line.trim(), 66, y); line = w + ' '; y += 22;
+        if (y > 350) { line = ''; break; }
+      } else line += w + ' ';
+    }
+    if (line.trim() && y <= 350) ctx.fillText(line.trim(), 66, y);
 
-  ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fillRect(54, 282, W - 108, 76);
-  ctx.fillStyle = '#f4ead8'; ctx.font = 'italic 15px Georgia, serif';
-  const words = (`"${reflText.replace(/\s+/g, ' ')}"`).split(' ');
-  let line = '', y = 306;
-  for (const w of words) {
-    if (ctx.measureText(line + w).width > W - 134) {
-      ctx.fillText(line.trim(), 66, y); line = w + ' '; y += 22;
-      if (y > 350) { line = ''; break; }
-    } else line += w + ' ';
+    ctx.textAlign = 'center'; ctx.fillStyle = '#9b889f'; ctx.font = '12px "JetBrains Mono", monospace';
+    ctx.fillText(`Tiket #014 Disahkan oleh Mesin Zoltar • ${new Date().toLocaleDateString('id-ID')}`, W/2, 382);
+
+    document.getElementById('passResultBox').style.display = 'block';
+    document.getElementById('passResultBox').scrollIntoView({ behavior: 'smooth' });
+    showToast('🎟️ Escape Pass Zoltar siap di-download!');
+  };
+
+  if (STATE.playerPhoto) {
+    const pImg = new Image();
+    pImg.onload = () => {
+      ctx.drawImage(pImg, 54, 72, 112, 128);
+      ctx.strokeStyle = '#ffd97d'; ctx.lineWidth = 2.5; ctx.strokeRect(54, 72, 112, 128);
+      drawRestOfPass();
+    };
+    pImg.onerror = drawRestOfPass;
+    pImg.src = STATE.playerPhoto;
+  } else {
+    drawRestOfPass();
   }
-  if (line.trim() && y <= 350) ctx.fillText(line.trim(), 66, y);
-
-  ctx.textAlign = 'center'; ctx.fillStyle = '#9b889f'; ctx.font = '12px "JetBrains Mono", monospace';
-  ctx.fillText(`Tiket #014 Disahkan oleh Mesin Zoltar • ${new Date().toLocaleDateString('id-ID')}`, W/2, 382);
-
-  document.getElementById('passResultBox').style.display = 'block';
-  document.getElementById('passResultBox').scrollIntoView({ behavior: 'smooth' });
-  showToast('🎟️ Escape Pass Zoltar siap di-download!');
 }
 
 function downloadEscapePass() {
@@ -3250,14 +4191,19 @@ function downloadEscapePass() {
 ============================================================================ */
 function quickJump(dest) {
   closeModal('teacherModal');
+  stopSelfieCamera();
   SFX.init(); SFX.startMusic();
+  // Isolate Teacher Quick-Jump as Demo Mode so student's real localStorage save is NEVER corrupted!
+  STATE.teacherDemo = true;
   if (STATE.lives <= 0) STATE.lives = STATE.maxLives;
-  if (dest === 'contract') startPrologue();
-  else if (dest === 'map') transitionTo('mapScreen', () => { updateHUD(); resizeMap(); });
-  else if (dest === 'booth0') enterBooth(0);
-  else if (dest === 'booth1') enterBooth(1);
-  else if (dest === 'booth2') enterBooth(2);
-  else if (dest === 'boss') enterBooth(3);
+  showToast('📋 Mode Guru (Demo) aktif — Progres simpanan siswa tetap aman!');
+  if (dest === 'world0') enterWorld0();
+  else if (dest === 'contract') openContractScreen();
+  else if (dest === 'map') { STATE.currentWorld = 'midway'; transitionTo('mapScreen', () => { updateHUD(); resizeMap(); }); }
+  else if (dest === 'booth0') { STATE.currentWorld = 'midway'; enterBooth(0); }
+  else if (dest === 'booth1') { STATE.currentWorld = 'midway'; enterBooth(1); }
+  else if (dest === 'booth2') { STATE.currentWorld = 'midway'; enterBooth(2); }
+  else if (dest === 'boss') { STATE.currentWorld = 'midway'; enterBooth(3); }
   else if (dest === 'zoltar') openEndingScreen(STATE.bossDefeated ? 'true' : 'preview');
 }
 
