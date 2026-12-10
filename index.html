@@ -660,6 +660,32 @@
   .fp-pad.holding svg.ridges { opacity: 1; filter: drop-shadow(0 0 6px #ffe08a); }
   .fp-hint { font-family: var(--font-mono); font-size: 0.68rem; color: #5b0d17; font-weight: 700; text-align: center; max-width: 155px; }
 
+  @keyframes darkroomDevelop {
+    0% { filter: brightness(0.18) contrast(1.8) sepia(1); opacity: 0.35; }
+    60% { filter: brightness(0.75) contrast(1.25); opacity: 0.85; }
+    100% { filter: brightness(1) contrast(1); opacity: 1; }
+  }
+  .photo-developing { animation: darkroomDevelop 1.15s ease-out forwards; }
+
+  @keyframes heartPulse {
+    0%, 100% { box-shadow: inset 0 0 60px rgba(180, 15, 40, 0.0); }
+    45% { box-shadow: inset 0 0 110px rgba(215, 22, 55, 0.55); }
+  }
+  body.heart-pulsing::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 8450;
+    animation: heartPulse 0.48s ease-in-out infinite;
+  }
+
+  .filter-picks { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+  .filter-chip {
+    background: rgba(34, 18, 28, 0.14); border: 1px solid #8a5c28; color: #472010;
+    border-radius: 999px; padding: 3px 9px; font-size: 0.72rem; font-weight: 700;
+    cursor: pointer; font-family: var(--font-mono);
+  }
+  .filter-chip.active { background: #3b1326; color: #ffe08a; border-color: #3b1326; }
+  .fp-ridge { transition: stroke 0.15s, opacity 0.15s; opacity: 0.38; }
+  .fp-ridge.lit { opacity: 1; stroke: #fff4c2; filter: drop-shadow(0 0 5px #ffae42); }
+
   /* HUD Selfie Mini Avatar */
   .hud-avatar {
     width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--gold-bright);
@@ -773,11 +799,11 @@
           <video id="selfieVideo" autoplay playsinline muted style="display:none;"></video>
           <canvas id="selfieCanvas" width="220" height="248" style="display:none;"></canvas>
           <div id="selfiePlaceholder" style="font-size:3.1rem;">🕯️</div>
-          <div class="photo-stamp">VISITOR #014</div>
+          <div class="photo-stamp">SUBJECT #014 • 23:55</div>
         </div>
         <div style="display:flex; flex-direction:column; gap:7px; width:100%;">
           <strong style="font-family:var(--font-title); font-size:0.86rem; color:#5b0d17;">
-            📸 Potret Pengunjung #014 (Muncul di Dialog &amp; Escape Pass!)
+            📸 1928 Tintype Photo Booth (Muncul di Dialog &amp; Escape Pass!)
           </strong>
           <div style="display:flex; flex-wrap:wrap; gap:6px;">
             <button type="button" class="btn btn-sm" id="openCamBtn" onclick="toggleSelfieCamera()" style="padding:7px 12px;">📸 Buka Kamera Selfie</button>
@@ -786,6 +812,12 @@
               📁 Upload Foto
               <input type="file" accept="image/*" style="display:none;" onchange="handlePhotoUpload(event)">
             </label>
+          </div>
+          <div class="filter-picks">
+            <span style="font-family:var(--font-mono); font-size:0.68rem; color:#6b4317;">Filter:</span>
+            <button type="button" class="filter-chip active" onclick="setSelfieFilter('sepia', this)">Sepia 1928</button>
+            <button type="button" class="filter-chip" onclick="setSelfieFilter('cyan', this)">Ghost Blue</button>
+            <button type="button" class="filter-chip" onclick="setSelfieFilter('crimson', this)">Crimson Noir</button>
           </div>
           <div class="avatar-picks">
             <button type="button" class="avatar-chip active" onclick="pickFallbackAvatar('🕯️', this)">🕯️ Pengelana</button>
@@ -804,11 +836,11 @@
               <circle id="fpProgressCircle" cx="53" cy="53" r="48" fill="none" stroke="#ffe08a" stroke-width="5" stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="301.6"/>
             </svg>
             <svg class="ridges" viewBox="0 0 64 64" fill="none" stroke="#ffe8b0" stroke-width="2.4" stroke-linecap="round">
-              <path d="M18 38 C16 24, 24 14, 32 14 C40 14, 48 22, 46 36"/>
-              <path d="M23 44 C21 30, 25 20, 32 20 C39 20, 43 28, 41 42"/>
-              <path d="M28 48 C27 36, 28 26, 32 26 C36 26, 37 35, 36 46"/>
-              <path d="M14 32 C13 18, 22 9, 32 9 C42 9, 51 17, 50 32"/>
-              <path d="M32 32 L32 50"/>
+              <path class="fp-ridge" data-step="0" d="M32 32 L32 50"/>
+              <path class="fp-ridge" data-step="1" d="M28 48 C27 36, 28 26, 32 26 C36 26, 37 35, 36 46"/>
+              <path class="fp-ridge" data-step="2" d="M23 44 C21 30, 25 20, 32 20 C39 20, 43 28, 41 42"/>
+              <path class="fp-ridge" data-step="3" d="M18 38 C16 24, 24 14, 32 14 C40 14, 48 22, 46 36"/>
+              <path class="fp-ridge" data-step="4" d="M14 32 C13 18, 22 9, 32 9 C42 9, 51 17, 50 32"/>
             </svg>
           </div>
           <div id="fpHintText" class="fp-hint">👆 TAHAN SIDIK JARI<br>(1 detik untuk cap segel!)</div>
@@ -1917,12 +1949,19 @@ function renderDialogueNode(nodeId) {
   let i = 0;
   clearInterval(DIALOGUE.timer);
   DIALOGUE.timer = setInterval(() => {
-    txtEl.textContent += DIALOGUE.fullText[i++] || '';
+    const ch = DIALOGUE.fullText[i++] || '';
+    txtEl.textContent += ch;
+    // Character-specific Undertale-style dialogue voice blips!
+    if (i % 3 === 0 && ch.trim()) {
+      if (n.who === 'viktor') SFX.tone(148 + Math.random()*28, 0.045, 'triangle', 0.032);
+      else if (n.who === 'lina') SFX.tone(465 + Math.random()*45, 0.04, 'sine', 0.025);
+      else SFX.tone(310 + Math.random()*38, 0.038, 'sine', 0.024);
+    }
     if (i >= DIALOGUE.fullText.length) {
       clearInterval(DIALOGUE.timer);
       renderDialogueChoices(n);
     }
-  }, 16);
+  }, 18);
 }
 
 function skipDialogueTyping() {
@@ -1962,8 +2001,24 @@ function closeDialogue() {
   if (cb) cb();
 }
 
-/* ---- Real-Life Vintage Selfie Camera & Uploader ---- */
+/* ---- Real-Life 1928 Tintype Selfie Camera & 3 Vintage Filters ---- */
 let selfieStream = null;
+let selfieFilterMode = 'sepia'; // 'sepia' | 'cyan' | 'crimson'
+
+function setSelfieFilter(mode, btn) {
+  SFX.playClick();
+  selfieFilterMode = mode;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const vid = document.getElementById('selfieVideo');
+  if (vid) {
+    vid.style.filter = mode === 'cyan'
+      ? 'grayscale(1) sepia(0.5) hue-rotate(165deg) contrast(1.2) brightness(0.92)'
+      : (mode === 'crimson'
+        ? 'grayscale(0.75) sepia(0.65) hue-rotate(305deg) saturate(1.45) contrast(1.22) brightness(0.88)'
+        : 'sepia(0.78) contrast(1.18) brightness(0.88)');
+  }
+}
 async function toggleSelfieCamera() {
   SFX.playClick();
   const vid = document.getElementById('selfieVideo');
@@ -2029,31 +2084,42 @@ function applyVintagePhoto(source, mirror = false) {
   ctx.drawImage(source, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
   ctx.restore();
 
-  // 1928 Creepy Vintage Sepia + Contrast + Subtle Film Grain Filter
+  // 1928 Haunted Tintype Pixel Filter (Sepia 1928 | Ghost Blue | Crimson Noir) + Subtle Film Grain
   const img = ctx.getImageData(0, 0, cw, ch);
   const d = img.data;
   for (let i = 0; i < d.length; i += 4) {
     const r = d[i], g = d[i+1], b = d[i+2];
     const grain = (Math.random() - 0.5) * 18;
-    const sr = Math.min(255, Math.max(0, (r * 0.393 + g * 0.769 + b * 0.189) * 0.96 + grain));
-    const sg = Math.min(255, Math.max(0, (r * 0.349 + g * 0.686 + b * 0.168) * 0.90 + grain));
-    const sb = Math.min(255, Math.max(0, (r * 0.272 + g * 0.534 + b * 0.131) * 0.84 + grain));
-    d[i] = sr; d[i+1] = sg; d[i+2] = sb;
+    const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+    let nr, ng, nb;
+    if (selfieFilterMode === 'cyan') {
+      nr = lum * 0.62 + grain; ng = lum * 0.96 + grain; nb = lum * 1.15 + grain;
+    } else if (selfieFilterMode === 'crimson') {
+      nr = lum * 1.18 + 18 + grain; ng = lum * 0.66 + grain; nb = lum * 0.72 + grain;
+    } else {
+      nr = (r * 0.393 + g * 0.769 + b * 0.189) * 0.96 + grain;
+      ng = (r * 0.349 + g * 0.686 + b * 0.168) * 0.90 + grain;
+      nb = (r * 0.272 + g * 0.534 + b * 0.131) * 0.84 + grain;
+    }
+    d[i] = Math.min(255, Math.max(0, nr));
+    d[i+1] = Math.min(255, Math.max(0, ng));
+    d[i+2] = Math.min(255, Math.max(0, nb));
   }
   ctx.putImageData(img, 0, 0);
 
   // Dark Gothic Vignette + Gold Corner Frame
   const vg = ctx.createRadialGradient(cw/2, ch/2, cw*0.22, cw/2, ch/2, cw*0.75);
-  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(18,5,10,0.68)');
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(18,5,10,0.70)');
   ctx.fillStyle = vg; ctx.fillRect(0, 0, cw, ch);
-  ctx.strokeStyle = 'rgba(224,179,84,0.65)'; ctx.lineWidth = 4; ctx.strokeRect(4, 4, cw-8, ch-8);
+  ctx.strokeStyle = 'rgba(224,179,84,0.68)'; ctx.lineWidth = 4; ctx.strokeRect(4, 4, cw-8, ch-8);
 
   STATE.playerPhoto = c.toDataURL('image/jpeg', 0.75);
   c.style.display = 'block';
+  c.classList.remove('photo-developing'); void c.offsetWidth; c.classList.add('photo-developing');
   document.getElementById('selfiePlaceholder').style.display = 'none';
   document.querySelectorAll('.avatar-chip').forEach(ch => ch.classList.remove('active'));
   updateHUD();
-  showToast('📸 Potret Vintage Pengunjung #014 berhasil dicetak!');
+  showToast('📸 Foto Tintype 1928 Pengunjung #014 berhasil berkembang!');
 }
 
 function captureSelfie() {
@@ -2063,9 +2129,11 @@ function captureSelfie() {
     showToast('⏳ Tunggu sebentar hingga kamera siap menampilkan gambar...');
     return;
   }
-  SFX.playStamp();
+  // Mechanical Vintage Shutter Click + Flash Bulb Sound!
+  SFX.tone(920, 0.04, 'square', 0.10, 220);
+  setTimeout(() => SFX.tone(180, 0.09, 'triangle', 0.09, 95), 45);
   const gf = document.getElementById('goldFlash');
-  gf.classList.add('active'); setTimeout(() => gf.classList.remove('active'), 260);
+  gf.classList.add('active'); setTimeout(() => gf.classList.remove('active'), 320);
   applyVintagePhoto(vid, true);
   stopSelfieCamera();
 }
@@ -2105,22 +2173,37 @@ function pickFallbackAvatar(icon, btn) {
   const CIRC = 301.6;
   let holding = false, progress = 0, rafId = null, lastTs = 0, pulseTick = 0, sealed = false;
 
+  const ridges = Array.from(pad.querySelectorAll('.fp-ridge'));
+  function updateRidges(pct) {
+    const litCount = Math.ceil(pct * ridges.length);
+    ridges.forEach((r, i) => r.classList.toggle('lit', i < litCount));
+  }
+
   function step(ts) {
     if (!holding) return;
     const dt = Math.min(0.06, (ts - lastTs) / 1000);
     lastTs = ts;
-    progress = Math.min(1, progress + dt / 1.05);
+    progress = Math.min(1, progress + dt / 1.1);
     ring.style.strokeDashoffset = (CIRC * (1 - progress)).toFixed(1);
-    if (++pulseTick % 8 === 0) SFX.tone(170 + progress * 340, 0.08, 'triangle', 0.07);
+    updateRidges(progress);
+    if (++pulseTick % 9 === 0) {
+      SFX.tone(68, 0.14, 'sine', 0.12, 42); // Heartbeat thump!
+      SFX.tone(180 + progress * 360, 0.08, 'triangle', 0.065);
+    }
     hint.textContent = `🩸 MENYEGEL... ${Math.round(progress * 100)}%`;
 
     if (progress >= 1 && !sealed) {
       sealed = true; holding = false;
       pad.classList.remove('holding');
-      if (navigator.vibrate) try { navigator.vibrate([35, 30, 60]); } catch(e){}
-      hint.textContent = '✨ SEGEL SAH!';
+      document.body.classList.remove('heart-pulsing');
+      if (navigator.vibrate) try { navigator.vibrate([35, 30, 65]); } catch(e){}
+      hint.textContent = '✨ SEGEL #014 SAH!';
+      spawnFloatText('🩸 SEGEL SIDIK JARI SAH!', '#ffe08a');
       signContract();
-      setTimeout(() => { sealed = false; progress = 0; ring.style.strokeDashoffset = CIRC; hint.innerHTML = '👆 TAHAN SIDIK JARI<br>(1 detik untuk cap segel!)'; }, 1200);
+      setTimeout(() => {
+        sealed = false; progress = 0; ring.style.strokeDashoffset = CIRC; updateRidges(0);
+        hint.innerHTML = '👆 TAHAN SIDIK JARI<br>(1 detik untuk cap segel!)';
+      }, 1200);
       return;
     }
     rafId = requestAnimationFrame(step);
@@ -2132,6 +2215,7 @@ function pickFallbackAvatar(icon, btn) {
     SFX.init(); SFX.startMusic();
     holding = true; lastTs = performance.now(); pulseTick = 0;
     pad.classList.add('holding');
+    document.body.classList.add('heart-pulsing');
     try { pad.setPointerCapture(e.pointerId); } catch(err){}
     if (navigator.vibrate) try { navigator.vibrate(15); } catch(err){}
     rafId = requestAnimationFrame(step);
@@ -2141,8 +2225,10 @@ function pickFallbackAvatar(icon, btn) {
     holding = false;
     cancelAnimationFrame(rafId);
     pad.classList.remove('holding');
+    document.body.classList.remove('heart-pulsing');
     progress = 0;
     ring.style.strokeDashoffset = CIRC;
+    updateRidges(0);
     hint.innerHTML = '👆 TAHAN SIDIK JARI<br>(1 detik untuk cap segel!)';
   }
   pad.addEventListener('pointerdown', startHold);
@@ -2158,13 +2244,24 @@ function startPrologue() {
   enterWorld0();
 }
 
+// World 0 Cinematic State (Phantom Bus, Reality-Warp Fog, Sparks & Raindrop Ripples)
+let w0BusX = 240, w0WarpActive = false, w0Warp = 0, w0ViktorY = 215;
+let w0Sparks = [];
+const W0_PUDDLES = [[220, 520, 48, 16], [710, 500, 66, 20], [510, 610, 64, 18]];
+const W0_RIPPLES = Array.from({length: 7}, (_, i) => ({
+  p: i % 3, ox: (Math.random()-0.5)*50, oy: (Math.random()-0.5)*14, r: Math.random()*18
+}));
+
 function enterWorld0() {
   STATE.currentWorld = 'world0';
   STATE.world0Stage = 0;
+  w0BusX = 230; w0WarpActive = false; w0Warp = 0; w0ViktorY = 215; w0Sparks = [];
   PLAYER.x = 270; PLAYER.y = 485; PLAYER.facing = 0;
   transitionTo('mapScreen', () => {
     updateHUD(); resizeMap();
-    showChapterCard('PROLOGUE • 23:55', 'THE LAST BUS STOP', 'Bus terakhir sudah berlalu… sesuatu berkilau di aspal basah.', 2600);
+    // Fading phantom bus engine hum
+    SFX.tone(86, 1.4, 'sawtooth', 0.045, 52);
+    showChapterCard('PROLOGUE • 23:55', 'THE LAST BUS STOP', 'Bus terakhir baru saja melaju pergi… sesuatu berkilau di genangan aspal.', 2600);
   });
 }
 
@@ -2360,45 +2457,62 @@ function triggerNearbyInteract() {
   if (nearbyTarget.type === 'w0_shelter') {
     startDialogue({
       s1: {
-        who: 'player', text: 'Papan jadwal halte berkarat... "Bus Terakhir: 23:40". Jam tanganku berhenti di 23:55.',
+        who: 'player', text: 'Papan jadwal halte berkarat... "Bus Terakhir: 23:40". Aneh—jam digitalnya terus berkedip antara 23:55 dan angka 1928.',
         choices: [
-          { label: 'Lihat ke arah jalan basah', next: 's2' },
+          { label: 'Lihat ke tiang lampu & jalan basah', next: 's2' },
           { label: 'Tutup', next: null }
         ]
       },
       s2: {
-        who: 'player', text: 'Tunggu—di sebelah kanan aspal ada kartu kuningan kecil yang berkilau sendiri di tengah kabut...',
-        choices: [{ label: 'Hampiri benda berkilau itu', next: null }]
+        who: 'player', text: 'Di tiang lampu ada poster robek, dan di genangan kanan aspal ada tiket kuningan yang berkilau sendiri...',
+        choices: [{ label: 'Periksa sekitar →', next: null }]
       }
     }, 's1');
-  } else if (nearbyTarget.type === 'w0_ticket') {
-    STATE.world0Stage = 1;
-    lightningFlash = 0.72;
-    SFX.playThunder();
-    document.body.classList.add('shake');
-    setTimeout(() => document.body.classList.remove('shake'), 500);
-    updateHUD();
+  } else if (nearbyTarget.type === 'w0_poster') {
+    STATE.storyFlags.sawPoster = true;
+    saveProgress();
+    SFX.playLore();
     startDialogue({
-      t1: {
-        who: 'player', text: 'Sebuah tiket kuningan tua... bertuliskan: "PENGUNJUNG #014 — PINTU TERBUKA 23:55. — V. Moreau".',
-        next: 't2'
-      },
-      t2: {
-        who: 'viktor', speaker: 'Suara dari Dalam Kabut',
-        text: 'Tepat waktu sekali, Pengunjung #014… Lihat ke utara. Halte busmu sudah tiada.',
-        choices: [{ label: 'Menoleh ke arah Gerbang Besi →', next: null }]
+      p1: {
+        who: 'player', text: 'Poster orang hilang yang setengah basah: "DICARI: LINA (17) — Terakhir terlihat menunggu bus pukul 23:55 di Halte Selatan. Membawa buku catatan Matematika."',
+        choices: [{ label: '"Lina... apakah ini berkaitan dengan tiket berkilau di kanan?"', next: null }]
       }
-    }, 't1');
+    }, 'p1');
+  } else if (nearbyTarget.type === 'w0_ticket') {
+    if (w0WarpActive) return;
+    // Trigger Live Reality-Warp Transformation!
+    w0WarpActive = true; w0Warp = 0; w0ViktorY = 205;
+    w0Sparks = Array.from({length: 26}, () => ({
+      x: 435, y: 295, vx: (Math.random()-0.5)*5.5, vy: -1 - Math.random()*3.5, life: 1
+    }));
+    lightningFlash = 0.8;
+    SFX.playWrong();
+    setTimeout(() => SFX.playThunder(), 220);
+    document.body.classList.add('shake');
+    setTimeout(() => document.body.classList.remove('shake'), 520);
+    clearInputs();
   } else if (nearbyTarget.type === 'w0_viktor') {
+    const v1Choices = [
+      { label: '❓ "Ke mana halte busku? Siapa kamu?"', flag: 'askedViktor', next: 'v2a' },
+      { label: '🔎 "Kenapa nomorku #014? Apa yang terjadi pada #013?"', flag: 'askedLina', next: 'v2b' },
+      { label: '⚔️ "Buka gerbangnya. Aku terima tantanganmu."', flag: 'boldEntry', next: 'v3' }
+    ];
+    if (STATE.storyFlags.sawPoster) {
+      v1Choices.unshift({
+        label: '📌 [RAHASIA] "Kamu tahu ke mana perginya Lina di poster halte tadi?!"',
+        flag: 'confrontedPoster', next: 'v2secret'
+      });
+    }
     startDialogue({
       v1: {
         who: 'viktor', speaker: 'Viktor Moreau — The Ringmaster',
         text: 'Selamat datang di Midnight Midway, pasar malam 1928 yang tak pernah fajar. Semua wahana di sini adil… selama kau sanggup menghitung nasibmu sendiri.',
-        choices: [
-          { label: '❓ "Ke mana halte busku? Siapa kamu?"', flag: 'askedViktor', next: 'v2a' },
-          { label: '🔎 "Kenapa nomorku #014? Apa yang terjadi pada #013?"', flag: 'askedLina', next: 'v2b' },
-          { label: '⚔️ "Buka gerbangnya. Aku terima tantanganmu."', flag: 'boldEntry', next: 'v3' }
-        ]
+        choices: v1Choices
+      },
+      v2secret: {
+        who: 'viktor', speaker: 'Viktor Moreau — The Ringmaster',
+        text: 'Haha! Kau sempat membaca poster robek itu? Lina (#013) hampir memecahkan seluruh karnavalku dengan buku matematikanya… tapi dia terhenti tepat sebelum panggung Big Top. Jika kau cukup pintar, bebaskanlah dia.',
+        next: 'v3'
       },
       v2a: {
         who: 'viktor', speaker: 'Viktor Moreau — The Ringmaster',
@@ -2412,8 +2526,8 @@ function triggerNearbyInteract() {
       },
       v3: {
         who: 'viktor', speaker: 'Viktor Moreau — The Ringmaster',
-        text: 'Sebelum gerbang besi ini berayun terbuka, abadikan potretmu dan bubuhkan cap sidik jarimu pada Kontrak Tujuan Pembelajaran kami!',
-        choices: [{ label: '📜 Buka Kontrak & Siapkan Potret #014 →', next: null }]
+        text: 'Sebelum gerbang besi ini berayun terbuka, abadikan potret 1928-mu dan bubuhkan cap sidik jarimu pada Kontrak Tujuan Pembelajaran kami!',
+        choices: [{ label: '📜 Buka Kontrak, Foto Tintype & Cap Sidik Jari →', next: null }]
       }
     }, 'v1', () => openContractScreen());
   } else if (nearbyTarget.type === 'lore') collectLore(nearbyTarget.loreObj);
@@ -2503,10 +2617,39 @@ function mapLoop(now) {
     if (BALLOON.x > WORLD.w - 90 || BALLOON.x < 90) BALLOON.vx *= -1;
     MIST_CLOUDS.forEach(m => { m.x += m.sp * dt; if (m.x - m.rx > WORLD.w) m.x = -m.rx; });
 
+    // World 0 Live Cinema Updates (Phantom Bus + Reality-Warp Sequence)
+    if (STATE.currentWorld === 'world0') {
+      if (w0BusX < 1420) w0BusX += 6.2 * dt;
+      if (w0WarpActive) {
+        w0Warp = Math.min(1, w0Warp + 0.011 * dt);
+        if (w0Warp >= 0.48 && STATE.world0Stage === 0) {
+          STATE.world0Stage = 1;
+          updateHUD();
+        }
+        if (w0Warp >= 0.55) w0ViktorY = Math.min(288, w0ViktorY + 1.9 * dt);
+        if (w0Warp >= 1) {
+          w0WarpActive = false;
+          w0ViktorY = 288;
+          startDialogue({
+            t1: {
+              who: 'player', text: 'Lampu jalannya pecah… dan tiket kuningan di tanganku bertuliskan: "PENGUNJUNG #014 — 23:55 — V. Moreau".',
+              next: 't2'
+            },
+            t2: {
+              who: 'viktor', speaker: 'Suara dari Balik Gerbang',
+              text: 'Tepat waktu sekali, Pengunjung #014… Halte busmu sudah ditelan kabut. Mendekatlah ke gerbang.',
+              choices: [{ label: 'Hampiri Viktor Moreau →', next: null }]
+            }
+          }, 't1');
+        }
+      }
+    }
+
     // Movement
-    let dx = (modalOpen || camZoomTarget > 1.05) ? 0 : joyVec.x;
-    let dy = (modalOpen || camZoomTarget > 1.05) ? 0 : joyVec.y;
-    if (!modalOpen && camZoomTarget <= 1.05) {
+    const locked = modalOpen || camZoomTarget > 1.05 || w0WarpActive;
+    let dx = locked ? 0 : joyVec.x;
+    let dy = locked ? 0 : joyVec.y;
+    if (!locked) {
       if (KEYS_DOWN['w'] || KEYS_DOWN['arrowup']) dy -= 1;
       if (KEYS_DOWN['s'] || KEYS_DOWN['arrowdown']) dy += 1;
       if (KEYS_DOWN['a'] || KEYS_DOWN['arrowleft']) dx -= 1;
@@ -2518,7 +2661,7 @@ function mapLoop(now) {
       const len = Math.hypot(dx, dy);
       dx = (dx / len) * Math.min(1, len);
       dy = (dy / len) * Math.min(1, len);
-    } else if (!modalOpen && camZoomTarget <= 1.05 && PLAYER.targetX !== null) {
+    } else if (!locked && PLAYER.targetX !== null) {
       const tdx = PLAYER.targetX - PLAYER.x, tdy = PLAYER.targetY - PLAYER.y;
       const d = Math.hypot(tdx, tdy);
       if (d > 6) { dx = tdx / d; dy = tdy / d; }
@@ -2556,12 +2699,14 @@ function mapLoop(now) {
     nearbyTarget = null;
     let bestD = Infinity;
     if (STATE.currentWorld === 'world0') {
-      if (STATE.world0Stage === 0) {
+      if (STATE.world0Stage === 0 && !w0WarpActive) {
         const dTick = Math.hypot(PLAYER.x - 735, PLAYER.y - 485);
         if (dTick < 68 && dTick < bestD) { bestD = dTick; nearbyTarget = { type: 'w0_ticket', x: 735, y: 485, r: 32 }; }
+        const dPost = Math.hypot(PLAYER.x - 435, PLAYER.y - 415);
+        if (dPost < 64 && dPost < bestD) { bestD = dPost; nearbyTarget = { type: 'w0_poster', x: 435, y: 415, r: 30 }; }
         const dSh = Math.hypot(PLAYER.x - 290, PLAYER.y - 380);
         if (dSh < 95 && dSh < bestD) { bestD = dSh; nearbyTarget = { type: 'w0_shelter', x: 290, y: 380, r: 50 }; }
-      } else {
+      } else if (!w0WarpActive) {
         const dVik = Math.hypot(PLAYER.x - 540, PLAYER.y - 285);
         if (dVik < 95) nearbyTarget = { type: 'w0_viktor', x: 540, y: 285, r: 52 };
       }
@@ -2582,6 +2727,7 @@ function mapLoop(now) {
     if (nearbyTarget && !DIALOGUE.active && camZoomTarget <= 1.05) {
       promptDiv.style.display = 'block';
       if (nearbyTarget.type === 'w0_shelter') promptBtn.textContent = '🚏 Periksa Jadwal Halte';
+      else if (nearbyTarget.type === 'w0_poster') promptBtn.textContent = '📌 Baca Poster Robek di Tiang';
       else if (nearbyTarget.type === 'w0_ticket') promptBtn.textContent = '🎟️ Pungut Tiket Kuningan #014';
       else if (nearbyTarget.type === 'w0_viktor') promptBtn.textContent = '🎩 Bicara dengan Viktor Moreau';
       else if (nearbyTarget.type === 'lore') promptBtn.textContent = '📜 Ambil Catatan #013';
@@ -2632,11 +2778,61 @@ function drawWorld0BusStop(dt = 1) {
   mapCtx.beginPath(); mapCtx.moveTo(0, 565); mapCtx.lineTo(WORLD.w, 565); mapCtx.stroke();
   mapCtx.setLineDash([]);
 
-  // Shimmering wet puddles
-  [[220, 520, 46, 16], [690, 505, 58, 18], [510, 610, 64, 18]].forEach(([px, py, rx, ry]) => {
-    mapCtx.fillStyle = STATE.world0Stage === 1 ? 'rgba(170,60,115,0.18)' : 'rgba(120,165,220,0.14)';
+  // Shimmering wet puddles + Expanding Raindrop Ripples + Haunted Ferris Wheel Reflection!
+  W0_PUDDLES.forEach(([px, py, rx, ry], pIdx) => {
+    mapCtx.fillStyle = STATE.world0Stage === 1 ? 'rgba(185,55,110,0.22)' : 'rgba(120,165,220,0.16)';
     mapCtx.beginPath(); mapCtx.ellipse(px, py, rx, ry, 0, 0, Math.PI*2); mapCtx.fill();
+    // Eerie Ferris Wheel reflection inside the puddle next to Ticket #014 (even before the carnival appears!)
+    if (pIdx === 1) {
+      mapCtx.save();
+      mapCtx.beginPath(); mapCtx.ellipse(px, py, rx - 2, ry - 2, 0, 0, Math.PI*2); mapCtx.clip();
+      mapCtx.strokeStyle = 'rgba(255, 212, 120, 0.34)'; mapCtx.lineWidth = 1.2;
+      mapCtx.beginPath(); mapCtx.ellipse(px, py + 4, 24, 10, 0, 0, Math.PI*2); mapCtx.stroke();
+      for (let k = 0; k < 6; k++) {
+        const a = mapTick * 0.5 + k * Math.PI / 3;
+        mapCtx.beginPath(); mapCtx.moveTo(px, py + 4); mapCtx.lineTo(px + Math.cos(a)*24, py + 4 + Math.sin(a)*10); mapCtx.stroke();
+      }
+      mapCtx.restore();
+    }
   });
+  // Animated raindrop ripple rings on puddles
+  W0_RIPPLES.forEach(rp => {
+    rp.r += 0.36 * dt;
+    if (rp.r > 22) { rp.r = 1; rp.ox = (Math.random()-0.5)*56; rp.oy = (Math.random()-0.5)*14; }
+    const [px, py] = W0_PUDDLES[rp.p];
+    const al = Math.max(0, 1 - rp.r / 22) * 0.45;
+    mapCtx.strokeStyle = `rgba(200,225,255,${al})`; mapCtx.lineWidth = 1;
+    mapCtx.beginPath(); mapCtx.ellipse(px + rp.ox, py + rp.oy, rp.r, rp.r * 0.42, 0, 0, Math.PI*2); mapCtx.stroke();
+  });
+
+  // Neon Crimson-Gold Wet Road Reflection after Midnight Gate materializes
+  if (STATE.world0Stage === 1) {
+    const ref = mapCtx.createLinearGradient(540, 260, 540, 580);
+    ref.addColorStop(0, 'rgba(255, 185, 85, 0.22)');
+    ref.addColorStop(0.5, 'rgba(195, 35, 75, 0.16)');
+    ref.addColorStop(1, 'transparent');
+    mapCtx.fillStyle = ref; mapCtx.fillRect(420, 260, 240, 320);
+  }
+
+  // Opening Phantom City Bus driving away into the fog!
+  if (STATE.world0Stage === 0 && w0BusX < 1380) {
+    const bx = w0BusX, by = 528;
+    // Headlight cone sweeping wet road
+    const hl = mapCtx.createLinearGradient(bx + 150, by, bx + 320, by);
+    hl.addColorStop(0, 'rgba(255, 232, 150, 0.42)'); hl.addColorStop(1, 'transparent');
+    mapCtx.fillStyle = hl;
+    mapCtx.beginPath(); mapCtx.moveTo(bx + 150, by - 14); mapCtx.lineTo(bx + 320, by - 44); mapCtx.lineTo(bx + 320, by + 22); mapCtx.lineTo(bx + 150, by + 8); mapCtx.closePath(); mapCtx.fill();
+    // Bus shadow & chassis
+    mapCtx.fillStyle = 'rgba(0,0,0,0.55)'; mapCtx.beginPath(); mapCtx.ellipse(bx + 75, by + 18, 86, 14, 0, 0, Math.PI*2); mapCtx.fill();
+    mapCtx.fillStyle = '#1b2030'; mapCtx.strokeStyle = '#536080'; mapCtx.lineWidth = 2;
+    mapCtx.fillRect(bx, by - 46, 152, 58); mapCtx.strokeRect(bx, by - 46, 152, 58);
+    // Warm lit passenger windows + red tail lights
+    mapCtx.fillStyle = 'rgba(255, 214, 115, 0.72)';
+    for (let wi = 0; wi < 4; wi++) mapCtx.fillRect(bx + 14 + wi * 32, by - 36, 24, 18);
+    mapCtx.fillStyle = '#ff3855'; mapCtx.fillRect(bx - 2, by - 14, 5, 14);
+    mapCtx.fillStyle = '#0a0b10';
+    mapCtx.beginPath(); mapCtx.arc(bx + 34, by + 12, 11, 0, Math.PI*2); mapCtx.arc(bx + 118, by + 12, 11, 0, Math.PI*2); mapCtx.fill();
+  }
 
   // Tap target ripple
   if (PLAYER.targetX !== null) {
@@ -2667,10 +2863,13 @@ function drawWorld0BusStop(dt = 1) {
         drawCastShadow(mapCtx, 290, 385, 75, 72, lanternX, lanternY);
         mapCtx.fillStyle = '#202638'; mapCtx.strokeStyle = '#6c7a96'; mapCtx.lineWidth = 2;
         mapCtx.fillRect(220, 295, 140, 88); mapCtx.strokeRect(220, 295, 140, 88);
-        // Illuminated timetable panel
-        mapCtx.fillStyle = 'rgba(255,228,150,0.22)'; mapCtx.fillRect(235, 312, 48, 42);
-        mapCtx.fillStyle = '#ffe08a'; mapCtx.font = '700 8px monospace'; mapCtx.textAlign = 'center';
-        mapCtx.fillText('23:55', 259, 336);
+        // Illuminated timetable panel flickering between 23:55 and 19:28!
+        const glitchTime = Math.sin(mapTick * 3.8) > 0.86 ? '19:28' : '23:55';
+        mapCtx.fillStyle = glitchTime === '19:28' ? 'rgba(230,57,70,0.32)' : 'rgba(255,228,150,0.22)';
+        mapCtx.fillRect(235, 312, 48, 42);
+        mapCtx.fillStyle = glitchTime === '19:28' ? '#ff6b81' : '#ffe08a';
+        mapCtx.font = '700 9px monospace'; mapCtx.textAlign = 'center';
+        mapCtx.fillText(glitchTime, 259, 336);
         // Slanted roof + bench
         mapCtx.fillStyle = '#2c354c';
         mapCtx.beginPath(); mapCtx.moveTo(210, 296); mapCtx.lineTo(228, 282); mapCtx.lineTo(372, 282); mapCtx.lineTo(368, 296); mapCtx.closePath();
@@ -2680,8 +2879,20 @@ function drawWorld0BusStop(dt = 1) {
         mapCtx.fillText('HALTE BUS SELATAN', 290, 274);
       }
     });
-    // Lonely Streetlamp
-    queue.push({ sortY: 410, draw: () => drawLampPost25D(mapCtx, { x: 435, y: 410, h: 115 }, lanternX, lanternY) });
+    // Lonely Streetlamp + Fluttering Missing Poster of Lina (#013)!
+    queue.push({
+      sortY: 410,
+      draw: () => {
+        drawLampPost25D(mapCtx, { x: 435, y: 410, h: 115 }, lanternX, lanternY);
+        const fl = Math.sin(mapTick * 4.5) * 2;
+        mapCtx.fillStyle = '#efe0be'; mapCtx.strokeStyle = '#a81c2e'; mapCtx.lineWidth = 1.2;
+        mapCtx.fillRect(437, 362, 16, 22 + fl * 0.2); mapCtx.strokeRect(437, 362, 16, 22 + fl * 0.2);
+        mapCtx.fillStyle = '#7d1522'; mapCtx.font = '700 6px monospace'; mapCtx.textAlign = 'center';
+        mapCtx.fillText('LINA', 445, 372);
+        mapCtx.fillStyle = '#ffe08a'; mapCtx.font = '700 9.5px Cinzel, serif';
+        mapCtx.fillText('📌 Poster Hilang', 448, 428);
+      }
+    });
     // Glowing Brass Ticket #014 on wet asphalt!
     queue.push({
       sortY: 485,
@@ -2724,11 +2935,11 @@ function drawWorld0BusStop(dt = 1) {
         }
       }
     });
-    // Viktor Moreau 2.5D Figure standing before the Gate!
+    // Viktor Moreau 2.5D Figure walking forward out of the Gate mist!
     queue.push({
-      sortY: 285,
+      sortY: w0ViktorY,
       draw: () => {
-        const vx = 540, vy = 285, vBob = Math.sin(mapTick * 2.2) * 2;
+        const vx = 540, vy = w0ViktorY, vBob = Math.sin(mapTick * 2.2) * 2;
         const aura = mapCtx.createRadialGradient(vx, vy - 22, 6, vx, vy - 22, 64);
         aura.addColorStop(0, 'rgba(224,179,84,0.42)'); aura.addColorStop(1, 'transparent');
         mapCtx.fillStyle = aura; mapCtx.beginPath(); mapCtx.arc(vx, vy - 22, 64, 0, Math.PI*2); mapCtx.fill();
@@ -2767,6 +2978,22 @@ function drawWorld0BusStop(dt = 1) {
     mg.addColorStop(1, 'transparent');
     mapCtx.fillStyle = mg; mapCtx.beginPath(); mapCtx.ellipse(m.x, m.y, m.rx, m.ry, 0, 0, Math.PI*2); mapCtx.fill();
   });
+
+  // Exploding Streetlamp Sparks & Rolling Purple Reality-Warp Fog Curtain!
+  w0Sparks.forEach(sp => { sp.x += sp.vx * dt; sp.y += sp.vy * dt; sp.vy += 0.14 * dt; sp.life -= 0.03 * dt; });
+  w0Sparks = w0Sparks.filter(sp => sp.life > 0.04);
+  w0Sparks.forEach(sp => {
+    mapCtx.fillStyle = `rgba(255, 220, 120, ${Math.max(0, sp.life)})`;
+    mapCtx.beginPath(); mapCtx.arc(sp.x, sp.y, Math.max(0.5, 3 * sp.life), 0, Math.PI*2); mapCtx.fill();
+  });
+  if (w0WarpActive) {
+    const fogAlpha = Math.sin(w0Warp * Math.PI) * 0.88;
+    const fg = mapCtx.createLinearGradient(0, 0, 0, WORLD.h);
+    fg.addColorStop(0, `rgba(60, 12, 85, ${fogAlpha})`);
+    fg.addColorStop(0.5, `rgba(115, 22, 92, ${fogAlpha * 0.92})`);
+    fg.addColorStop(1, `rgba(20, 6, 32, ${fogAlpha * 0.85})`);
+    mapCtx.fillStyle = fg; mapCtx.fillRect(0, 0, WORLD.w, WORLD.h);
+  }
 
   mapCtx.restore();
 
