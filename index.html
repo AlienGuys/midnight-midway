@@ -1033,10 +1033,45 @@
 <div id="journalModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('journalModal')">
   <div class="modal-card">
     <div class="modal-head">
-      <h3>📖 Jurnal Pengunjung #013 ("Lina")</h3>
+      <h3>📖 Jurnal #013 &amp; Relik Memori</h3>
       <button class="btn btn-ghost btn-sm" onclick="closeModal('journalModal')">✕ Tutup</button>
     </div>
     <div id="journalEntries" style="display:flex; flex-direction:column; gap:10px;"></div>
+  </div>
+</div>
+
+<!-- PHASE 2+: REUSABLE WORKBENCH LAB STATION MODAL -->
+<div id="labStationModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('labStationModal')">
+  <div class="modal-card" style="max-width:720px;">
+    <div class="modal-head">
+      <h3 id="labStationTitle">⚙️ Meja Roda Gigi Lina (Lab Maya)</h3>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('labStationModal')">✕ Tutup</button>
+    </div>
+    <div id="labStationBody"></div>
+  </div>
+</div>
+
+<!-- PHASE 2+: REUSABLE DISTRICT GATEKEEPER MATH PUZZLE MODAL (PG A-E) -->
+<div id="gatePuzzleModal" class="modal-backdrop">
+  <div class="modal-card" style="max-width:760px;">
+    <div class="modal-head">
+      <div>
+        <h3 id="gatePuzzleTitle">🔐 Kotak Sekring Topeng</h3>
+        <div id="gatePuzzleSub" style="font-family:var(--font-mono); font-size:0.74rem; color:var(--teal-ghost); margin-top:2px;">Gatekeeper Puzzle • PG A–E</div>
+      </div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <div class="hud-pill" style="font-size:0.72rem;">🎟️ <span id="gateLives">♥♥♥</span></div>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('gatePuzzleModal')">✕ Tutup</button>
+      </div>
+    </div>
+    <div id="gateGramophoneBox" class="formula-card" style="display:none; border-left-color:var(--teal-ghost); margin-bottom:12px;"></div>
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+      <span class="q-badge" id="gatePuzzleBadge">SOAL GATEKEEPER • PG A–E</span>
+      <button class="btn btn-ghost btn-sm" id="gateHintBtn" onclick="useGateMagnifierHint()">🔍 Kaca Pembesar (50:50)</button>
+    </div>
+    <div class="q-text" id="gatePuzzlePrompt"></div>
+    <div class="tarot-grid" id="gatePuzzleOptions"></div>
+    <div id="gatePuzzleFeedback" class="feedback-box"></div>
   </div>
 </div>
 
@@ -1058,9 +1093,13 @@
         <strong>1. Tujuan Pembelajaran + Selfie &amp; Sidik Jari</strong>
         <span>Kontrak Masuk Karnaval (Unsur 1)</span>
       </button>
+      <button class="nav-tile" onclick="quickJump('world1')">
+        <strong>⚙️ Chapter I: Clockwork Promenade (World 1)</strong>
+        <span>NPC #002, 2 Sekring, Gatekeeper PG A–E &amp; Relik #1</span>
+      </button>
       <button class="nav-tile" onclick="quickJump('map')">
-        <strong>🗺️ Peta Karnaval 2D</strong>
-        <span>Jelajahi arena dengan lentera &amp; kompas emas</span>
+        <strong>🗺️ Peta Hub Karnaval (Midway)</strong>
+        <span>Akses langsung Tenda 2, Tenda 3, Big Top &amp; Zoltar</span>
       </button>
       <button class="nav-tile" onclick="quickJump('booth0')">
         <strong>2 &amp; 3. Tenda 1 (Peluang No. 1)</strong>
@@ -1410,12 +1449,17 @@ function toggleAudio() {
    2. STATE, PERSISTENCE & 12 VERIFIED MATH QUESTIONS (PG A-E)
 ============================================================================ */
 const SAVE_KEY = 'midnight_midway_save_v3';
+const VALID_WORLDS = ['world0', 'world1', 'midway'];
 const STATE = {
   playerName: 'Pengunjung #014',
   playerPhoto: null,
   playerAvatar: '🕯️',
   currentWorld: 'world0',
   world0Stage: 0,
+  world1Fuses: [false, false],
+  gateSolved: [false, false, false],
+  relics: [false, false, false],
+  barnabyCutsceneSeen: false,
   storyFlags: {},
   lives: 3, maxLives: 3, hints: 1,
   score: 0, combo: 0, maxCombo: 0,
@@ -1438,7 +1482,10 @@ function saveProgress() {
   try {
     const data = {
       playerName: STATE.playerName, playerPhoto: STATE.playerPhoto, playerAvatar: STATE.playerAvatar,
-      currentWorld: STATE.currentWorld, world0Stage: STATE.world0Stage, storyFlags: STATE.storyFlags,
+      currentWorld: STATE.currentWorld, world0Stage: STATE.world0Stage,
+      world1Fuses: STATE.world1Fuses, gateSolved: STATE.gateSolved,
+      relics: STATE.relics, barnabyCutsceneSeen: STATE.barnabyCutsceneSeen,
+      storyFlags: STATE.storyFlags,
       lives: STATE.lives, hints: STATE.hints, score: STATE.score, combo: STATE.combo, maxCombo: STATE.maxCombo,
       totalAnswered: STATE.totalAnswered, totalCorrect: STATE.totalCorrect,
       keys: STATE.keys, boothCleared: STATE.boothCleared,
@@ -1484,8 +1531,12 @@ function resumeSavedGame() {
   if (typeof saved.playerName === 'string') STATE.playerName = saved.playerName;
   STATE.playerPhoto = typeof saved.playerPhoto === 'string' ? saved.playerPhoto : null;
   STATE.playerAvatar = typeof saved.playerAvatar === 'string' ? saved.playerAvatar : '🕯️';
-  STATE.currentWorld = (saved.currentWorld === 'world0' || saved.currentWorld === 'midway') ? saved.currentWorld : 'midway';
+  STATE.currentWorld = VALID_WORLDS.includes(saved.currentWorld) ? saved.currentWorld : 'world1';
   STATE.world0Stage = Number.isInteger(saved.world0Stage) ? saved.world0Stage : 0;
+  if (Array.isArray(saved.world1Fuses) && saved.world1Fuses.length === 2) STATE.world1Fuses = saved.world1Fuses.map(Boolean);
+  if (Array.isArray(saved.gateSolved) && saved.gateSolved.length === 3) STATE.gateSolved = saved.gateSolved.map(Boolean);
+  if (Array.isArray(saved.relics) && saved.relics.length === 3) STATE.relics = saved.relics.map(Boolean);
+  STATE.barnabyCutsceneSeen = Boolean(saved.barnabyCutsceneSeen);
   STATE.storyFlags = (saved.storyFlags && typeof saved.storyFlags === 'object') ? saved.storyFlags : {};
   STATE.lives = Number.isFinite(saved.lives) ? Math.max(1, Math.min(STATE.maxLives, saved.lives)) : 3;
   STATE.hints = Number.isFinite(saved.hints) ? Math.max(0, saved.hints) : 1;
@@ -1543,6 +1594,43 @@ const LORE_NOTES = [
     title: 'Sobekan #3 — Peringatan Sebelum Big Top',
     text: '"Jangan tertipu senyum Viktor Moreau. Di Parlor Tarot, perhatikan kata TANPA PENGEMBALIAN—jumlah bola di kotak berkurang 1! Kalau aku tak sempat keluar, tolong patahkan topengnya di Big Top..."',
     reward: 'hint'
+  }
+];
+
+const MEMORY_RELICS = [
+  {
+    id: 0,
+    icon: '⌚',
+    title: 'Jam Saku Berhenti Barnaby (23:55)',
+    owner: 'Barnaby (#004) — Mantan Pembuat Jam',
+    desc: 'Jarum kuningan membeku tepat di 23:55. Di balik tutupnya terukir: "Untuk putriku—jangan pernah terlambat." Relik ini menyimpan sisa kemanusiaan Barnaby.'
+  },
+  {
+    id: 1,
+    icon: '🪙',
+    title: 'Koin Perak Dua Sisi Vespera (#009)',
+    owner: 'Madam Vespera (#009)',
+    desc: 'Koin perak tua dari Distrik Velvet Casino Alley (Chapter II).'
+  },
+  {
+    id: 2,
+    icon: '🏮',
+    title: 'Lentera Retak Lina (#013)',
+    owner: 'Lina (#013)',
+    desc: 'Lentera kuningan retak milik Lina dari Distrik Marionette Courtyard (Chapter III).'
+  }
+];
+
+const GATEKEEPER_PUZZLES = [
+  {
+    id: 0,
+    title: '🔐 Kotak Sekring Topeng — Sekring Daya #2',
+    sub: 'Soal Gatekeeper #1/15 • Peluang No. 1 (Faktorial & Aturan Pengisian Tempat)',
+    gramophone: '📻 Rekaman Gramofon Lina (#013): "Hai pengunjung berikutnya! Kotak sekring Barnaby dikunci sandi 4 huruf BERBEDA dari namaku (L, I, N, A), dengan syarat huruf pertama HARUS VOKAL. Ingat aturan pengisian tempat: isi posisi bersyarat dulu, lalu kalikan faktorial sisanya!"',
+    q: 'Kotak sekring kuningan Barnaby meminta sandi 4 huruf BERBEDA yang disusun dari huruf {L, I, N, A}, dengan syarat huruf PERTAMA harus VOKAL (I atau A). Berapa banyak sandi berbeda yang mungkin dibentuk?',
+    options: ['6 sandi', '8 sandi', '12 sandi', '16 sandi', '24 sandi'],
+    answer: 2,
+    explain: 'Gunakan Aturan Pengisian Tempat & Faktorial! Huruf {L, I, N, A} terdiri dari 4 huruf berbeda dengan 2 vokal {I, A}. Posisi pertama wajib vokal = 2 pilihan. Sisa 3 huruf bebas mengisi 3 posisi berikutnya = 3! = 3 × 2 × 1 = 6 cara. Total = 2 × 3! = 2 × 6 = 12 sandi!'
   }
 ];
 
@@ -1747,7 +1835,7 @@ function updateHUD() {
   const hearts = '♥'.repeat(Math.max(0, STATE.lives)) + '♡'.repeat(Math.max(0, STATE.maxLives - STATE.lives));
   const keysCount = STATE.keys.filter(Boolean).length;
   const times = ['23:55', '01:15', '02:40', '04:30', '06:00'];
-  const clockStr = STATE.bossDefeated ? '06:00' : times[keysCount];
+  const clockStr = STATE.bossDefeated ? '06:00' : (STATE.currentWorld === 'world1' && keysCount === 0 ? '00:15' : times[keysCount]);
 
   document.getElementById('hudClock').textContent = clockStr;
   document.getElementById('hudLives').textContent = hearts;
@@ -1756,6 +1844,8 @@ function updateHUD() {
   document.getElementById('hudScore').textContent = STATE.score;
   document.getElementById('boothLives').textContent = hearts;
   document.getElementById('boothHints').textContent = STATE.hints;
+  const gateLivesEl = document.getElementById('gateLives');
+  if (gateLivesEl) gateLivesEl.textContent = hearts;
 
   const hudAv = document.getElementById('hudAvatar');
   if (hudAv) {
@@ -1775,6 +1865,15 @@ function updateHUD() {
     obj.textContent = STATE.world0Stage === 0
       ? '🌧️ 23:55 • Periksa benda kuningan berkilau di aspal dekat halte bus...'
       : '🕯️ Gerbang Midnight Midway muncul! Temui Viktor Moreau di depan gerbang!';
+  } else if (STATE.currentWorld === 'world1') {
+    const fuseCount = STATE.world1Fuses.filter(Boolean).length;
+    if (STATE.keys[0]) {
+      obj.textContent = '✨ Kunci #1 direbut! Gerbang Timur terbuka → Lanjut menuju Distrik Berikutnya!';
+    } else if (fuseCount < 2) {
+      obj.textContent = `⚙️ Chapter I (00:15) • Aktifkan 2 Sekring Daya (${fuseCount}/2) untuk menyalakan Komidi Putar Barnaby!`;
+    } else {
+      obj.textContent = '⚡ Daya Penuh (2/2)! Masuk Tenda Komidi Putar Barnaby di Utara untuk merebut Kunci #1!';
+    }
   } else if (STATE.bossDefeated) {
     obj.textContent = '✨ Kutukan patah! Kunjungi Mesin Zoltar di Selatan untuk Refleksi & Escape Pass!';
   } else if (keysCount === 3) {
@@ -1914,6 +2013,28 @@ function getPortraitHTML(who) {
       <path d="M35 50 Q40 53 45 50" fill="none" stroke="#6b2838" stroke-width="1.8"/>
     </svg>`;
   }
+  if (who === 'ticketman') {
+    return `<svg viewBox="0 0 80 80" width="70" height="70">
+      <rect x="18" y="12" width="44" height="16" rx="4" fill="#2c1d18" stroke="#e0b354" stroke-width="2"/>
+      <rect x="14" y="26" width="52" height="5" rx="2" fill="#6b4317"/>
+      <circle cx="40" cy="48" r="18" fill="#d9c2a3" stroke="#7c5222" stroke-width="1.8"/>
+      <circle cx="32" cy="45" r="5.5" fill="none" stroke="#e0b354" stroke-width="1.8"/>
+      <circle cx="48" cy="45" r="5.5" fill="none" stroke="#e0b354" stroke-width="1.8"/>
+      <line x1="37.5" y1="45" x2="42.5" y2="45" stroke="#e0b354" stroke-width="1.6"/>
+      <circle cx="32" cy="45" r="1.8" fill="#1c1118"/><circle cx="48" cy="45" r="1.8" fill="#1c1118"/>
+      <path d="M28 56 Q40 62 52 56" fill="none" stroke="#9e9285" stroke-width="3.5" stroke-linecap="round"/>
+    </svg>`;
+  }
+  if (who === 'barnaby') {
+    return `<svg viewBox="0 0 80 80" width="70" height="70">
+      <circle cx="40" cy="42" r="25" fill="#2b141d" stroke="#e0b354" stroke-width="2"/>
+      <ellipse cx="40" cy="43" rx="18" ry="22" fill="#efe0be" stroke="#7d1522" stroke-width="2"/>
+      <path d="M44 22 L38 38 L47 48 L39 62" fill="none" stroke="#4de2c4" stroke-width="2.2"/>
+      <circle cx="33" cy="39" r="3.2" fill="#22101a"/><circle cx="47" cy="39" r="3.2" fill="#22101a"/>
+      <circle cx="33" cy="39" r="1.4" fill="#ffe08a"/><circle cx="47" cy="39" r="1.4" fill="#4de2c4"/>
+      <path d="M32 52 Q40 48 48 52" fill="none" stroke="#7d1522" stroke-width="2" stroke-linecap="round"/>
+    </svg>`;
+  }
   return `<div style="font-size:2.1rem;">🎪</div>`;
 }
 
@@ -1955,6 +2076,8 @@ function renderDialogueNode(nodeId) {
     if (i % 3 === 0 && ch.trim()) {
       if (n.who === 'viktor') SFX.tone(148 + Math.random()*28, 0.045, 'triangle', 0.032);
       else if (n.who === 'lina') SFX.tone(465 + Math.random()*45, 0.04, 'sine', 0.025);
+      else if (n.who === 'ticketman') SFX.tone(182 + Math.random()*24, 0.042, 'triangle', 0.028);
+      else if (n.who === 'barnaby') SFX.tone(245 + Math.random()*60, 0.038, 'square', 0.02);
       else SFX.tone(310 + Math.random()*38, 0.038, 'sine', 0.024);
     }
     if (i >= DIALOGUE.fullText.length) {
@@ -2282,22 +2405,26 @@ function openContractScreen() {
   });
 }
 
+function enterWorld1(spawnX = 540, spawnY = 635) {
+  STATE.currentWorld = 'world1';
+  PLAYER.x = spawnX; PLAYER.y = spawnY; PLAYER.facing = -Math.PI/2;
+  gateOpenAmt = 0;
+  transitionTo('mapScreen', () => {
+    updateHUD(); resizeMap();
+    showChapterCard('CHAPTER I • 00:15', 'THE CLOCKWORK PROMENADE', 'Roda gigi kuningan berderak di balik uap emas…', 2500);
+  });
+}
+
 function signContract() {
   stopSelfieCamera();
   const val = document.getElementById('playerNameInput').value.trim();
   STATE.playerName = val || 'Pengunjung #014';
-  STATE.currentWorld = 'midway';
   STATE.world0Stage = 2;
-  PLAYER.x = 540; PLAYER.y = 635; PLAYER.facing = -Math.PI/2;
-  gateOpenAmt = 0;
   SFX.playStamp();
   const gf = document.getElementById('goldFlash');
   gf.classList.add('active'); setTimeout(() => gf.classList.remove('active'), 420);
   showToast(`🩸 Sidik jari disahkan untuk ${STATE.playerName}!`);
-  transitionTo('mapScreen', () => {
-    updateHUD(); resizeMap();
-    showChapterCard('CHAPTER I • 00:00', 'MIDNIGHT MIDWAY', 'Tiga distrik terkutuk menanti di balik kabut…', 2500);
-  });
+  enterWorld1(540, 635);
 }
 
 /* ============================================================================
@@ -2394,7 +2521,7 @@ window.addEventListener('keyup', e => { KEYS_DOWN[e.key.toLowerCase()] = false; 
 window.addEventListener('blur', clearInputs);
 
 document.getElementById('mapCanvas').addEventListener('pointerdown', e => {
-  if (STATE.screen !== 'mapScreen' || !mapCanvas || camZoomTarget > 1.05) return;
+  if (STATE.screen !== 'mapScreen' || !mapCanvas || camZoomTarget > 1.05 || DIALOGUE.active) return;
   SFX.init(); SFX.startMusic();
   const rect = mapCanvas.getBoundingClientRect();
   const wx = (e.clientX - rect.left - mapOffX) / mapScale;
@@ -2530,6 +2657,84 @@ function triggerNearbyInteract() {
         choices: [{ label: '📜 Buka Kontrak, Foto Tintype & Cap Sidik Jari →', next: null }]
       }
     }, 'v1', () => openContractScreen());
+  } else if (nearbyTarget.type === 'w1_ticketman') {
+    STATE.storyFlags.metTicketman = true;
+    saveProgress();
+    startDialogue({
+      tm1: {
+        who: 'ticketman', speaker: 'Penjaga Tiket Tua (#002)',
+        text: 'Heh… pengunjung baru lagi? Sudah lama tak ada yang berani menginjak Clockwork Promenade. Namaku tak penting lagi—sejak 1928 semua orang memanggilku #002.',
+        choices: [
+          { label: '⚙️ "Bagaimana cara menyalakan Komidi Putar Barnaby?"', next: 'tm_fuses' },
+          { label: '⌚ "Siapa Barnaby (#004) sebelum menjadi badut jam?"', flag: 'askedBarnabyPast', next: 'tm_barnaby' },
+          { label: '📖 "Apakah Lina (#013) pernah lewat sini?"', flag: 'askedLinaW1', next: 'tm_lina' }
+        ]
+      },
+      tm_fuses: {
+        who: 'ticketman', speaker: 'Penjaga Tiket Tua (#002)',
+        text: 'Komidi Putar di utara kehilangan daya! Kau harus menyalakan 2 Sekring Daya: satu di Meja Roda Gigi Lina (sebelah kiri), dan satu lagi di Kotak Sekring Topeng (sebelah kanan). Setelah nyala, kalahkan Barnaby untuk merebut Kunci Kuningan #1 pembuka Gerbang Timur!',
+        choices: [{ label: 'Terima kasih, #002! Aku akan menyalakannya.', next: null }]
+      },
+      tm_barnaby: {
+        who: 'ticketman', speaker: 'Penjaga Tiket Tua (#002)',
+        text: 'Kasihan Barnaby (#004)… Dulunya dia pembuat jam yang ramah, terobsesi memperbaiki jam sakunya yang berhenti di pukul 23:55. Konon jam saku aslinya masih terjatuh di pojok gelap dekat Menara Jam barat laut sana…',
+        choices: [
+          { label: '⚙️ "Bagaimana cara membuka tendanya?"', next: 'tm_fuses' },
+          { label: 'Aku akan mencari jam sakunya juga.', next: null }
+        ]
+      },
+      tm_lina: {
+        who: 'ticketman', speaker: 'Penjaga Tiket Tua (#002)',
+        text: 'Gadis berkacamata dengan buku Matematika? Ya! Lina (#013) sangat cerdas—dia membongkar meja roda gigi di kiri dan sempat meninggalkan rekaman suara di gramofon sebelah Kotak Sekring kanan sebelum menerobos Gerbang Timur!',
+        choices: [
+          { label: '⚙️ "Baiklah, aku akan periksa kedua sekringnya!"', next: null }
+        ]
+      }
+    }, 'tm1');
+  } else if (nearbyTarget.type === 'w1_workbench') {
+    openWorld1Workbench();
+  } else if (nearbyTarget.type === 'w1_fusebox') {
+    openGatePuzzle(0, () => {
+      if (!STATE.world1Fuses[1]) {
+        STATE.world1Fuses[1] = true;
+        checkWorld1FullPower();
+      }
+      updateHUD();
+    });
+  } else if (nearbyTarget.type === 'w1_relic') {
+    collectMemoryRelic(0);
+  } else if (nearbyTarget.type === 'w1_barnaby') {
+    const fc = STATE.world1Fuses.filter(Boolean).length;
+    if (fc < 2 && !STATE.keys[0]) {
+      SFX.playWrong();
+      const missing = [];
+      if (!STATE.world1Fuses[0]) missing.push('Meja Lab Lina (Kiri)');
+      if (!STATE.world1Fuses[1]) missing.push('Kotak Sekring Topeng (Kanan)');
+      showToast(`⚡ Komidi Putar belum menyala (${fc}/2 Sekring)! Periksa: ${missing.join(' & ')}`);
+      startDialogue({
+        b_off: {
+          who: 'barnaby', speaker: 'Suara Barnaby dari Dalam Tenda',
+          text: `Tik… tok… Listrikku padam! Aku tak bisa memutar komidi putarku tanpa 2 Sekring Daya (${fc}/2 aktif). Nyalakan dulu di ${missing.join(' dan ')}!`,
+          choices: [{ label: 'Baik, aku akan menyalakan sekringnya →', next: null }]
+        }
+      }, 'b_off');
+      return;
+    }
+    zoomIntoLandmark(W1_BARNABY_LM, () => enterBooth(0));
+  } else if (nearbyTarget.type === 'w1_eastgate') {
+    if (!STATE.keys[0]) {
+      SFX.playWrong();
+      showToast('⛓️ Gerbang Timur terkunci! Rebut Kunci Kuningan #1 dari Komidi Putar Barnaby dulu!');
+      return;
+    }
+    SFX.playKey();
+    STATE.currentWorld = 'midway';
+    PLAYER.x = 540; PLAYER.y = 635; PLAYER.facing = -Math.PI/2;
+    gateOpenAmt = 0;
+    transitionTo('mapScreen', () => {
+      updateHUD(); resizeMap();
+      showChapterCard('CHAPTER II • 01:15', 'MIDNIGHT MIDWAY', 'Gerbang Timur terbuka — lanjutkan ke Tenda 2, Tenda 3, Big Top & Zoltar!', 2600);
+    });
   } else if (nearbyTarget.type === 'lore') collectLore(nearbyTarget.loreObj);
   else if (nearbyTarget.type === 'booth') zoomIntoLandmark(nearbyTarget, () => enterBooth(nearbyTarget.boothId));
   else if (nearbyTarget.type === 'boss') {
@@ -2572,18 +2777,328 @@ function openJournal() {
       : `<strong style="color:#8c7c92;">🔒 Sobekan Catatan #${idx+1} (Belum Ditemukan)</strong><p style="color:#77677e;">Jelajahi sudut gelap peta karnaval dengan lenteramu untuk menemukan halaman yang hilang.</p>`;
     wrap.appendChild(div);
   });
+
+  // Memory Relics Section (Secret True Ending Tracker!)
+  const relicCount = STATE.relics.filter(Boolean).length;
+  const relHead = document.createElement('div');
+  relHead.style.cssText = 'margin-top:8px; padding-top:10px; border-top:1px dashed rgba(224,179,84,0.35); font-family:var(--font-title); color:var(--teal-ghost); font-size:0.9rem;';
+  relHead.textContent = `✨ Relik Memori Rahasia (${relicCount}/3 — Kumpulkan semua untuk Rahasia Akhir!)`;
+  wrap.appendChild(relHead);
+
+  MEMORY_RELICS.forEach((r, idx) => {
+    const found = STATE.relics[idx];
+    const div = document.createElement('div');
+    div.className = 'formula-card';
+    div.style.borderLeftColor = found ? 'var(--teal-ghost)' : '#44354c';
+    div.innerHTML = found
+      ? `<strong>${r.icon} ${r.title}</strong><span class="formula-math">${r.owner}</span><p>${r.desc}</p>`
+      : `<strong style="color:#8c7c92;">🔒 Relik Memori #${idx+1} (Tersembunyi)</strong><p style="color:#77677e;">Tersembunyi di sudut rahasia distrik karnaval.</p>`;
+    wrap.appendChild(div);
+  });
   openModal('journalModal');
+}
+
+/* ---- PHASE 2: WORLD 1 WORKBENCH (FUSE #1), MEMORY RELICS & REUSABLE GATEKEEPER PUZZLE ENGINE ---- */
+function checkWorld1FullPower() {
+  if (STATE.world1Fuses[0] && STATE.world1Fuses[1]) {
+    SFX.playKey();
+    const gf = document.getElementById('goldFlash');
+    gf.classList.add('active'); setTimeout(() => gf.classList.remove('active'), 480);
+    spawnFloatText('⚡ DAYA PENUH (2/2)!', '#52e59f');
+    showToast('⚡ Kedua Sekring Daya aktif! Komidi Putar Barnaby di Utara sekarang menyala!');
+  }
+}
+
+function collectMemoryRelic(relicIdx) {
+  const relic = MEMORY_RELICS[relicIdx];
+  if (!relic || STATE.relics[relicIdx]) return;
+  STATE.relics[relicIdx] = true;
+  STATE.score += 75;
+  SFX.playLore();
+  setTimeout(() => SFX.playKey(), 140);
+  spawnFloatText(`✨ RELIK #${relicIdx + 1} DITEMUKAN! +75`, '#4de2c4');
+  updateHUD();
+  startDialogue({
+    r1: {
+      who: 'player',
+      text: `Kau menemukan ${relic.icon} ${relic.title}! ${relic.desc}`,
+      choices: [{ label: 'Simpan ke Jurnal Memori (1/3 Relik Rahasia) →', next: null }]
+    }
+  }, 'r1');
+}
+
+let w1WorkbenchCalibrated = false, w1WbPicked = ['⚙️','🎭','🔑'], w1WbSwapNote = '';
+function openWorld1Workbench() {
+  w1WorkbenchCalibrated = STATE.world1Fuses[0];
+  w1WbSwapNote = '';
+  document.getElementById('labStationTitle').textContent = '⚙️ Meja Roda Gigi Lina — Sekring Daya #1 (Lab Maya)';
+  document.getElementById('labStationBody').innerHTML = `
+    <p style="font-size:0.94rem; color:var(--parchment); margin-bottom:10px;">
+      Catatan Lina di atas meja: <em>"Untuk menyalakan Sekring #1, kalibrasikan 3 roda gigi ini dengan membandingkan <strong>Permutasi</strong> (urutan penting) dan <strong>Kombinasi</strong> (urutan bebas). Klik <strong>⇄ Tukar Posisi</strong> untuk menguji mesin!"</em>
+    </p>
+    <div class="sim-controls">
+      <label style="font-size:0.82rem;">Total Gigi (n): <strong id="wbNVal" style="color:var(--gold);">5</strong></label>
+      <input type="range" id="wbN" class="sim-range" min="3" max="6" value="5" oninput="updateW1Workbench(true)">
+      <label style="font-size:0.82rem;">Slot (r): <strong id="wbRVal" style="color:var(--gold);">3</strong></label>
+      <input type="range" id="wbR" class="sim-range" min="2" max="4" value="3" oninput="updateW1Workbench(true)">
+    </div>
+    <div class="sim-controls">
+      <select id="wbMode" class="sim-select" onchange="updateW1Workbench(false, true)">
+        <option value="P">Urutan PENTING — Permutasi P(n,r)</option>
+        <option value="C">Urutan BEBAS — Kombinasi C(n,r)</option>
+      </select>
+      <button class="btn btn-gold btn-sm" onclick="swapW1Workbench()">⇄ Tukar Posisi</button>
+    </div>
+    <div class="sim-output" id="wbOutput" style="margin-bottom:12px;"></div>
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <span id="wbCalibHint" style="font-family:var(--font-mono); font-size:0.74rem; color:var(--teal-ghost);">
+        ${STATE.world1Fuses[0] ? '✓ Sekring Daya #1 sudah aktif menyalurkan listrik!' : '💡 Uji tombol "⇄ Tukar Posisi" atau ubah mode untuk mengkalibrasi sekring!'}
+      </span>
+      <button class="btn btn-gold btn-sm" id="activateFuse1Btn" onclick="activateWorld1Fuse1()" ${STATE.world1Fuses[0] ? '' : 'disabled'}>
+        ${STATE.world1Fuses[0] ? '✓ Sekring #1 Aktif — Tutup' : '⚡ Aktifkan Sekring Daya #1'}
+      </button>
+    </div>
+  `;
+  updateW1Workbench(true, false);
+  openModal('labStationModal');
+}
+
+function updateW1Workbench(rePick = false, markCalibrated = true) {
+  const nEl = document.getElementById('wbN'), rEl = document.getElementById('wbR');
+  if (!nEl || !rEl) return;
+  const n = +nEl.value;
+  let r = +rEl.value;
+  if (r > n) { r = n; rEl.value = r; }
+  document.getElementById('wbNVal').textContent = n;
+  document.getElementById('wbRVal').textContent = r;
+  const icons = ['⚙️','🎭','🔑','🕰️','👑','🔔'];
+  if (rePick || w1WbPicked.length !== r) {
+    w1WbPicked = icons.slice(0, n).slice(0, r);
+  }
+  if (markCalibrated) {
+    w1WorkbenchCalibrated = true;
+    const btn = document.getElementById('activateFuse1Btn');
+    const hint = document.getElementById('wbCalibHint');
+    if (btn) btn.disabled = false;
+    if (hint && !STATE.world1Fuses[0]) hint.textContent = '✓ Kalibrasi cocok! Klik "⚡ Aktifkan Sekring Daya #1" sekarang!';
+  }
+  const mode = document.getElementById('wbMode').value;
+  const res = mode === 'P' ? fact(n) / fact(n - r) : fact(n) / (fact(r) * fact(n - r));
+  const fStr = mode === 'P'
+    ? `P(${n},${r}) = ${n}! / (${n}-${r})! = ${res} susunan`
+    : `C(${n},${r}) = ${n}! / (${r}!×${n-r}!) = ${res} kelompok`;
+  document.getElementById('wbOutput').innerHTML = `
+    <div style="font-family:var(--font-mono); color:var(--teal-ghost); font-size:0.82rem; margin-bottom:8px;">${fStr}</div>
+    <div class="slot-row">
+      ${w1WbPicked.map((m, i) => `<div class="mask-slot spin-pop">${m}<small>${mode==='P'?'Pos '+(i+1):'Grup'}</small></div>`).join('')}
+    </div>
+    ${w1WbSwapNote ? `<div style="text-align:center; font-family:var(--font-mono); font-size:0.76rem; color:${mode==='P'?'#52e59f':'#ffae42'};">${w1WbSwapNote}</div>` : ''}
+  `;
+}
+
+function swapW1Workbench() {
+  SFX.playSpin();
+  w1WbPicked.reverse();
+  const mode = document.getElementById('wbMode').value;
+  w1WbSwapNote = mode === 'P'
+    ? '✓ Permutasi: membalik posisi menciptakan susunan berbeda! P(n,r) menghitung semua urutan.'
+    : '≈ Kombinasi: membalik posisi tidak mengubah himpunan terpilih!';
+  updateW1Workbench(false, true);
+}
+
+function activateWorld1Fuse1() {
+  if (!w1WorkbenchCalibrated && !STATE.world1Fuses[0]) return;
+  closeModal('labStationModal');
+  if (!STATE.world1Fuses[0]) {
+    STATE.world1Fuses[0] = true;
+    STATE.score += 50;
+    SFX.playKey();
+    spawnFloatText('⚡ SEKRING #1 AKTIF! +50', '#ffe08a');
+    showToast('⚡ Sekring Daya #1 aktif! Kabel kiri menyala menuju Komidi Putar!');
+    checkWorld1FullPower();
+    updateHUD();
+  }
+}
+
+/* ---- REUSABLE GATEKEEPER MATH PUZZLE ENGINE (PG A-E, USED IN WORLDS 1, 2 & 3) ---- */
+const GATE_CTX = { idx: 0, onSolved: null, answered: false, hintUsed: false };
+
+function openGatePuzzle(puzzleIdx, onSolved) {
+  const pz = GATEKEEPER_PUZZLES[puzzleIdx];
+  if (!pz) return;
+  GATE_CTX.idx = puzzleIdx;
+  GATE_CTX.onSolved = onSolved || null;
+  GATE_CTX.answered = false;
+  GATE_CTX.hintUsed = false;
+
+  document.getElementById('gatePuzzleTitle').textContent = pz.title;
+  document.getElementById('gatePuzzleSub').textContent = pz.sub;
+  const gram = document.getElementById('gateGramophoneBox');
+  if (pz.gramophone) {
+    gram.style.display = 'block';
+    gram.innerHTML = `<p style="font-size:0.93rem; line-height:1.45; font-style:italic;">${pz.gramophone}</p>`;
+  } else {
+    gram.style.display = 'none';
+  }
+  renderGatePuzzleBody();
+  openModal('gatePuzzleModal');
+}
+
+function renderGatePuzzleBody() {
+  const pz = GATEKEEPER_PUZZLES[GATE_CTX.idx];
+  const alreadySolved = Boolean(STATE.gateSolved[GATE_CTX.idx]);
+  GATE_CTX.answered = false;
+  GATE_CTX.hintUsed = false;
+
+  document.getElementById('gatePuzzleBadge').textContent = alreadySolved
+    ? `✓ SUDAH TERPECAHKAN (LATIHAN ULANG) • PG A–E`
+    : `SOAL GATEKEEPER #${GATE_CTX.idx + 1} • PG A–E`;
+  document.getElementById('gateHintBtn').disabled = STATE.hints <= 0;
+  document.getElementById('gatePuzzlePrompt').textContent = pz.q;
+
+  const letters = ['A', 'B', 'C', 'D', 'E'];
+  const suits = ['♠', '♥', '♦', '♣', '★'];
+  document.getElementById('gatePuzzleOptions').innerHTML = pz.options.map((opt, idx) => `
+    <button class="tarot-opt" data-gidx="${idx}" data-suit="${suits[idx]}" onclick="selectGateAnswer(${idx})">
+      <span class="tarot-letter">${letters[idx]}</span>
+      <span>${opt}</span>
+    </button>
+  `).join('');
+
+  const fb = document.getElementById('gatePuzzleFeedback');
+  fb.className = 'feedback-box'; fb.innerHTML = '';
+  updateHUD();
+}
+
+function useGateMagnifierHint() {
+  if (STATE.hints <= 0 || GATE_CTX.answered || GATE_CTX.hintUsed) return;
+  const pz = GATEKEEPER_PUZZLES[GATE_CTX.idx];
+  STATE.hints--; GATE_CTX.hintUsed = true;
+  SFX.playLore(); updateHUD();
+  document.getElementById('gateHintBtn').disabled = true;
+  [0,1,2,3,4].filter(i => i !== pz.answer).sort(() => Math.random() - 0.5).slice(0, 2).forEach(idx => {
+    const btn = document.querySelector(`.tarot-opt[data-gidx="${idx}"]`);
+    if (btn) btn.classList.add('eliminated');
+  });
+  showToast('🔍 Kaca Pembesar #013 membakar 2 kartu palsu!');
+}
+
+function selectGateAnswer(idx) {
+  if (GATE_CTX.answered) return;
+  GATE_CTX.answered = true;
+  const pz = GATEKEEPER_PUZZLES[GATE_CTX.idx];
+  const isCorrect = idx === pz.answer;
+  const qKey = `gate_${GATE_CTX.idx}`;
+  const alreadySolved = Boolean(STATE.solvedQuestions[qKey]);
+  if (!alreadySolved) STATE.totalAnswered++;
+
+  const allBtns = document.querySelectorAll('#gatePuzzleOptions .tarot-opt');
+  allBtns.forEach(btn => btn.disabled = true);
+  allBtns[pz.answer].classList.add('correct');
+  if (!isCorrect) allBtns[idx].classList.add('wrong');
+
+  const fb = document.getElementById('gatePuzzleFeedback');
+  if (isCorrect) {
+    STATE.solvedQuestions[qKey] = true;
+    STATE.gateSolved[GATE_CTX.idx] = true;
+    let gained = 0, bonus = 0;
+    if (!alreadySolved) {
+      STATE.totalCorrect++;
+      STATE.combo++;
+      STATE.maxCombo = Math.max(STATE.maxCombo, STATE.combo);
+      bonus = (STATE.combo >= 2 ? (STATE.combo - 1) * 25 : 0);
+      gained = 100 + bonus;
+      STATE.score += gained;
+    }
+    SFX.playCorrect();
+    const gf = document.getElementById('goldFlash');
+    gf.classList.add('active'); setTimeout(() => gf.classList.remove('active'), 360);
+    spawnFloatText(alreadySolved ? '✓ SANDI BENAR!' : `🔐 SANDI TERBUKA! +${gained}`, '#52e59f');
+
+    fb.className = 'feedback-box show good';
+    fb.innerHTML = `
+      <strong style="color:var(--success); font-family:var(--font-title);">
+        ${alreadySolved ? '✓ Sandi Benar! (Mode Latihan Ulang)' : `✨ SANDI TERBUKA! (+${gained} Skor${bonus ? `, Bonus Streak +${bonus}` : ''})`}
+      </strong>
+      <p style="font-size:0.94rem; line-height:1.45;">${pz.explain}</p>
+      <div><button class="btn btn-gold btn-sm" onclick="finishGatePuzzle()">⚡ Aktifkan Sekring &amp; Kembali ke Peta</button></div>
+    `;
+  } else {
+    STATE.combo = 0;
+    if (!alreadySolved) STATE.lives = Math.max(0, STATE.lives - 1);
+    SFX.playWrong();
+    document.body.classList.add('shake');
+    const gl = document.getElementById('glitchOverlay');
+    gl.classList.remove('active'); void gl.offsetWidth; gl.classList.add('active');
+    setTimeout(() => document.body.classList.remove('shake'), 500);
+    spawnFloatText(alreadySolved ? '✗ COBA LAGI!' : '💔 -1 TIKET JIWA!', '#ff3855');
+
+    const retryBtn = STATE.lives <= 0
+      ? `<button class="btn btn-sm" onclick="closeModal('gatePuzzleModal'); openEndingScreen('bad')">🕯️ Lentera Padam… Lihat Nasibmu</button>`
+      : `<button class="btn btn-gold btn-sm" onclick="renderGatePuzzleBody()">↺ Coba Jawab Lagi (Wajib Benar)</button>`;
+    fb.className = 'feedback-box show bad';
+    fb.innerHTML = `
+      <strong style="color:#ff8095; font-family:var(--font-title);">💔 ${alreadySolved ? 'Masih Kurang Tepat!' : 'Korsleting! (−1 Tiket Jiwa)'} — Catatan Lina:</strong>
+      <p style="font-size:0.94rem; line-height:1.45;">${pz.explain}</p>
+      <div>${retryBtn}</div>
+    `;
+  }
+  updateHUD();
+}
+
+function finishGatePuzzle() {
+  closeModal('gatePuzzleModal');
+  if (GATE_CTX.onSolved) GATE_CTX.onSolved();
 }
 
 function getNextObjectivePoint() {
   if (STATE.currentWorld === 'world0') {
     return STATE.world0Stage === 0 ? { x: 735, y: 485 } : { x: 540, y: 270 };
   }
+  if (STATE.currentWorld === 'world1') {
+    if (!STATE.world1Fuses[0]) return { x: 345, y: 425 };
+    if (!STATE.world1Fuses[1]) return { x: 745, y: 425 };
+    if (!STATE.keys[0]) return { x: 540, y: 265 };
+    return { x: 980, y: 465 };
+  }
   if (STATE.bossDefeated) return LANDMARKS[4];
   const nextBooth = [0, 1, 2].find(i => !STATE.keys[i]);
   if (nextBooth !== undefined) return LANDMARKS[nextBooth];
   return LANDMARKS[3];
 }
+
+// World 1: Clockwork Promenade Constants & Steam Particle Pool
+const W1_BARNABY_LM = {
+  id: 'booth0', type: 'w1_barnaby', boothId: 0,
+  x: 540, y: 265, r: 72, wallH: 38, roofH: 84,
+  icon: '⚙️', label: 'Komidi Putar Barnaby', sub: 'Tenda 1 • Permutasi & Kombinasi', color: '#e0b354'
+};
+const W1_LAMPS = [
+  { x: 420, y: 615, h: 72 }, { x: 660, y: 615, h: 72 },
+  { x: 315, y: 495, h: 72 }, { x: 775, y: 495, h: 72 },
+  { x: 375, y: 310, h: 74 }, { x: 705, y: 310, h: 74 }
+];
+const W1_STRING_LINKS = [[0,1],[0,2],[1,3],[2,4],[3,5],[4,5]];
+const W1_GEARS = [
+  { x: 540, y: 455, r: 54, teeth: 12, speed: 0.42 },
+  { x: 468, y: 486, r: 34, teeth: 9, speed: -0.68 },
+  { x: 612, y: 486, r: 34, teeth: 9, speed: -0.68 },
+  { x: 540, y: 558, r: 28, teeth: 8, speed: 0.85 }
+];
+const W1_VENTS = [
+  { x: 305, y: 555 }, { x: 785, y: 555 },
+  { x: 388, y: 335 }, { x: 692, y: 335 }
+];
+const W1_STEAM = Array.from({length: 28}, (_, i) => ({
+  v: i % 4, ox: (Math.random()-0.5)*14, y: Math.random()*54, life: Math.random()
+}));
+const W1_COLLIDERS = [
+  { x: 540, y: 265, rx: 52, ry: 32 },
+  { x: 185, y: 225, rx: 42, ry: 24 },
+  { x: 205, y: 535, rx: 44, ry: 26 },
+  { x: 345, y: 425, rx: 34, ry: 20 },
+  { x: 745, y: 425, rx: 34, ry: 20 }
+];
 
 // Rain streaks for World 0 (Halte Bus Berkabut)
 const W0_RAIN = Array.from({length: 55}, () => ({ x: Math.random()*1080, y: Math.random()*760, l: 12 + Math.random()*14 }));
@@ -2672,7 +3187,16 @@ function mapLoop(now) {
       let nx = Math.max(58, Math.min(WORLD.w - 58, PLAYER.x + dx * PLAYER.speed * dt));
       let ny = Math.max(STATE.currentWorld === 'world0' ? 245 : 125, Math.min(WORLD.h - 66, PLAYER.y + dy * PLAYER.speed * dt));
 
-      if (STATE.currentWorld !== 'world0') {
+      if (STATE.currentWorld === 'world1') {
+        W1_COLLIDERS.forEach(c => {
+          const ex = (nx - c.x) / c.rx, ey = (ny - c.y) / c.ry;
+          const ed = Math.hypot(ex, ey);
+          if (ed > 0.001 && ed < 1) {
+            nx = c.x + (ex / ed) * c.rx;
+            ny = c.y + (ey / ed) * c.ry;
+          }
+        });
+      } else if (STATE.currentWorld !== 'world0') {
         LANDMARKS.forEach(lm => {
           const rx = lm.r * 0.72, ry = lm.r * 0.42;
           const ex = (nx - lm.x) / rx, ey = (ny - lm.y) / ry;
@@ -2710,6 +3234,20 @@ function mapLoop(now) {
         const dVik = Math.hypot(PLAYER.x - 540, PLAYER.y - 285);
         if (dVik < 95) nearbyTarget = { type: 'w0_viktor', x: 540, y: 285, r: 52 };
       }
+    } else if (STATE.currentWorld === 'world1') {
+      const w1Targets = [
+        { type: 'w1_ticketman', x: 205, y: 535, r: 56 },
+        { type: 'w1_workbench', x: 345, y: 425, r: 46 },
+        { type: 'w1_fusebox',   x: 745, y: 425, r: 48 },
+        { type: 'w1_barnaby',   x: 540, y: 265, r: 74, boothId: 0 },
+        { type: 'w1_eastgate',  x: 985, y: 465, r: 62 }
+      ];
+      if (!STATE.relics[0]) w1Targets.push({ type: 'w1_relic', x: 112, y: 345, r: 34 });
+      if (!STATE.loreFound[0]) w1Targets.push({ type: 'lore', loreObj: LORE_NOTES[0], x: 445, y: 555, r: 30 });
+      w1Targets.forEach(t => {
+        const d = Math.hypot(PLAYER.x - t.x, (PLAYER.y - t.y) * 1.15);
+        if (d < t.r + 44 && d < bestD) { bestD = d; nearbyTarget = t; }
+      });
     } else {
       LANDMARKS.forEach(lm => {
         const d = Math.hypot(PLAYER.x - lm.x, (PLAYER.y - lm.y) * 1.25);
@@ -2730,7 +3268,16 @@ function mapLoop(now) {
       else if (nearbyTarget.type === 'w0_poster') promptBtn.textContent = '📌 Baca Poster Robek di Tiang';
       else if (nearbyTarget.type === 'w0_ticket') promptBtn.textContent = '🎟️ Pungut Tiket Kuningan #014';
       else if (nearbyTarget.type === 'w0_viktor') promptBtn.textContent = '🎩 Bicara dengan Viktor Moreau';
-      else if (nearbyTarget.type === 'lore') promptBtn.textContent = '📜 Ambil Catatan #013';
+      else if (nearbyTarget.type === 'w1_ticketman') promptBtn.textContent = '🎫 Bicara: Penjaga Tiket Tua (#002)';
+      else if (nearbyTarget.type === 'w1_workbench') promptBtn.textContent = STATE.world1Fuses[0] ? '⚙️ Meja Lab Lina (Sekring #1 Aktif ✓)' : '⚙️ Meja Roda Gigi Lina (Sekring #1 • Lab Maya)';
+      else if (nearbyTarget.type === 'w1_fusebox') promptBtn.textContent = STATE.world1Fuses[1] ? '📻 Kotak Sekring & Gramofon (Sekring #2 Aktif ✓)' : '🔐 Kotak Sekring Topeng (Sekring #2 • Soal PG A–E)';
+      else if (nearbyTarget.type === 'w1_relic') promptBtn.textContent = '⌚ Ambil Relik: Jam Saku Barnaby (23:55)';
+      else if (nearbyTarget.type === 'w1_barnaby') {
+        const fc = STATE.world1Fuses.filter(Boolean).length;
+        promptBtn.textContent = fc < 2 ? `⚡ Komidi Putar Barnaby (Butuh Sekring ${fc}/2)` : '🎪 Masuk Komidi Putar Barnaby (Tenda 1)';
+      } else if (nearbyTarget.type === 'w1_eastgate') {
+        promptBtn.textContent = STATE.keys[0] ? '🚪 Lewati Gerbang Timur → Distrik Berikutnya' : '⛓️ Gerbang Timur (Terkunci — Butuh Kunci #1)';
+      } else if (nearbyTarget.type === 'lore') promptBtn.textContent = '📜 Ambil Catatan #013';
       else if (nearbyTarget.type === 'boss') {
         const k = STATE.keys.filter(Boolean).length;
         promptBtn.textContent = k < 3 ? `⛓️ Big Top (Terkunci ${k}/3 Kunci)` : '👑 Masuk Big Top (Final Boss!)';
@@ -2739,6 +3286,7 @@ function mapLoop(now) {
     } else { promptDiv.style.display = 'none'; }
 
     if (STATE.currentWorld === 'world0') drawWorld0BusStop(dt);
+    else if (STATE.currentWorld === 'world1') drawWorld1Promenade(dt);
     else drawOverworld25D(dt);
   } catch (err) {
     console.error('2.5D Overworld error:', err);
@@ -3010,6 +3558,414 @@ function drawWorld0BusStop(dt = 1) {
     mapCtx.fillStyle = `rgba(215,225,255,${lightningFlash * 0.45})`;
     mapCtx.fillRect(0, 0, W, H);
   }
+}
+
+/* ---- WORLD 1 RENDERER: 2.5D THE CLOCKWORK PROMENADE (CHAPTER I • 00:15) ---- */
+function drawBrassGear25D(ctx, x, y, r, teeth, angle, powered) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(1, 0.56); // 2.5D floor foreshortening!
+  ctx.rotate(angle);
+  ctx.fillStyle = powered ? 'rgba(184, 128, 48, 0.34)' : 'rgba(116, 76, 36, 0.25)';
+  ctx.strokeStyle = powered ? 'rgba(255, 214, 118, 0.55)' : 'rgba(184, 130, 62, 0.35)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (let i = 0; i < teeth * 2; i++) {
+    const a = (i / (teeth * 2)) * Math.PI * 2;
+    const rad = i % 2 === 0 ? r : r * 0.82;
+    if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+    else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+  }
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, 0, r * 0.44, 0, Math.PI * 2); ctx.stroke();
+  for (let s = 0; s < 4; s++) {
+    const sa = s * Math.PI / 2;
+    ctx.beginPath(); ctx.moveTo(Math.cos(sa)*r*0.18, Math.sin(sa)*r*0.18);
+    ctx.lineTo(Math.cos(sa)*r*0.8, Math.sin(sa)*r*0.8); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawClockTower25D(ctx, x, y, lx, ly) {
+  drawCastShadow(ctx, x, y, 52, 165, lx, ly);
+  // Brick & Brass Base Tower
+  ctx.fillStyle = '#251722'; ctx.strokeStyle = '#9c6e32'; ctx.lineWidth = 2;
+  ctx.fillRect(x - 36, y - 148, 72, 152); ctx.strokeRect(x - 36, y - 148, 72, 152);
+  // Side bevel for 3D depth
+  ctx.fillStyle = '#180e18';
+  ctx.beginPath(); ctx.moveTo(x + 36, y - 148); ctx.lineTo(x + 48, y - 140); ctx.lineTo(x + 48, y - 4); ctx.lineTo(x + 36, y + 4); ctx.closePath();
+  ctx.fill(); ctx.stroke();
+  // Broken jagged belfry spire
+  ctx.fillStyle = '#331c24';
+  ctx.beginPath();
+  ctx.moveTo(x - 42, y - 148); ctx.lineTo(x - 16, y - 196); ctx.lineTo(x + 2, y - 178);
+  ctx.lineTo(x + 18, y - 192); ctx.lineTo(x + 42, y - 148); ctx.closePath();
+  ctx.fill(); ctx.stroke();
+  // Pendulum Window
+  ctx.fillStyle = '#120a14'; ctx.fillRect(x - 16, y - 62, 32, 46);
+  ctx.strokeStyle = '#c28d40'; ctx.lineWidth = 1.4; ctx.strokeRect(x - 16, y - 62, 32, 46);
+  const pSw = Math.sin(mapTick * 1.9) * 8;
+  ctx.strokeStyle = '#e0b354'; ctx.lineWidth = 1.8;
+  ctx.beginPath(); ctx.moveTo(x, y - 58); ctx.lineTo(x + pSw, y - 26); ctx.stroke();
+  ctx.fillStyle = '#ffe08a'; ctx.beginPath(); ctx.arc(x + pSw, y - 24, 5, 0, Math.PI * 2); ctx.fill();
+  // Illuminated Cracked Clock Face stuck at 00:15
+  const glow = ctx.createRadialGradient(x, y - 108, 4, x, y - 108, 44);
+  glow.addColorStop(0, 'rgba(255, 206, 110, 0.52)'); glow.addColorStop(1, 'transparent');
+  ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(x, y - 108, 44, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#efe0be'; ctx.strokeStyle = '#e0b354'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(x, y - 108, 24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  // Hands stuck near 00:15 with slight nervous jitter
+  const j = Math.sin(mapTick * 9) * 0.04;
+  ctx.strokeStyle = '#2d111a'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x, y - 108); ctx.lineTo(x + Math.sin(j)*12, y - 121); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x, y - 108); ctx.lineTo(x + 17, y - 108 + Math.sin(mapTick*12)*1.2); ctx.stroke();
+  // Diagonal glass crack
+  ctx.strokeStyle = 'rgba(110,20,35,0.65)'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(x - 14, y - 124); ctx.lineTo(x + 2, y - 106); ctx.lineTo(x + 16, y - 94); ctx.stroke();
+  ctx.fillStyle = '#ffe08a'; ctx.font = '700 10px JetBrains Mono, monospace'; ctx.textAlign = 'center';
+  ctx.fillText('00:15', x, y + 18);
+}
+
+function drawTicketBooth25D(ctx, x, y, isNear, lx, ly) {
+  drawCastShadow(ctx, x, y, 48, 86, lx, ly);
+  // Warm window glow
+  const g = ctx.createRadialGradient(x, y - 34, 6, x, y - 34, 64);
+  g.addColorStop(0, 'rgba(255, 198, 92, 0.36)'); g.addColorStop(1, 'transparent');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y - 34, 64, 0, Math.PI * 2); ctx.fill();
+  // Wooden Booth Body
+  ctx.fillStyle = '#3b1d1b'; ctx.strokeStyle = isNear ? '#fff0b2' : '#d49a42'; ctx.lineWidth = isNear ? 2.8 : 2;
+  ctx.fillRect(x - 36, y - 74, 72, 78); ctx.strokeRect(x - 36, y - 74, 72, 78);
+  // Ticket Window + NPC Old Ticketman #002 Silhouette
+  ctx.fillStyle = '#1b0f18'; ctx.fillRect(x - 24, y - 62, 48, 34);
+  ctx.strokeStyle = '#e0b354'; ctx.lineWidth = 1.5; ctx.strokeRect(x - 24, y - 62, 48, 34);
+  const bob = Math.sin(mapTick * 2.2) * 1.4;
+  ctx.fillStyle = '#5c3c28'; ctx.beginPath(); ctx.arc(x, y - 30 + bob, 13, Math.PI, Math.PI*2); ctx.fill();
+  ctx.fillStyle = '#d9c2a3'; ctx.beginPath(); ctx.arc(x, y - 44 + bob, 7.5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#241816'; ctx.fillRect(x - 9, y - 54 + bob, 18, 6);
+  ctx.strokeStyle = '#ffe08a'; ctx.lineWidth = 1.1;
+  ctx.beginPath(); ctx.arc(x - 3, y - 44 + bob, 2.2, 0, Math.PI*2); ctx.arc(x + 3, y - 44 + bob, 2.2, 0, Math.PI*2); ctx.stroke();
+  // Striped Brass Awning Roof
+  ctx.fillStyle = '#7c1a24';
+  ctx.beginPath(); ctx.moveTo(x - 44, y - 72); ctx.lineTo(x - 34, y - 92); ctx.lineTo(x + 34, y - 92); ctx.lineTo(x + 44, y - 72); ctx.closePath();
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#ffe08a'; ctx.font = '700 8.5px Cinzel, serif'; ctx.textAlign = 'center';
+  ctx.fillText('TICKETS #002', x, y - 78);
+  // Quest indicator dot if player hasn't talked to #002 yet
+  if (!STATE.storyFlags.metTicketman) {
+    const qBob = Math.sin(mapTick * 4) * 3;
+    ctx.fillStyle = '#ffe08a'; ctx.beginPath(); ctx.arc(x, y - 104 + qBob, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#4a0b15'; ctx.font = '900 11px monospace'; ctx.fillText('!', x, y - 100 + qBob);
+  }
+  ctx.fillStyle = '#ffe08a'; ctx.font = '700 11.5px Cinzel, serif';
+  ctx.fillText('🎫 Penjaga Tiket (#002)', x, y + 20);
+}
+
+function drawWorkbench25D(ctx, x, y, active, isNear, lx, ly) {
+  drawCastShadow(ctx, x, y, 36, 46, lx, ly);
+  const g = ctx.createRadialGradient(x, y - 18, 4, x, y - 18, 52);
+  g.addColorStop(0, active ? 'rgba(82, 229, 159, 0.45)' : 'rgba(77, 226, 196, 0.32)');
+  g.addColorStop(1, 'transparent');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y - 18, 52, 0, Math.PI * 2); ctx.fill();
+  // Wooden Workbench Table
+  ctx.fillStyle = '#3c2419'; ctx.strokeStyle = isNear ? '#fff2b2' : (active ? '#52e59f' : '#d49a42'); ctx.lineWidth = isNear ? 2.6 : 1.8;
+  ctx.fillRect(x - 32, y - 34, 64, 34); ctx.strokeRect(x - 32, y - 34, 64, 34);
+  // Blueprint sheet + spinning brass gear on tabletop
+  ctx.fillStyle = '#18374a'; ctx.fillRect(x - 24, y - 30, 26, 16);
+  ctx.strokeStyle = '#4de2c4'; ctx.lineWidth = 1; ctx.strokeRect(x - 24, y - 30, 26, 16);
+  ctx.save(); ctx.translate(x + 14, y - 22); ctx.rotate(mapTick * (active ? 2.4 : 0.45));
+  ctx.strokeStyle = active ? '#ffe08a' : '#b88935'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
+  // Fuse Indicator Bulb
+  ctx.fillStyle = active ? '#52e59f' : '#ff4d6d';
+  ctx.beginPath(); ctx.arc(x, y - 42, 6, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = active ? '#52e59f' : '#ffe08a'; ctx.font = '700 11px Cinzel, serif'; ctx.textAlign = 'center';
+  ctx.fillText(active ? '✓ Sekring #1 (Lab Maya)' : '⚙️ Meja Lab Lina (Sekring #1)', x, y + 18);
+}
+
+function drawFuseBox25D(ctx, x, y, active, isNear, lx, ly) {
+  drawCastShadow(ctx, x, y, 36, 58, lx, ly);
+  const g = ctx.createRadialGradient(x, y - 24, 4, x, y - 24, 56);
+  g.addColorStop(0, active ? 'rgba(82, 229, 159, 0.45)' : 'rgba(255, 165, 70, 0.36)');
+  g.addColorStop(1, 'transparent');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y - 24, 56, 0, Math.PI * 2); ctx.fill();
+  // Brass Fuse Box Cabinet
+  ctx.fillStyle = '#2d1c1d'; ctx.strokeStyle = isNear ? '#fff2b2' : (active ? '#52e59f' : '#e0b354'); ctx.lineWidth = isNear ? 2.6 : 2;
+  ctx.fillRect(x - 26, y - 54, 42, 56); ctx.strokeRect(x - 26, y - 54, 42, 56);
+  // Mask Lock Emblem on door
+  ctx.fillStyle = active ? '#52e59f' : '#ffe08a';
+  ctx.font = '15px serif'; ctx.textAlign = 'center';
+  ctx.fillText(active ? '⚡' : '🎭', x - 5, y - 24);
+  // Lina's Brass Gramophone beside Fuse Box + Sound Ripples
+  ctx.fillStyle = '#5c361d'; ctx.fillRect(x + 18, y - 22, 18, 22);
+  ctx.strokeStyle = '#e0b354'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(x + 27, y - 22); ctx.lineTo(x + 31, y - 34); ctx.lineTo(x + 42, y - 42); ctx.stroke();
+  ctx.fillStyle = '#e0b354'; ctx.beginPath(); ctx.ellipse(x + 42, y - 42, 5, 9, -0.45, 0, Math.PI * 2); ctx.fill();
+  const rr = 6 + (mapTick * 10) % 16;
+  ctx.strokeStyle = `rgba(77, 226, 196, ${Math.max(0, 0.7 - rr / 24)})`; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.arc(x + 45, y - 44, rr, -0.7, 0.8); ctx.stroke();
+  ctx.fillStyle = active ? '#52e59f' : '#ffe08a'; ctx.font = '700 11px Cinzel, serif';
+  ctx.fillText(active ? '✓ Sekring #2 (Gramofon)' : '🔐 Kotak Sekring (Soal #1/15)', x + 4, y + 18);
+}
+
+function drawEastGate25D(ctx, x, y, unlocked, isNear, lx, ly) {
+  drawCastShadow(ctx, x, y, 36, 98, lx, ly);
+  // Glowing Mist beyond Gate when unlocked
+  if (unlocked) {
+    const mg = ctx.createRadialGradient(x + 18, y - 36, 8, x + 18, y - 36, 72);
+    mg.addColorStop(0, 'rgba(199, 125, 255, 0.52)'); mg.addColorStop(0.6, 'rgba(255, 214, 118, 0.25)'); mg.addColorStop(1, 'transparent');
+    ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(x + 18, y - 36, 72, 0, Math.PI * 2); ctx.fill();
+  }
+  // North & South Gate Pillars (seen obliquely on east road)
+  [-48, 48].forEach(oy => {
+    ctx.fillStyle = '#2d1c24'; ctx.strokeStyle = isNear ? '#fff2b2' : '#d49a42'; ctx.lineWidth = 2;
+    ctx.fillRect(x - 12, y + oy - 74, 24, 78); ctx.strokeRect(x - 12, y + oy - 74, 24, 78);
+    ctx.fillStyle = unlocked ? '#c77dff' : '#ffe08a';
+    ctx.beginPath(); ctx.arc(x, y + oy - 79, 5.5, 0, Math.PI * 2); ctx.fill();
+  });
+  // Overhead Arch Sign
+  ctx.strokeStyle = unlocked ? '#c77dff' : '#e0b354'; ctx.lineWidth = 3.5;
+  ctx.beginPath(); ctx.moveTo(x, y - 122); ctx.lineTo(x, y - 24); ctx.stroke();
+  ctx.fillStyle = '#2b0d19'; ctx.fillRect(x - 42, y - 92, 84, 20);
+  ctx.strokeStyle = unlocked ? '#c77dff' : '#ffd97d'; ctx.lineWidth = 1.4; ctx.strokeRect(x - 42, y - 92, 84, 20);
+  ctx.fillStyle = unlocked ? '#e6c2ff' : '#ffe08a'; ctx.font = '700 9px Cinzel, serif'; ctx.textAlign = 'center';
+  ctx.fillText(unlocked ? 'CHAPTER II →' : 'TERKUNCI ⛓️', x, y - 79);
+  if (!unlocked) {
+    ctx.strokeStyle = 'rgba(210,175,125,0.75)'; ctx.lineWidth = 2.2;
+    for (let bar = -34; bar <= 34; bar += 14) {
+      ctx.beginPath(); ctx.moveTo(x, y + bar - 58); ctx.lineTo(x, y + bar + 4); ctx.stroke();
+    }
+    ctx.fillStyle = '#ffe08a'; ctx.font = '18px serif'; ctx.fillText('🔒', x, y - 16);
+  }
+  ctx.fillStyle = unlocked ? '#e6c2ff' : '#ffe08a'; ctx.font = '700 11px Cinzel, serif';
+  ctx.fillText(unlocked ? '✨ Gerbang Timur (Terbuka!)' : '⛓️ Gerbang Timur', x - 8, y + 66);
+}
+
+function drawWorld1Promenade(dt = 1) {
+  const W = mapCanvas.width, H = mapCanvas.height;
+  const baseFit = Math.min(W / WORLD.w, H / WORLD.h);
+  mapScale = Math.max(baseFit, W < 740 ? 0.92 : baseFit * 1.04) * camZoom;
+  const focusX = camFocusX !== null ? camFocusX : PLAYER.x;
+  const focusY = camFocusY !== null ? camFocusY : (PLAYER.y - 25);
+  const camX = W / 2 - focusX * mapScale;
+  const camY = H / 2 - focusY * mapScale;
+  const minX = W - WORLD.w * mapScale, minY = H - WORLD.h * mapScale;
+  mapOffX = WORLD.w * mapScale <= W ? (W - WORLD.w * mapScale) / 2 : Math.min(0, Math.max(minX, camX));
+  mapOffY = WORLD.h * mapScale <= H ? (H - WORLD.h * mapScale) / 2 : Math.min(0, Math.max(minY, camY));
+
+  mapCtx.fillStyle = '#0c070a';
+  mapCtx.fillRect(0, 0, W, H);
+
+  mapCtx.save();
+  mapCtx.translate(mapOffX, mapOffY);
+  mapCtx.scale(mapScale, mapScale);
+
+  // 1) Amber-Rust Steampunk Sky & Bronze Cobblestone Floor
+  const skyGrad = mapCtx.createLinearGradient(0, 0, 0, WORLD.h);
+  skyGrad.addColorStop(0, '#1e0e14');
+  skyGrad.addColorStop(0.28, '#28161a');
+  skyGrad.addColorStop(1, '#120a0d');
+  mapCtx.fillStyle = skyGrad;
+  mapCtx.fillRect(0, 0, WORLD.w, WORLD.h);
+
+  // Amber Harvest Moon on horizon
+  mapCtx.fillStyle = 'rgba(255, 206, 128, 0.55)';
+  mapCtx.beginPath(); mapCtx.arc(875, 76, 28, 0, Math.PI * 2); mapCtx.fill();
+
+  // Promenade Stone Walkways
+  mapCtx.strokeStyle = 'rgba(158, 108, 62, 0.34)'; mapCtx.lineWidth = 46; mapCtx.lineCap = 'round';
+  [
+    [540, 695, 540, 275],
+    [205, 535, 985, 465],
+    [345, 425, 540, 455],
+    [745, 425, 540, 455]
+  ].forEach(([x1,y1,x2,y2]) => { mapCtx.beginPath(); mapCtx.moveTo(x1,y1); mapCtx.lineTo(x2,y2); mapCtx.stroke(); });
+
+  // Central Brass Plaza Ring + Rotating Interlocking Ground Brass Gears!
+  const fuseCount = STATE.world1Fuses.filter(Boolean).length;
+  mapCtx.fillStyle = 'rgba(128, 82, 42, 0.22)';
+  mapCtx.strokeStyle = 'rgba(224, 179, 84, 0.3)'; mapCtx.lineWidth = 2;
+  mapCtx.beginPath(); mapCtx.ellipse(540, 470, 148, 82, 0, 0, Math.PI * 2); mapCtx.fill(); mapCtx.stroke();
+  W1_GEARS.forEach(g => drawBrassGear25D(mapCtx, g.x, g.y, g.r, g.teeth, mapTick * g.speed * (fuseCount === 2 ? 1.5 : 0.7), fuseCount === 2));
+
+  // Power Conduit Cables from Fuse #1 (Workbench) & Fuse #2 (Mask Fuse Box) -> Barnaby's Carousel!
+  [
+    { active: STATE.world1Fuses[0], x1: 345, y1: 418, cx: 410, cy: 325, x2: 500, y2: 285 },
+    { active: STATE.world1Fuses[1], x1: 745, y1: 418, cx: 670, cy: 325, x2: 580, y2: 285 }
+  ].forEach(cab => {
+    mapCtx.save();
+    mapCtx.strokeStyle = cab.active ? 'rgba(255, 214, 110, 0.85)' : 'rgba(92, 62, 46, 0.75)';
+    mapCtx.lineWidth = cab.active ? 5 : 4;
+    mapCtx.beginPath(); mapCtx.moveTo(cab.x1, cab.y1); mapCtx.quadraticCurveTo(cab.cx, cab.cy, cab.x2, cab.y2); mapCtx.stroke();
+    if (cab.active) {
+      mapCtx.strokeStyle = '#52e59f'; mapCtx.lineWidth = 2.5;
+      mapCtx.setLineDash([10, 10]); mapCtx.lineDashOffset = -mapTick * 38;
+      mapCtx.beginPath(); mapCtx.moveTo(cab.x1, cab.y1); mapCtx.quadraticCurveTo(cab.cx, cab.cy, cab.x2, cab.y2); mapCtx.stroke();
+    }
+    mapCtx.restore();
+  });
+
+  // Floor Brass Steam Vents
+  W1_VENTS.forEach(v => {
+    mapCtx.fillStyle = '#2a1a16'; mapCtx.strokeStyle = '#9c6e32'; mapCtx.lineWidth = 1.6;
+    mapCtx.beginPath(); mapCtx.ellipse(v.x, v.y, 16, 9, 0, 0, Math.PI * 2); mapCtx.fill(); mapCtx.stroke();
+    mapCtx.strokeStyle = '#5e3c22';
+    mapCtx.beginPath(); mapCtx.moveTo(v.x - 10, v.y); mapCtx.lineTo(v.x + 10, v.y); mapCtx.stroke();
+  });
+
+  // Tap target ripple
+  if (PLAYER.targetX !== null) {
+    const tr = Math.max(3, 12 + Math.sin(mapTick*5)*4);
+    mapCtx.strokeStyle = 'rgba(255,224,138,0.72)'; mapCtx.lineWidth = 2;
+    mapCtx.beginPath(); mapCtx.ellipse(PLAYER.targetX, PLAYER.targetY, tr, tr * 0.56, 0, 0, Math.PI*2); mapCtx.stroke();
+  }
+
+  // Footstep Dust
+  PLAYER.dust.forEach(p => { p.life -= 0.04 * dt; });
+  PLAYER.dust = PLAYER.dust.filter(p => p.life > 0.03);
+  PLAYER.dust.forEach(p => {
+    const rad = Math.max(0.25, 4.2 * p.life);
+    mapCtx.fillStyle = `rgba(224,179,84,${Math.max(0, p.life * 0.36)})`;
+    mapCtx.beginPath(); mapCtx.ellipse(p.x, p.y, rad, rad * 0.6, 0, 0, Math.PI*2); mapCtx.fill();
+  });
+
+  const lanternX = PLAYER.x + Math.cos(PLAYER.facing) * 18;
+  const lanternY = PLAYER.y + Math.sin(PLAYER.facing) * 8;
+
+  // 2) TRUE 2.5D Y-DEPTH SORTED RENDER QUEUE FOR WORLD 1
+  const queue = [];
+  queue.push({ sortY: 225, draw: () => drawClockTower25D(mapCtx, 185, 225, lanternX, lanternY) });
+
+  // Barnaby's Carousel Tent (with Powered/Unpowered state!)
+  queue.push({
+    sortY: W1_BARNABY_LM.y,
+    draw: () => {
+      const isNear = nearbyTarget && nearbyTarget.type === 'w1_barnaby';
+      drawTent25D(mapCtx, W1_BARNABY_LM, STATE.keys[0], isNear, STATE.keys.filter(Boolean).length, lanternX, lanternY);
+      if (fuseCount < 2 && !STATE.keys[0]) {
+        // Dim doorway & show sparking Power Fuse requirement badge
+        const rx = W1_BARNABY_LM.x, ry = W1_BARNABY_LM.y;
+        mapCtx.fillStyle = 'rgba(10, 5, 14, 0.72)';
+        mapCtx.beginPath(); mapCtx.ellipse(rx, ry + 26, 15, 18, 0, 0, Math.PI * 2); mapCtx.fill();
+        mapCtx.fillStyle = '#2d0c16'; mapCtx.strokeStyle = '#ffae42'; ctx_roundTag(mapCtx, rx, ry - 48, `⚡ Daya Sekring: ${fuseCount}/2`);
+      }
+    }
+  });
+
+  // Hidden Memory Relic #1: Barnaby's Stopped Pocket Watch (23:55) in NW Workshop Corner!
+  if (!STATE.relics[0]) {
+    queue.push({
+      sortY: 345,
+      draw: () => {
+        const rx = 112, ry = 345, bob = Math.sin(mapTick * 3.2) * 3.5;
+        const g = mapCtx.createRadialGradient(rx, ry - 10 + bob, 2, rx, ry - 10 + bob, 32);
+        g.addColorStop(0, 'rgba(77, 226, 196, 0.72)'); g.addColorStop(0.5, 'rgba(255, 214, 118, 0.34)'); g.addColorStop(1, 'transparent');
+        mapCtx.fillStyle = g; mapCtx.beginPath(); mapCtx.arc(rx, ry - 10 + bob, 32, 0, Math.PI * 2); mapCtx.fill();
+        mapCtx.fillStyle = '#e0b354'; mapCtx.strokeStyle = '#fff5c2'; mapCtx.lineWidth = 1.6;
+        mapCtx.beginPath(); mapCtx.arc(rx, ry - 10 + bob, 9, 0, Math.PI * 2); mapCtx.fill(); mapCtx.stroke();
+        mapCtx.fillStyle = '#241019'; mapCtx.beginPath(); mapCtx.arc(rx, ry - 10 + bob, 6, 0, Math.PI * 2); mapCtx.fill();
+        mapCtx.fillStyle = '#4de2c4'; mapCtx.font = '700 9.5px Cinzel, serif'; ctx_alignText(mapCtx, '⌚ Relik Memori?', rx, ry + 14);
+      }
+    });
+  }
+
+  // Sobekan Jurnal #013 (#1) inside World 1
+  if (!STATE.loreFound[0]) {
+    queue.push({
+      sortY: 555,
+      draw: () => {
+        const lx2 = 445, ly2 = 555, bob = Math.sin(mapTick * 3) * 4;
+        const g = mapCtx.createRadialGradient(lx2, ly2 - 10 + bob, 2, lx2, ly2 - 10 + bob, 26);
+        g.addColorStop(0, 'rgba(77, 226, 196, 0.65)'); g.addColorStop(1, 'transparent');
+        mapCtx.fillStyle = g; mapCtx.beginPath(); mapCtx.arc(lx2, ly2 - 10 + bob, 26, 0, Math.PI*2); mapCtx.fill();
+        mapCtx.fillStyle = '#f3e5c8'; mapCtx.fillRect(lx2 - 8, ly2 - 22 + bob, 16, 20);
+        mapCtx.strokeStyle = '#7d1522'; mapCtx.lineWidth = 1.5; mapCtx.strokeRect(lx2 - 8, ly2 - 22 + bob, 16, 20);
+      }
+    });
+  }
+
+  queue.push({ sortY: 535, draw: () => drawTicketBooth25D(mapCtx, 205, 535, nearbyTarget && nearbyTarget.type === 'w1_ticketman', lanternX, lanternY) });
+  queue.push({ sortY: 425, draw: () => drawWorkbench25D(mapCtx, 345, 425, STATE.world1Fuses[0], nearbyTarget && nearbyTarget.type === 'w1_workbench', lanternX, lanternY) });
+  queue.push({ sortY: 425, draw: () => drawFuseBox25D(mapCtx, 745, 425, STATE.world1Fuses[1], nearbyTarget && nearbyTarget.type === 'w1_fusebox', lanternX, lanternY) });
+  queue.push({ sortY: 465, draw: () => drawEastGate25D(mapCtx, 985, 465, STATE.keys[0], nearbyTarget && nearbyTarget.type === 'w1_eastgate', lanternX, lanternY) });
+  W1_LAMPS.forEach(lp => queue.push({ sortY: lp.y, draw: () => drawLampPost25D(mapCtx, lp, lanternX, lanternY) }));
+
+  let finalLantern = { lx: lanternX, ly: lanternY - 16 };
+  queue.push({ sortY: PLAYER.y, draw: () => { finalLantern = drawPlayer25D(mapCtx); } });
+  queue.push({ sortY: 702, draw: () => drawSouthGate25D(mapCtx) });
+
+  queue.sort((a, b) => a.sortY - b.sortY);
+  queue.forEach(item => item.draw());
+
+  // 3) OVERHEAD STEAM PUFFS, STRING LIGHTS & WARM BRASS SPARKS
+  W1_STEAM.forEach(st => {
+    st.y += 0.85 * dt;
+    st.life -= 0.015 * dt;
+    if (st.life <= 0) { st.y = 2; st.life = 0.8 + Math.random() * 0.4; st.ox = (Math.random() - 0.5) * 14; }
+    const vent = W1_VENTS[st.v];
+    const r = Math.max(2, 6 + st.y * 0.34);
+    const al = Math.max(0, Math.min(0.24, st.life * 0.24));
+    mapCtx.fillStyle = `rgba(235, 206, 175, ${al})`;
+    mapCtx.beginPath(); mapCtx.arc(vent.x + st.ox + Math.sin(mapTick + st.v) * 6, vent.y - st.y, r, 0, Math.PI * 2); mapCtx.fill();
+  });
+
+  W1_STRING_LINKS.forEach(([ia, ib]) => {
+    const a = W1_LAMPS[ia], b = W1_LAMPS[ib];
+    const ax = a.x, ay = a.y - a.h, bx = b.x, by = b.y - b.h;
+    const mx = (ax + bx) / 2, my = (ay + by) / 2 + 16 + Math.sin(mapTick * 1.4 + ia) * 2;
+    mapCtx.strokeStyle = 'rgba(145, 98, 56, 0.6)'; mapCtx.lineWidth = 1.6;
+    mapCtx.beginPath(); mapCtx.moveTo(ax, ay); mapCtx.quadraticCurveTo(mx, my, bx, by); mapCtx.stroke();
+    for (let k = 1; k <= 3; k++) {
+      const u = k / 4;
+      const px = (1-u)*(1-u)*ax + 2*(1-u)*u*mx + u*u*bx;
+      const py = (1-u)*(1-u)*ay + 2*(1-u)*u*my + u*u*by;
+      mapCtx.fillStyle = '#ffcf70';
+      mapCtx.beginPath(); mapCtx.arc(px, py + 2, 2.8, 0, Math.PI*2); mapCtx.fill();
+    }
+  });
+
+  FIREFLIES.forEach(f => {
+    f.x += f.vx * dt; f.y += f.vy * dt; f.p += 0.06 * dt;
+    if (f.x < 50 || f.x > WORLD.w - 50) f.vx *= -1;
+    if (f.y < 100 || f.y > WORLD.h - 60) f.vy *= -1;
+    const al = 0.25 + 0.65 * Math.abs(Math.sin(f.p));
+    mapCtx.fillStyle = `rgba(255, 198, 92, ${al})`;
+    mapCtx.beginPath(); mapCtx.arc(f.x, f.y - f.z + Math.sin(f.p)*4, 2.2, 0, Math.PI*2); mapCtx.fill();
+  });
+
+  mapCtx.restore();
+
+  // 4) DYNAMIC WARM STEAMPUNK LANTERN LIGHTING
+  const pxS = mapOffX + finalLantern.lx * mapScale, pyS = mapOffY + finalLantern.ly * mapScale;
+  const flicker = 1 + Math.sin(mapTick * 7) * 0.035;
+  const lRad = Math.max(50, (205 + STATE.lives * 30) * mapScale * flicker);
+  const darkAlpha = Math.max(0.14, 0.72 - lightningFlash);
+  const darkGrad = mapCtx.createRadialGradient(pxS, pyS, lRad * 0.26, pxS, pyS, lRad * 1.78);
+  darkGrad.addColorStop(0, 'rgba(255, 196, 98, 0.12)');
+  darkGrad.addColorStop(0.45, `rgba(20, 10, 14, ${darkAlpha * 0.34})`);
+  darkGrad.addColorStop(1, `rgba(7, 3, 6, ${darkAlpha})`);
+  mapCtx.fillStyle = darkGrad; mapCtx.fillRect(0, 0, W, H);
+  if (lightningFlash > 0.02) {
+    mapCtx.fillStyle = `rgba(255, 226, 185, ${lightningFlash * 0.35})`;
+    mapCtx.fillRect(0, 0, W, H);
+  }
+}
+
+function ctx_alignText(ctx, text, x, y) {
+  ctx.textAlign = 'center';
+  ctx.fillText(text, x, y);
+}
+function ctx_roundTag(ctx, x, y, text) {
+  ctx.save();
+  ctx.font = '700 10.5px JetBrains Mono, monospace';
+  const tw = ctx.measureText(text).width + 18;
+  ctx.fillStyle = 'rgba(28, 10, 18, 0.9)';
+  ctx.strokeStyle = '#ffae42'; ctx.lineWidth = 1.4;
+  ctx.fillRect(x - tw / 2, y - 12, tw, 22);
+  ctx.strokeRect(x - tw / 2, y - 12, tw, 22);
+  ctx.fillStyle = '#ffe08a'; ctx.textAlign = 'center';
+  ctx.fillText(text, x, y + 3);
+  ctx.restore();
 }
 
 /* ---- 2.5D Cast Shadow Helper (stretches dynamically away from player's lantern!) ---- */
@@ -3613,10 +4569,50 @@ function enterBooth(boothId, startQIndex = 0) {
 
 function exitBoothToMap() {
   SFX.playClick();
+  const exitedBoothId = STATE.currentBooth ? STATE.currentBooth.id : null;
   STATE.currentBooth = null;
   STATE.qIndex = 0;
   SFX.setMusicMode(STATE.bossDefeated ? 'dawn' : 'midway');
-  transitionTo('mapScreen', () => { updateHUD(); resizeMap(); });
+  transitionTo('mapScreen', () => {
+    updateHUD(); resizeMap();
+    // Phase 2: Barnaby's Cracked-Mask Human Memory Cutscene on first Key #1 victory in World 1!
+    if (STATE.currentWorld === 'world1' && exitedBoothId === 0 && STATE.keys[0] && !STATE.barnabyCutsceneSeen) {
+      STATE.barnabyCutsceneSeen = true;
+      saveProgress();
+      setTimeout(() => playBarnabyMemoryCutscene(), 280);
+    }
+  });
+}
+
+function playBarnabyMemoryCutscene() {
+  const hasWatch = Boolean(STATE.relics[0]);
+  const nodes = {
+    bm1: {
+      who: 'barnaby', speaker: 'Barnaby (#004) — Topeng Retak',
+      text: 'Krak… suara roda gigiku… akhirnya berhenti berderit. Pukul… pukul 23:55? Aku ingat… aku bukan badut karnaval. Aku dulu hanya seorang pembuat jam…',
+      next: hasWatch ? 'bm_watch' : 'bm2'
+    },
+    bm_watch: {
+      who: 'barnaby', speaker: 'Barnaby (#004) — Suara Manusia',
+      text: 'Tunggu—yang di tanganmu itu… JAM SAKUKU?! Jarumnya masih di 23:55! Tolong simpan baik-baik, #014… Jika kau berhasil membawa kenangan kami ke hadapan Viktor, kutukan 1928 ini bisa benar-benar hancur!',
+      choices: [{ label: '⌚ "Aku berjanji akan membebaskanmu dan Lina!"', flag: 'showedBarnabyWatch', next: 'bm3' }]
+    },
+    bm2: {
+      who: 'barnaby', speaker: 'Barnaby (#004) — Suara Manusia',
+      text: 'Viktor mencuri jam sakuku malam itu dan memaksaku menjaga gerbang ini. Kunci Kuningan #1 kini milikmu… Gerbang Timur menuju distrik berikutnya sudah terbuka.',
+      choices: [{ label: '🗝️ "Terima kasih, Barnaby. Aku akan menghentikan Viktor!"', next: 'bm3' }]
+    },
+    bm3: {
+      who: 'barnaby', speaker: 'Barnaby (#004)',
+      text: 'Hati-hati di balik Gerbang Timur… Madam Vespera jauh lebih licik dariku. Semoga angka selalu memihakmu, Pengunjung #014.',
+      choices: [{ label: '🚪 Menuju Gerbang Timur →', next: null }]
+    }
+  };
+  startDialogue(nodes, 'bm1', () => {
+    SFX.playKey();
+    spawnFloatText('🚪 GERBANG TIMUR TERBUKA!', '#c77dff');
+    showToast('✨ Gerbang Timur terbuka! Berjalanlah ke sisi Timur promenade.');
+  });
 }
 
 function switchBoothTab(tab) {
@@ -4426,6 +5422,7 @@ function quickJump(dest) {
   showToast('📋 Mode Guru (Demo) aktif — Progres simpanan siswa tetap aman!');
   if (dest === 'world0') enterWorld0();
   else if (dest === 'contract') openContractScreen();
+  else if (dest === 'world1') enterWorld1(540, 635);
   else if (dest === 'map') { STATE.currentWorld = 'midway'; transitionTo('mapScreen', () => { updateHUD(); resizeMap(); }); }
   else if (dest === 'booth0') { STATE.currentWorld = 'midway'; enterBooth(0); }
   else if (dest === 'booth1') { STATE.currentWorld = 'midway'; enterBooth(1); }
