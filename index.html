@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>MIDNIGHT MIDWAY — The Rigged Carnival</title>
+<title>MIDNIGHT MIDWAY — Karnaval Tengah Malam</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;700;800&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -376,11 +376,36 @@
   }
   .formula-card {
     background: rgba(243,229,200,0.08); border-left: 3px solid var(--gold);
-    border-radius: 6px; padding: 9px 12px; margin-bottom: 9px;
+    border-radius: 8px; padding: 11px 13px; margin-bottom: 10px;
   }
-  .formula-card strong { color: var(--gold-bright); font-family: var(--font-title); font-size: 0.88rem; }
-  .formula-math { font-family: var(--font-mono); font-size: 0.84rem; color: var(--teal-ghost); margin: 4px 0; display: block; }
-  .formula-card p { font-size: 0.93rem; color: var(--parchment); line-height: 1.4; }
+  .formula-card strong { color: var(--gold-bright); font-family: var(--font-title); font-size: 0.9rem; display: block; margin-bottom: 3px; }
+  .formula-math {
+    font-family: var(--font-mono); font-size: 0.83rem; color: var(--teal-ghost);
+    margin: 5px 0 6px; display: block; background: rgba(10, 6, 18, 0.55);
+    padding: 6px 9px; border-radius: 6px; border: 1px solid rgba(77,226,196,0.22);
+  }
+  .formula-card p { font-size: 0.94rem; color: var(--parchment); line-height: 1.46; }
+  .formula-example {
+    margin-top: 7px; padding: 7px 10px; border-radius: 6px;
+    background: rgba(255, 224, 138, 0.08); border-left: 2.5px solid var(--teal-ghost);
+    font-size: 0.89rem; color: #e9f7f3; line-height: 1.45;
+  }
+  .formula-tip {
+    margin-top: 6px; font-size: 0.85rem; color: #ffd97d;
+    background: rgba(168, 28, 46, 0.22); padding: 5px 9px; border-radius: 6px;
+    line-height: 1.4;
+  }
+  .cheat-box {
+    background: linear-gradient(135deg, rgba(24, 66, 68, 0.42), rgba(34, 18, 46, 0.55));
+    border: 1.5px solid rgba(77, 226, 196, 0.48); border-radius: 9px;
+    padding: 10px 12px; margin-bottom: 12px; font-size: 0.9rem; line-height: 1.48;
+  }
+  .cheat-box strong { color: var(--teal-ghost); font-family: var(--font-title); font-size: 0.85rem; display: block; margin-bottom: 4px; }
+  #formulaPeekDrawer {
+    display: none; margin-bottom: 14px; max-height: 270px; overflow-y: auto;
+    background: #130b1a; border: 1.5px solid var(--gold); border-radius: 10px; padding: 11px 13px;
+  }
+  #formulaPeekDrawer.open { display: block; animation: fadeIn 0.22s ease; }
 
   .sim-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
   .sim-select, .sim-range {
@@ -705,8 +730,8 @@
 <div id="goldFlash"></div>
 <div id="toast"></div>
 <div id="chapterBanner">
-  <div class="chap-kicker" id="chapKicker">PROLOGUE • 23:55</div>
-  <div class="chap-title" id="chapTitle">THE LAST BUS STOP</div>
+  <div class="chap-kicker" id="chapKicker">PROLOG • 23:55</div>
+  <div class="chap-title" id="chapTitle">HALTE BUS TERAKHIR</div>
   <div class="chap-sub" id="chapSub">Kabut dingin turun di halte yang kosong...</div>
 </div>
 <div id="dialogueBox">
@@ -732,16 +757,16 @@
     <h1 class="neon-title">
       M<span class="flicker">I</span>DNIGHT<br>M<span class="flicker-2">I</span>DWAY
     </h1>
-    <div class="title-sub">The Rigged Midnight Carnival</div>
+    <div class="title-sub">Karnaval Tengah Malam yang Curang</div>
     <p class="title-tagline">
-      "Pukul 23:55. Gerbang pasar malam tua tiba-tiba menyala. Pecahkan kecurangan 3 wahana terkutuk dan kalahkan Sang Ringmaster sebelum fajar… atau jadilah penghuni baru di sini."
+      "Pukul 23:55. Gerbang pasar malam tua tiba-tiba menyala. Pecahkan kecurangan 3 wahana terkutuk dan kalahkan Tuan Karnaval sebelum fajar… atau jadilah penghuni baru di sini."
     </p>
     <div class="title-actions">
       <button class="btn btn-gold" onclick="startPrologue()">🎪 Masuk Gerbang Karnaval</button>
       <button class="btn btn-teal" id="continueSaveBtn" style="display:none;" onclick="resumeSavedGame()">🕯️ Lanjutkan Progres</button>
       <button class="btn btn-ghost" onclick="openModal('teacherModal')">📋 Mode Guru / Peta 4 Unsur</button>
     </div>
-    <div class="title-footer">Mobile &amp; Desktop • Lab Maya Interaktif • Kertas Coretan Matematika • 4 Unsur Wajib</div>
+    <div class="title-footer">Ponsel &amp; Komputer • Lab Maya Interaktif • Kertas Coretan Matematika • 4 Unsur Wajib</div>
   </div>
 </section>
 
@@ -763,7 +788,7 @@
           </svg>
         </div>
         <div style="flex:1; min-width:220px;">
-          <div class="speaker-name">Viktor Moreau — The Ringmaster</div>
+          <div class="speaker-name">Viktor Moreau — Tuan Karnaval</div>
           <div id="prologueDialogue" class="typewriter-text"></div>
         </div>
       </div>
@@ -773,7 +798,7 @@
       <div class="contract-tag">UNSUR 1 • TUJUAN PEMBELAJARAN &amp; KONTRAK PENGUNJUNG #014</div>
       <h2>KONTRAK MASUK MIDNIGHT MIDWAY</h2>
       <p style="font-size:0.95rem; margin-bottom:8px;">
-        Dengan menandatangani tiket kuningan <strong>#014</strong> ini, kamu berjanji membongkar kecurangan 3 Wahana Karnaval dan menaklukkan Big Top untuk menguasai kompetensi <strong>Peluang (Matematika Wajib)</strong>:
+        Dengan menandatangani tiket kuningan <strong>#014</strong> ini, kamu berjanji membongkar kecurangan 3 Wahana Karnaval dan menaklukkan Tenda Utama untuk menguasai kompetensi <strong>Peluang (Matematika Wajib)</strong>:
       </p>
       <ul class="obj-list">
         <li>
@@ -786,11 +811,11 @@
         </li>
         <li>
           <span class="num">03</span>
-          <div><strong>Tenda 3 (Parlor Tarot Kembar):</strong> Menghitung peluang <em>Kejadian Saling Lepas, Tidak Saling Lepas, Kejadian Bebas, dan Kejadian Bersyarat</em> (tanpa pengembalian).</div>
+          <div><strong>Tenda 3 (Ruang Tarot Kembar):</strong> Menghitung peluang <em>Kejadian Saling Lepas, Tidak Saling Lepas, Kejadian Bebas, dan Kejadian Bersyarat</em> (tanpa pengembalian).</div>
         </li>
         <li>
           <span class="num">04</span>
-          <div><strong>Big Top &amp; Mesin Zoltar:</strong> Menerapkan seluruh konsep peluang pada tantangan final dan merefleksikan pemahaman diri untuk mencetak <em>Escape Pass</em>.</div>
+          <div><strong>Tenda Utama &amp; Mesin Zoltar:</strong> Menerapkan seluruh konsep peluang pada tantangan final dan merefleksikan pemahaman diri untuk mencetak <em>Kartu Bebas Karnaval</em>.</div>
         </li>
       </ul>
 
@@ -799,25 +824,25 @@
           <video id="selfieVideo" autoplay playsinline muted style="display:none;"></video>
           <canvas id="selfieCanvas" width="220" height="248" style="display:none;"></canvas>
           <div id="selfiePlaceholder" style="font-size:3.1rem;">🕯️</div>
-          <div class="photo-stamp">SUBJECT #014 • 23:55</div>
+          <div class="photo-stamp">PENGUNJUNG #014 • 23:55</div>
         </div>
         <div style="display:flex; flex-direction:column; gap:7px; width:100%;">
           <strong style="font-family:var(--font-title); font-size:0.86rem; color:#5b0d17;">
-            📸 1928 Tintype Photo Booth (Muncul di Dialog &amp; Escape Pass!)
+            📸 Studio Foto Antik 1928 (Muncul di Dialog &amp; Kartu Bebas!)
           </strong>
           <div style="display:flex; flex-wrap:wrap; gap:6px;">
-            <button type="button" class="btn btn-sm" id="openCamBtn" onclick="toggleSelfieCamera()" style="padding:7px 12px;">📸 Buka Kamera Selfie</button>
+            <button type="button" class="btn btn-sm" id="openCamBtn" onclick="toggleSelfieCamera()" style="padding:7px 12px;">📸 Buka Kamera Swafoto</button>
             <button type="button" class="btn btn-gold btn-sm" id="snapSelfieBtn" onclick="captureSelfie()" style="display:none; padding:7px 12px;">✨ Jepret Foto!</button>
             <label class="btn btn-ghost btn-sm" style="padding:7px 11px; color:#2b1208; background:rgba(255,250,235,0.85); border-color:#7c5222; cursor:pointer;">
-              📁 Upload Foto
+              📁 Unggah Foto
               <input type="file" accept="image/*" style="display:none;" onchange="handlePhotoUpload(event)">
             </label>
           </div>
           <div class="filter-picks">
-            <span style="font-family:var(--font-mono); font-size:0.68rem; color:#6b4317;">Filter:</span>
+            <span style="font-family:var(--font-mono); font-size:0.68rem; color:#6b4317;">Efek:</span>
             <button type="button" class="filter-chip active" onclick="setSelfieFilter('sepia', this)">Sepia 1928</button>
-            <button type="button" class="filter-chip" onclick="setSelfieFilter('cyan', this)">Ghost Blue</button>
-            <button type="button" class="filter-chip" onclick="setSelfieFilter('crimson', this)">Crimson Noir</button>
+            <button type="button" class="filter-chip" onclick="setSelfieFilter('cyan', this)">Biru Hantu</button>
+            <button type="button" class="filter-chip" onclick="setSelfieFilter('crimson', this)">Merah Klasik</button>
           </div>
           <div class="avatar-picks">
             <button type="button" class="avatar-chip active" onclick="pickFallbackAvatar('🕯️', this)">🕯️ Pengelana</button>
@@ -866,7 +891,7 @@
     <div class="hud-group">
       <button class="hud-btn" onclick="openJournal()">📖 Jurnal #013</button>
       <button class="hud-btn" onclick="openModal('teacherModal')">🧭 Peta Cepat</button>
-      <button class="hud-btn" id="audioToggleBtn" onclick="toggleAudio()">🔊 Audio</button>
+      <button class="hud-btn" id="audioToggleBtn" onclick="toggleAudio()">🔊 Suara</button>
     </div>
   </div>
 
@@ -877,7 +902,7 @@
   </div>
 
   <div id="joystickZone"><div id="joystickKnob"></div></div>
-  <div class="map-hint-desktop">WASD / Panah: Jalan • Klik Peta: Auto-Walk • E / Spasi: Interaksi</div>
+  <div class="map-hint-desktop">WASD / Panah: Jalan • Klik Peta: Jalan Otomatis • E / Spasi: Interaksi</div>
 </section>
 
 <!-- ==================== 4. TENT / LAB MAYA / QUIZ / BOSS SCREEN ==================== -->
@@ -926,18 +951,22 @@
       <div class="quiz-meta">
         <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
           <span class="q-badge" id="qCounter">Soal 1 / 3</span>
-          <span class="q-badge" id="qComboBadge" style="display:none; border-color:#ffae42; color:#ffe08a; background:rgba(255,174,66,0.18);">🔥 Streak ×2</span>
+          <span class="q-badge" id="qComboBadge" style="display:none; border-color:#ffae42; color:#ffe08a; background:rgba(255,174,66,0.18);">🔥 Beruntun ×2</span>
         </div>
         <div style="display:flex; gap:7px; align-items:center; flex-wrap:wrap;">
+          <button class="btn btn-ghost btn-sm" onclick="toggleFormulaPeek()">📖 Ringkasan Rumus</button>
           <button class="btn btn-teal btn-sm" onclick="toggleScratchpad()">✏️ Kertas Coretan</button>
           <button class="btn btn-ghost btn-sm" id="useHintBtn" onclick="useMagnifierHint()">🔍 Kaca Pembesar (50:50)</button>
         </div>
       </div>
 
+      <!-- Quick Formula Peek Drawer inside Quiz -->
+      <div id="formulaPeekDrawer"></div>
+
       <!-- Built-in Math Scratchpad -->
       <div id="scratchpadDrawer">
         <div class="scratch-bar">
-          <span style="font-family:var(--font-mono); font-size:0.74rem; color:var(--teal-ghost);">✏️ Kertas Coretan Hitungan (Gambar pakai Mouse / Jari!)</span>
+          <span style="font-family:var(--font-mono); font-size:0.74rem; color:var(--teal-ghost);">✏️ Kertas Coretan Hitungan (Coret pakai Mouse / Jari!)</span>
           <div style="display:flex; gap:6px;">
             <button class="btn btn-ghost btn-sm" style="padding:4px 9px;" onclick="clearScratchpad()">🗑️ Hapus</button>
             <button class="btn btn-ghost btn-sm" style="padding:4px 9px;" onclick="toggleScratchpad()">✕</button>
@@ -957,7 +986,7 @@
 <section id="endingScreen" class="screen">
   <div class="ending-wrap">
     <div class="story-box" style="text-align:center;">
-      <div class="contract-tag" id="endingTag">FAJAR PUKUL 06:00 • TRUE ENDING</div>
+      <div class="contract-tag" id="endingTag">FAJAR PUKUL 06:00 • AKHIR SEJATI</div>
       <h2 id="endingTitle" style="font-family:var(--font-display); font-size:clamp(1.35rem,4vw,2.2rem); color:var(--gold-bright); margin:8px 0;">
         KUTUKAN KARNAVAL PATAH!
       </h2>
@@ -966,7 +995,7 @@
         <div class="hud-pill clock">⭐ Skor Akhir: <span id="endScore">0</span></div>
         <div class="hud-pill">🎯 Akurasi: <span id="endAcc">0%</span></div>
         <div class="hud-pill">🗝️ Kunci: <span id="endKeys">0/3</span></div>
-        <div class="hud-pill">🔥 Max Combo: <span id="endCombo">0</span></div>
+        <div class="hud-pill">🔥 Beruntun Tertinggi: <span id="endCombo">0</span></div>
       </div>
       <div id="badEndRetry" style="margin-top:14px; display:none;">
         <button class="btn btn-gold" onclick="rewindTime()">⏳ Putar Balik Waktu (Pulihkan Tiket Jiwa)</button>
@@ -977,7 +1006,7 @@
       <div class="contract-tag" style="background:#38164a; color:#ffd97d;">UNSUR 4 • REFLEKSI PEMBELAJARAN (MESIN PERAMAL ZOLTAR)</div>
       <h3 style="font-size:1.12rem; margin-top:4px;">🔮 Mesin Zoltar: Cermin Pemahamanmu</h3>
       <p style="color:var(--text-muted); margin-bottom:12px; font-size:0.94rem;">
-        Sebelum meninggalkan gerbang Midnight Midway, nilai tingkat pemahamanmu pada setiap wahana agar Zoltar dapat mencetak <strong>Escape Pass</strong> kelulusanmu!
+        Sebelum meninggalkan gerbang Midnight Midway, nilai tingkat pemahamanmu pada setiap wahana agar Zoltar dapat mencetak <strong>Kartu Bebas Karnaval</strong> kelulusanmu!
       </p>
 
       <div class="rating-row">
@@ -1000,8 +1029,8 @@
         <select id="hardestBoothSelect" class="sim-select" style="width:100%; padding:9px;">
           <option value="Tenda 1: Permutasi & Kombinasi">Tenda 1 — Komidi Putar (Permutasi &amp; Kombinasi)</option>
           <option value="Tenda 2: Peluang & Frekuensi Harapan">Tenda 2 — Roda Nasib (Ruang Sampel &amp; Frekuensi Harapan)</option>
-          <option value="Tenda 3: Kejadian Majemuk & Bersyarat">Tenda 3 — Tarot Kembar (Kejadian Lepas, Bebas &amp; Bersyarat)</option>
-          <option value="Big Top: Final Boss Ringmaster">Big Top — Tantangan Campuran Ringmaster</option>
+          <option value="Tenda 3: Kejadian Majemuk & Bersyarat">Tenda 3 — Ruang Tarot Kembar (Kejadian Lepas, Bebas &amp; Bersyarat)</option>
+          <option value="Tenda Utama: Tantangan Tuan Karnaval">Tenda Utama — Tantangan Campuran Tuan Karnaval</option>
         </select>
       </div>
 
@@ -1013,16 +1042,16 @@
       </div>
 
       <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        <button class="btn btn-gold" onclick="generateEscapePass()">🎟️ Cetak Escape Pass Zoltar</button>
+        <button class="btn btn-gold" onclick="generateEscapePass()">🎟️ Cetak Kartu Bebas Zoltar</button>
         <button class="btn btn-ghost" onclick="returnToMapFromEnding()">🗺️ Kembali ke Karnaval</button>
       </div>
     </div>
 
     <div id="passResultBox" class="panel-box" style="display:none; text-align:center;">
-      <h3 style="justify-content:center;">✨ Midnight Carnival Escape Pass Tercetak!</h3>
+      <h3 style="justify-content:center;">✨ Kartu Bebas Midnight Midway Tercetak!</h3>
       <canvas id="passCanvas" width="760" height="410"></canvas>
       <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:14px;">
-        <button class="btn btn-gold" onclick="downloadEscapePass()">⬇️ Download Escape Pass (PNG)</button>
+        <button class="btn btn-gold" onclick="downloadEscapePass()">⬇️ Unduh Kartu Bebas (PNG)</button>
         <button class="btn btn-ghost" onclick="resetAndReload()">🔄 Main Ulang dari Awal</button>
       </div>
     </div>
@@ -1057,7 +1086,7 @@
     <div class="modal-head">
       <div>
         <h3 id="gatePuzzleTitle">🔐 Kotak Sekring Topeng</h3>
-        <div id="gatePuzzleSub" style="font-family:var(--font-mono); font-size:0.74rem; color:var(--teal-ghost); margin-top:2px;">Gatekeeper Puzzle • PG A–E</div>
+        <div id="gatePuzzleSub" style="font-family:var(--font-mono); font-size:0.74rem; color:var(--teal-ghost); margin-top:2px;">Soal Gerbang • PG A–E</div>
       </div>
       <div style="display:flex; gap:6px; align-items:center;">
         <div class="hud-pill" style="font-size:0.72rem;">🎟️ <span id="gateLives">♥♥♥</span></div>
@@ -1066,9 +1095,13 @@
     </div>
     <div id="gateGramophoneBox" class="formula-card" style="display:none; border-left-color:var(--teal-ghost); margin-bottom:12px;"></div>
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-      <span class="q-badge" id="gatePuzzleBadge">SOAL GATEKEEPER • PG A–E</span>
-      <button class="btn btn-ghost btn-sm" id="gateHintBtn" onclick="useGateMagnifierHint()">🔍 Kaca Pembesar (50:50)</button>
+      <span class="q-badge" id="gatePuzzleBadge">SOAL GERBANG • PG A–E</span>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn btn-ghost btn-sm" onclick="toggleGateFormulaPeek()">📖 Ringkasan Rumus</button>
+        <button class="btn btn-ghost btn-sm" id="gateHintBtn" onclick="useGateMagnifierHint()">🔍 Kaca Pembesar (50:50)</button>
+      </div>
     </div>
+    <div id="gateFormulaPeek" class="cheat-box" style="display:none; margin-bottom:10px;"></div>
     <div class="q-text" id="gatePuzzlePrompt"></div>
     <div class="tarot-grid" id="gatePuzzleOptions"></div>
     <div id="gatePuzzleFeedback" class="feedback-box"></div>
@@ -1086,40 +1119,40 @@
     </p>
     <div class="nav-grid">
       <button class="nav-tile" onclick="quickJump('world0')">
-        <strong>🌧️ Prologue: Halte Bus (World 0)</strong>
+        <strong>🌧️ Prolog: Halte Bus Terakhir</strong>
         <span>Mainkan adegan pembuka 2.5D &amp; dialog Viktor</span>
       </button>
       <button class="nav-tile" onclick="quickJump('contract')">
-        <strong>1. Tujuan Pembelajaran + Selfie &amp; Sidik Jari</strong>
+        <strong>1. Tujuan Pembelajaran + Foto &amp; Sidik Jari</strong>
         <span>Kontrak Masuk Karnaval (Unsur 1)</span>
       </button>
       <button class="nav-tile" onclick="quickJump('world1')">
-        <strong>⚙️ Chapter I: Clockwork Promenade (World 1)</strong>
-        <span>NPC #002, 2 Sekring, Gatekeeper PG A–E &amp; Relik #1</span>
+        <strong>⚙️ Babak I: Lorong Roda Gigi</strong>
+        <span>NPC #002, 2 Sekring, Soal Gerbang #1/15 &amp; Relik #1</span>
       </button>
       <button class="nav-tile" onclick="quickJump('map')">
-        <strong>🗺️ Peta Hub Karnaval (Midway)</strong>
-        <span>Akses langsung Tenda 2, Tenda 3, Big Top &amp; Zoltar</span>
+        <strong>🗺️ Alun-Alun Utama Karnaval</strong>
+        <span>Akses langsung Tenda 2, Tenda 3, Tenda Utama &amp; Zoltar</span>
       </button>
       <button class="nav-tile" onclick="quickJump('booth0')">
         <strong>2 &amp; 3. Tenda 1 (Peluang No. 1)</strong>
-        <span>Lab Kunci Topeng + 3 Soal PG A–E</span>
+        <span>Materi Lengkap, Lab Kunci Topeng + 3 Soal PG A–E</span>
       </button>
       <button class="nav-tile" onclick="quickJump('booth1')">
         <strong>2 &amp; 3. Tenda 2 (Peluang No. 2)</strong>
-        <span>Lab Roda Putar &amp; Dadu + 3 Soal PG A–E</span>
+        <span>Materi Lengkap, Lab Roda &amp; Dadu + 3 Soal PG A–E</span>
       </button>
       <button class="nav-tile" onclick="quickJump('booth2')">
         <strong>2 &amp; 3. Tenda 3 (Peluang No. 3)</strong>
-        <span>Lab Kotak Bola, Pohon &amp; Venn + 3 Soal PG A–E</span>
+        <span>Materi Lengkap, Lab Bola &amp; Venn + 3 Soal PG A–E</span>
       </button>
       <button class="nav-tile" onclick="quickJump('boss')">
-        <strong>👑 Big Top Final Boss</strong>
-        <span>Lawan Ringmaster (3 Soal HOTS PG A–E)</span>
+        <strong>👑 Tenda Utama (Tantangan Final)</strong>
+        <span>Lawan Tuan Karnaval (3 Soal Campuran PG A–E)</span>
       </button>
       <button class="nav-tile" onclick="quickJump('zoltar')">
         <strong>4. Refleksi Pembelajaran</strong>
-        <span>Mesin Peramal Zoltar &amp; Cetak Escape Pass PNG</span>
+        <span>Mesin Peramal Zoltar &amp; Unduh Kartu Bebas PNG</span>
       </button>
     </div>
   </div>
@@ -1442,7 +1475,7 @@ const MUSIC = {
 function toggleAudio() {
   SFX.enabled = !SFX.enabled;
   if (SFX.enabled) { SFX.init(); SFX.startMusic(); SFX.playClick(); }
-  document.getElementById('audioToggleBtn').textContent = SFX.enabled ? '🔊 Audio' : '🔇 Mute';
+  document.getElementById('audioToggleBtn').textContent = SFX.enabled ? '🔊 Suara' : '🔇 Senyap';
 }
 
 /* ============================================================================
@@ -1591,8 +1624,8 @@ const LORE_NOTES = [
   },
   {
     id: 2, x: 500, y: 268,
-    title: 'Sobekan #3 — Peringatan Sebelum Big Top',
-    text: '"Jangan tertipu senyum Viktor Moreau. Di Parlor Tarot, perhatikan kata TANPA PENGEMBALIAN—jumlah bola di kotak berkurang 1! Kalau aku tak sempat keluar, tolong patahkan topengnya di Big Top..."',
+    title: 'Sobekan #3 — Peringatan Sebelum Tenda Utama',
+    text: '"Jangan tertipu senyum Viktor Moreau. Di Ruang Tarot, perhatikan kata TANPA PENGEMBALIAN—jumlah bola di kotak berkurang 1! Kalau aku tak sempat keluar, tolong patahkan topengnya di Tenda Utama..."',
     reward: 'hint'
   }
 ];
@@ -1610,14 +1643,14 @@ const MEMORY_RELICS = [
     icon: '🪙',
     title: 'Koin Perak Dua Sisi Vespera (#009)',
     owner: 'Madam Vespera (#009)',
-    desc: 'Koin perak tua dari Distrik Velvet Casino Alley (Chapter II).'
+    desc: 'Koin perak tua dari Distrik Gang Kasino Beludru (Babak II).'
   },
   {
     id: 2,
     icon: '🏮',
     title: 'Lentera Retak Lina (#013)',
     owner: 'Lina (#013)',
-    desc: 'Lentera kuningan retak milik Lina dari Distrik Marionette Courtyard (Chapter III).'
+    desc: 'Lentera kuningan retak milik Lina dari Distrik Halaman Boneka (Babak III).'
   }
 ];
 
@@ -1625,153 +1658,243 @@ const GATEKEEPER_PUZZLES = [
   {
     id: 0,
     title: '🔐 Kotak Sekring Topeng — Sekring Daya #2',
-    sub: 'Soal Gatekeeper #1/15 • Peluang No. 1 (Faktorial & Aturan Pengisian Tempat)',
-    gramophone: '📻 Rekaman Gramofon Lina (#013): "Hai pengunjung berikutnya! Kotak sekring Barnaby dikunci sandi 4 huruf BERBEDA dari namaku (L, I, N, A), dengan syarat huruf pertama HARUS VOKAL. Ingat aturan pengisian tempat: isi posisi bersyarat dulu, lalu kalikan faktorial sisanya!"',
+    sub: 'Soal Gerbang #1/15 • Peluang No. 1 (Faktorial & Aturan Pengisian Tempat)',
+    gramophone: '📻 Rekaman Gramofon Lina (#013): "Hai pengunjung berikutnya! Kotak sekring Barnaby dikunci sandi 4 huruf BERBEDA dari namaku (L, I, N, A), dengan syarat huruf pertama HARUS VOKAL. Ingat aturan pengisian tempat: isi posisi yang punya syarat dulu, lalu kalikan sisa pilihan di kotak berikutnya!"',
     q: 'Kotak sekring kuningan Barnaby meminta sandi 4 huruf BERBEDA yang disusun dari huruf {L, I, N, A}, dengan syarat huruf PERTAMA harus VOKAL (I atau A). Berapa banyak sandi berbeda yang mungkin dibentuk?',
     options: ['6 sandi', '8 sandi', '12 sandi', '16 sandi', '24 sandi'],
     answer: 2,
-    explain: 'Gunakan Aturan Pengisian Tempat & Faktorial! Huruf {L, I, N, A} terdiri dari 4 huruf berbeda dengan 2 vokal {I, A}. Posisi pertama wajib vokal = 2 pilihan. Sisa 3 huruf bebas mengisi 3 posisi berikutnya = 3! = 3 × 2 × 1 = 6 cara. Total = 2 × 3! = 2 × 6 = 12 sandi!'
+    explain: 'Langkah 1: Siapkan 4 kotak untuk 4 huruf berbeda dari {L, I, N, A}.<br>Langkah 2: Isi kotak ke-1 (wajib vokal: I atau A) = <b>2 pilihan</b>.<br>Langkah 3: 1 huruf sudah dipakai, jadi sisa 3 huruf bebas mengisi 3 kotak berikutnya = <b>3 × 2 × 1 = 3! = 6 cara</b>.<br>Langkah 4: Kalikan semuanya → <b>2 × 6 = 12 sandi</b>!'
   }
 ];
 
 const BOOTHS = [
   {
     id: 0, keyIndex: 0,
-    name: 'Tenda 1: The Locksmith’s Carousel',
+    name: 'Tenda 1: Komidi Putar Gembok',
     shortName: 'Komidi Putar Gembok',
     subtitle: 'Peluang No. 1 • Faktorial, Pengisian Tempat, Permutasi & Kombinasi',
-    guardian: 'Barnaby — The Clockwork Clown',
-    introSpeech: '"Tik-tok, tik-tok! Pengunjung #014 berani mendekat? Gembok komidi putarku punya ratusan kode! Buktikan kau tahu cara mencacahnya, atau ikut berputar selamanya bersamaku!"',
+    guardian: 'Barnaby — Badut Roda Gigi',
+    introSpeech: '"Tik-tok, tik-tok! Pengunjung #014 berani mendekat? Gembok komidi putarku punya ratusan kode! Buktikan kau paham cara mencacahnya, atau ikut berputar selamanya bersamaku!"',
     winSpeech: '"KRAAK!! Roda gigiku macet! Kau berhasil membongkar susunanku… Ambil Kunci Kuningan #1 ini dan pergilah!"',
     color: '#e0b354',
+    cheatSheet: '• Ada <b>syarat khusus di posisi tertentu</b> (misal bilangan genap / huruf awal vokal)? → Pakai <b>Kotak Pengisian Tempat</b>, isi kotak bersyarat dulu!<br>• Ambil beberapa benda dan <b>URUTAN PENTING</b> (Kiri-Tengah-Kanan, Juara 1-2-3)? → Pakai <b>Permutasi P(n, r)</b>.<br>• Ambil beberapa benda <b>SEKALIGUS / URUTAN BEBAS</b> (ambil 3 sekring acak)? → Pakai <b>Kombinasi C(n, r)</b>.',
     materi: [
-      { title: '1. Faktorial (n!)', formula: 'n! = n × (n-1) × (n-2) × ... × 1   |   0! = 1', desc: 'Perkalian bilangan asli berurutan dari n sampai 1. Contoh: 4! = 4×3×2×1 = 24.' },
-      { title: '2. Aturan Pengisian Tempat (Filling Slots)', formula: 'Total Cara = k₁ × k₂ × k₃ × ...', desc: 'Kalikan banyak pilihan di tiap posisi/slot. Mulai isi dari posisi yang punya SYARAT KHUSUS (misal: satuan harus genap).' },
-      { title: '3. Permutasi — Urutan PENTING!', formula: 'P(n, r) = n! / (n - r)!', desc: 'Dipakai saat posisi berbeda dianggap hasil berbeda (kode PIN, posisi Kiri-Tengah-Kanan, juara 1-2-3).' },
-      { title: '4. Kombinasi — Urutan TIDAK Penting!', formula: 'C(n, r) = n! / [r! × (n - r)!]', desc: 'Dipakai saat memilih kelompok sekaligus tanpa peduli urutan (memilih 3 sekring sekaligus, tim panitia).' }
+      {
+        title: '1. Faktorial (n!) — Perkalian Mundur',
+        formula: 'n! = n × (n − 1) × (n − 2) × ... × 1     |     0! = 1',
+        desc: 'Tanda seru (!) di matematika artinya mengalikan angka mundur satu per satu sampai 1.',
+        example: '<b>Contoh:</b> 4! = 4 × 3 × 2 × 1 = <b>24</b>.<br><b>Trik pembagian faktorial:</b> 6! / 3! = (6 × 5 × 4 × <s>3!</s>) / <s>3!</s> = 6 × 5 × 4 = <b>120</b>.',
+        tip: '💡 Jangan kalikan angka besar dulu kalau bisa dicoret! Hentikan jabaran tepat di angka faktorial penyebut.'
+      },
+      {
+        title: '2. Aturan Pengisian Tempat (Kotak Posisi)',
+        formula: 'Total Cara = (pilihan kotak 1) × (pilihan kotak 2) × (pilihan kotak 3) × ...',
+        desc: 'Bayangkan membuat kotak kosong untuk tiap posisi (misal ratusan–puluhan–satuan), tulis berapa banyak angka yang BOLEH masuk ke tiap kotak, lalu kalikan semuanya.',
+        example: '<b>Contoh:</b> Buat bilangan 3 angka <b>berbeda</b> dari {1, 2, 3, 4} yang <b>ganjil</b>:<br>① Isi satuan dulu (wajib ganjil: {1, 3}) = <b>2 pilihan</b>.<br>② 1 angka sudah dipakai → sisa untuk ratusan = <b>3 pilihan</b>.<br>③ 2 angka sudah dipakai → sisa untuk puluhan = <b>2 pilihan</b>.<br>Total = 3 × 2 × 2 = <b>12 bilangan</b>.',
+        tip: '⚠️ <b>Aturan Emas:</b> Selalu isi posisi yang punya SYARAT KHUSUS lebih dulu (seperti genap/ganjil di satuan), dan kurangi 1 pilihan tiap kotak jika angka harus BERBEDA!'
+      },
+      {
+        title: '3. Permutasi — Urutan PENTING!',
+        formula: 'P(n, r) = n! / (n − r)!',
+        desc: 'Dipakai saat memilih <b>r</b> benda dari <b>n</b> benda yang tersedia, dan <b>tukar posisi dianggap hasil BERBEDA</b> (contoh: Topeng A di kiri & B di kanan BEDA dengan B di kiri & A di kanan).',
+        example: '<b>Contoh:</b> Memilih 2 topeng untuk posisi Kiri & Kanan dari 5 topeng:<br>P(5, 2) = 5! / (5 − 2)! = 5! / 3! = 5 × 4 = <b>20 susunan</b>.',
+        tip: '⚡ <b>Cara Kilat P(n, r):</b> Mulai dari angka <b>n</b>, kalikan mundur sebanyak <b>r</b> angka! Misal P(6, 3) = 6 × 5 × 4 = 120.'
+      },
+      {
+        title: '4. Kombinasi — Urutan TIDAK Penting!',
+        formula: 'C(n, r) = n! / [ r! × (n − r)! ]',
+        desc: 'Dipakai saat mengambil <b>r</b> benda <b>sekaligus</b> dalam 1 kelompok, sehingga <b>tukar urutan tetap dianggap 1 hasil yang SAMA</b> (contoh: mencabut sekring A & B sama saja dengan B & A).',
+        example: '<b>Contoh:</b> Memilih 2 sekring sekaligus dari 5 sekring:<br>C(5, 2) = 5! / (2! × 3!) = (5 × 4) / (2 × 1) = 20 / 2 = <b>10 cara</b>.',
+        tip: '💡 Bedanya dengan Permutasi cuma 1: Kombinasi <b>dibagi lagi dengan r!</b> supaya urutan yang kembar tidak dihitung berulang.'
+      }
     ],
     questions: [
       {
         q: 'Gembok besi pertama Barnaby meminta kode 3 angka BERBEDA dari angka {1, 2, 3, 4, 5} yang membentuk BILANGAN GENAP. Berapa banyak kode berbeda yang mungkin dibuat?',
         options: ['12 kode', '18 kode', '24 kode', '36 kode', '60 kode'],
         answer: 2,
-        explain: 'Syarat genap → posisi satuan cuma boleh {2, 4} = 2 pilihan. Sisa angka untuk ratusan = 4 pilihan, lalu puluhan = 3 pilihan. Total = 4 × 3 × 2 = 24 kode!'
+        explain: 'Langkah 1: Syarat GENAP ditentukan oleh angka terakhir (satuan). Dari {1,2,3,4,5}, yang genap cuma {2, 4} = <b>2 pilihan</b>.<br>Langkah 2: 1 angka sudah terpakai di satuan, jadi sisa <b>4 pilihan</b> untuk ratusan, lalu <b>3 pilihan</b> untuk puluhan.<br>Langkah 3: Kalikan → 4 × 3 × 2 = <b>24 kode</b>!'
       },
       {
         q: 'Barnaby memiliki 6 topeng badut berbeda dan ingin memajang 3 topeng pada posisi Kiri, Tengah, dan Kanan (urutan posisi berpengaruh). Berapa banyak susunan yang mungkin?',
         options: ['20 susunan', '60 susunan', '90 susunan', '120 susunan', '720 susunan'],
         answer: 3,
-        explain: 'Karena posisi Kiri–Tengah–Kanan diperhatikan, gunakan Permutasi: P(6,3) = 6! / (6−3)! = 6 × 5 × 4 = 120 susunan.'
+        explain: 'Langkah 1: Karena posisi Kiri–Tengah–Kanan dibedakan (urutan penting), gunakan <b>Permutasi P(6, 3)</b>.<br>Langkah 2: P(6, 3) = 6! / (6 − 3)! = 6! / 3! = 6 × 5 × 4 = <b>120 susunan</b>.'
       },
       {
         q: 'Untuk mematikan mesin komidi putar, kamu harus mencabut 3 sekring emas SEKALIGUS secara acak dari 7 sekring tersedia (urutan tidak berpengaruh). Berapa banyak cara memilihnya?',
         options: ['21 cara', '35 cara', '42 cara', '70 cara', '210 cara'],
         answer: 1,
-        explain: 'Karena urutan tidak diperhatikan, gunakan Kombinasi: C(7,3) = 7! / (3! × 4!) = (7 × 6 × 5) / (3 × 2 × 1) = 35 cara.'
+        explain: 'Langkah 1: Karena diambil SEKALIGUS (urutan tidak penting), gunakan <b>Kombinasi C(7, 3)</b>.<br>Langkah 2: C(7, 3) = 7! / (3! × 4!) = (7 × 6 × 5) / (3 × 2 × 1) = 210 / 6 = <b>35 cara</b>.'
       }
     ]
   },
   {
     id: 1, keyIndex: 1,
-    name: 'Tenda 2: The Wheel of Fate',
+    name: 'Tenda 2: Roda Nasib Vespera',
     shortName: 'Roda Nasib Vespera',
     subtitle: 'Peluang No. 2 • Ruang Sampel, Titik Sampel, Nilai Peluang & Frekuensi Harapan',
-    guardian: 'Madam Vespera — The Blindfolded Croupier',
+    guardian: 'Madam Vespera — Peramal Bertutup Mata',
     introSpeech: '"Dengar derak dadu tulang & putaran rodaku, #014… Semua mengira keberuntungan itu buta, padahal peluang punya angka pasti. Coba hitung sebelum rodaku menelan tiketmu!"',
     winSpeech: '"Kaca rodaku retak! Mataku memang tertutup, tapi perhitunganmu tajam sekali… Kunci Kuningan #2 milikmu."',
     color: '#c77dff',
+    cheatSheet: '• Ditanya <b>banyak semua kemungkinan</b>? → Cari <b>n(S)</b> dengan mengalikan jumlah sisi tiap benda.<br>• Ditanya <b>peluang suatu kejadian</b>? → <b>P(A) = n(A) / n(S)</b>, lalu sederhanakan pecahannya.<br>• Ditanya <b>kira-kira berapa KALI muncul</b> dari N percobaan? → <b>Fh = P(A) × N</b>.',
     materi: [
-      { title: '1. Ruang Sampel (S) & Titik Sampel', formula: 'n(S) = hasil kali semua kemungkinan tiap benda', desc: 'Ruang sampel adalah himpunan semua hasil mungkin. 1 dadu = 6, 1 koin = 2. Jika 2 dadu: n(S) = 6×6 = 36.' },
-      { title: '2. Nilai Peluang Kejadian A', formula: 'P(A) = n(A) / n(S)   dengan   0 ≤ P(A) ≤ 1', desc: 'Perbandingan banyak hasil yang diinginkan n(A) terhadap total semua hasil n(S).' },
-      { title: '3. Frekuensi Harapan (Fh)', formula: 'Fh(A) = P(A) × N', desc: 'Perkiraan berapa kali kejadian A muncul jika percobaan diulang N kali. Semakin banyak percobaan, hasil nyata makin mendekati Fh!' }
+      {
+        title: '1. Ruang Sampel (S) & Titik Sampel n(S)',
+        formula: 'n(S) = (banyak hasil benda 1) × (banyak hasil benda 2) × ...',
+        desc: '<b>Ruang Sampel (S)</b> adalah kumpulan SEMUA hasil yang mungkin terjadi. Setiap hasil di dalamnya disebut <b>Titik Sampel</b>, dan jumlah totalnya ditulis <b>n(S)</b>.',
+        example: '<b>Contoh:</b> Lempar 1 dadu (6 sisi) + 1 koin (2 sisi: Angka/Gambar):<br>n(S) = 6 × 2 = <b>12 titik sampel</b>.<br>Kalau 2 dadu sekaligus: n(S) = 6 × 6 = <b>36 titik sampel</b>.',
+        tip: '💡 Hafalan cepat n(S): 1 koin = <b>2</b> | 2 koin = <b>4</b> | 1 dadu = <b>6</b> | 2 dadu = <b>36</b> | 1 set kartu remi = <b>52</b>.'
+      },
+      {
+        title: '2. Nilai Peluang Kejadian A',
+        formula: 'P(A) = n(A) / n(S)     dengan nilai     0 ≤ P(A) ≤ 1',
+        desc: 'Peluang adalah perbandingan antara <b>banyak hasil yang kamu inginkan n(A)</b> dibagi <b>seluruh hasil yang mungkin n(S)</b>. Nilai 0 berarti mustahil, nilai 1 berarti pasti terjadi.',
+        example: '<b>Contoh:</b> Lempar 2 dadu (n(S) = 36). Berapa peluang muncul jumlah mata dadu = 7?<br>① Daftar pasangan yang jumlahnya 7: (1,6), (2,5), (3,4), (4,3), (5,2), (6,1) → ada <b>6 pasang</b>.<br>② P(A) = 6 / 36 → sederhanakan bagi 6 = <b>1/6</b>.',
+        tip: '⚠️ Jangan lupa <b>sederhanakan pecahan</b>! Dan ingat (2,6) berbeda dengan (6,2) karena dadu 1 & dadu 2 terpisah.'
+      },
+      {
+        title: '3. Frekuensi Harapan (Fh)',
+        formula: 'Fh(A) = P(A) × N     (N = banyak percobaan)',
+        desc: 'Jika suatu percobaan diulang <b>N kali</b>, Frekuensi Harapan memperkirakan <b>berapa KALI</b> kejadian A akan muncul. Cukup kalikan peluangnya dengan jumlah percobaan!',
+        example: '<b>Contoh:</b> Sebuah dadu dilempar 60 kali. Berapa Fh muncul angka genap {2, 4, 6}?<br>① P(genap) = 3/6 = 1/2.<br>② Fh = (1/2) × 60 = <b>30 kali</b>.',
+        tip: '⚠️ <b>Jebakan Klasik Ujian:</b> Bilangan PRIMA dimulai dari 2 → <b>{2, 3, 5, 7, ...}</b>. Angka <b>1 BUKAN bilangan prima!</b>'
+      }
     ],
     questions: [
       {
         q: 'Madam Vespera melempar 1 buah dadu bersisi 6 dan 2 buah koin arwah (Angka/Gambar) secara bersamaan. Berapakah banyak titik sampel n(S) pada percobaan tersebut?',
         options: ['10 titik sampel', '12 titik sampel', '18 titik sampel', '24 titik sampel', '36 titik sampel'],
         answer: 3,
-        explain: '1 dadu punya 6 sisi dan tiap koin punya 2 sisi. Maka n(S) = 6 × 2 × 2 = 24 titik sampel.'
+        explain: 'Langkah 1: 1 dadu punya <b>6</b> sisi, koin ke-1 punya <b>2</b> sisi, koin ke-2 punya <b>2</b> sisi.<br>Langkah 2: Karena dilempar bersamaan, kalikan semua → n(S) = 6 × 2 × 2 = <b>24 titik sampel</b>.'
       },
       {
         q: 'Dua buah dadu tulang dilempar bersamaan satu kali. Kamu menang jika muncul JUMLAH kedua mata dadu sama dengan 8. Berapakah peluang kamu menang?',
         options: ['1/9', '5/36', '1/6', '7/36', '2/9'],
         answer: 1,
-        explain: 'n(S) = 36. Pasangan berjumlah 8 ada 5: (2,6), (3,5), (4,4), (5,3), (6,2). Jadi P(A) = 5/36.'
+        explain: 'Langkah 1: Total hasil 2 dadu adalah n(S) = 6 × 6 = <b>36</b>.<br>Langkah 2: Pasangan yang berjumlah 8 ada <b>5</b>: (2,6), (3,5), (4,4), (5,3), (6,2).<br>Langkah 3: P(A) = n(A)/n(S) = <b>5/36</b>.'
       },
       {
         q: 'Roda Keberuntungan terbagi menjadi 8 juring sama besar bernomor 1 sampai 8. Jika roda diputar 120 kali, berapa FREKUENSI HARAPAN jarum berhenti di bilangan PRIMA?',
         options: ['30 kali', '45 kali', '60 kali', '75 kali', '90 kali'],
         answer: 2,
-        explain: 'Bilangan prima dari 1–8 adalah {2, 3, 5, 7} → 4 juring (ingat: 1 bukan prima!). P(prima) = 4/8 = 1/2. Maka Fh = 1/2 × 120 = 60 kali.'
+        explain: 'Langkah 1: Bilangan prima dari 1–8 adalah {2, 3, 5, 7} → <b>4 juring</b> (ingat: 1 bukan prima!).<br>Langkah 2: P(prima) = 4/8 = <b>1/2</b>.<br>Langkah 3: Fh = P(A) × N = (1/2) × 120 = <b>60 kali</b>.'
       }
     ]
   },
   {
     id: 2, keyIndex: 2,
-    name: 'Tenda 3: The Tarot Parlor',
-    shortName: 'Parlor Tarot Kembar',
+    name: 'Tenda 3: Ruang Tarot Kembar',
+    shortName: 'Ruang Tarot Kembar',
     subtitle: 'Peluang No. 3 • Kejadian Saling Lepas, Tidak Saling Lepas, Bebas & Bersyarat',
-    guardian: 'Echo & Shade — The Twin Marionettes',
+    guardian: 'Echo & Shade — Boneka Tali Kembar',
     introSpeech: '"Hihi… Pengunjung #013 terakhir kali duduk di kursimu! Kalau kau ambil bola tanpa dikembalikan, isi kotak berubah lho… Masih yakin bisa menebak kartu & bola kami?"',
-    winSpeech: '"Tali kami terputus! Pengunjung #014 lebih pintar dari #013… Ambil Kunci #3! Big Top sudah menunggumu!"',
+    winSpeech: '"Tali kami terputus! Pengunjung #014 lebih pintar dari #013… Ambil Kunci #3! Tenda Utama sudah menunggumu!"',
     color: '#4de2c4',
+    cheatSheet: '<b>Kamus Simbol Cepat:</b><br>• Kata <b>ATAU (∪)</b> → <b>DITAMBAH (+)</b>. Kalau bisa terjadi bersamaan (ada irisan), <b>kurangi irisannya</b>!<br>• Kata <b>DAN (∩)</b> → <b>DIKALI (×)</b>. Kalau <b>TANPA pengembalian</b>, jumlah benda di pengambilan ke-2 <b>berkurang 1</b>!<br>• Tanda <b>P(B | A)</b> → dibaca <i>"peluang B terjadi, jika A sudah terjadi lebih dulu"</i>.',
     materi: [
-      { title: '1. Kejadian Saling Lepas (ATAU, tanpa irisan)', formula: 'P(A ∪ B) = P(A) + P(B)', desc: 'Dua kejadian tidak mungkin terjadi bersamaan (irisan = 0). Contoh: jumlah dadu 4 ATAU 10.' },
-      { title: '2. Kejadian Tidak Saling Lepas (ATAU, ada irisan)', formula: 'P(A ∪ B) = P(A) + P(B) − P(A ∩ B)', desc: 'Bisa terjadi bersamaan! Harus dikurangi irisannya agar tidak terhitung ganda (misal: As Merah ada 2 kartu).' },
-      { title: '3. Kejadian Saling Bebas (DAN, tidak saling memengaruhi)', formula: 'P(A ∩ B) = P(A) × P(B)', desc: 'Hasil kejadian pertama tidak mengubah peluang kejadian kedua (lempar dadu DAN ambil bola, atau dengan pengembalian).' },
-      { title: '4. Kejadian Bersyarat — Definisi Umum & Penerapan', formula: 'P(B | A) = P(A ∩ B) / P(A)  (P(A) > 0)   ⇔   P(A ∩ B) = P(A) × P(B | A)', desc: 'Peluang terjadinya B dengan syarat A sudah terjadi. Salah satu contoh penerapannya di karnaval adalah mengambil 2 bola TANPA pengembalian (isi kotak berkurang 1 setelah pengambilan pertama!).' }
+      {
+        title: '1. Kejadian Saling Lepas (ATAU — Tidak Bisa Barengan)',
+        formula: 'P(A ∪ B) = P(A) + P(B)',
+        desc: 'Dua kejadian disebut <b>saling lepas</b> jika MUSTAHIL terjadi bersamaan (irisannya kosong). Karena memakai kata <b>ATAU</b>, cukup jumlahkan peluang keduanya.',
+        example: '<b>Contoh:</b> Lempar 1 dadu, peluang muncul angka 2 ATAU angka 5:<br>Tidak mungkin keluar 2 dan 5 sekaligus! Jadi P = 1/6 + 1/6 = 2/6 = <b>1/3</b>.',
+        tip: '💡 Ciri khas: kata <b>ATAU</b> + tidak ada hasil yang sama di antara A dan B.'
+      },
+      {
+        title: '2. Kejadian Tidak Saling Lepas (ATAU — Ada Irisan)',
+        formula: 'P(A ∪ B) = P(A) + P(B) − P(A ∩ B)',
+        desc: 'Dua kejadian BISA terjadi di saat yang sama! Karena kartu/hasil yang sama ikut terhitung dua kali, kita wajib <b>mengurangi irisannya P(A ∩ B) satu kali</b>.',
+        example: '<b>Contoh:</b> Ambil 1 kartu dari 52 kartu remi, peluang kartu <b>King</b> ATAU <b>Merah</b>:<br>① King = 4 kartu, Merah = 26 kartu, irisan (King Merah: ♥ & ♦) = <b>2 kartu</b>.<br>② P = (4 + 26 − 2) / 52 = 28/52 = <b>7/13</b>.',
+        tip: '💡 Ingat struktur <b>52 kartu remi</b>: 26 Merah (Hati & Wajik), 26 Hitam (Sekop & Keriting). Tiap nilai (As, 2–10, J, Q, K) ada 4 kartu (2 Merah, 2 Hitam).'
+      },
+      {
+        title: '3. Kejadian Saling Bebas (DAN — Tidak Saling Memengaruhi)',
+        formula: 'P(A ∩ B) = P(A) × P(B)',
+        desc: 'Hasil kejadian pertama <b>tidak mengubah</b> peluang kejadian kedua (contoh: lempar dadu DAN ambil bola, atau mengambil bola lalu <b>dikembalikan lagi</b>).',
+        example: '<b>Contoh:</b> Lempar 1 koin (P(Angka) = 1/2) DAN 1 dadu (P(angka 6) = 1/6):<br>P(A ∩ B) = (1/2) × (1/6) = <b>1/12</b>.',
+        tip: '💡 Kata kunci <b>DAN</b> pada dua benda terpisah → hitung peluang masing-masing, lalu <b>kalikan</b>!'
+      },
+      {
+        title: '4. Kejadian Bersyarat (DAN — Saling Memengaruhi)',
+        formula: 'P(B | A) = P(A ∩ B) / P(A)    ⇔    P(A ∩ B) = P(A) × P(B | A)',
+        desc: 'Peluang terjadinya B <b>setelah A lebih dulu terjadi</b>. Penerapan paling umum di soal adalah mengambil 2 benda <b>TANPA PENGEMBALIAN</b>—isi kotak berkurang 1 setelah pengambilan pertama!',
+        example: '<b>Contoh:</b> Kotak berisi 4 bola biru & 2 putih (total 6). Ambil 2 bola <b>tanpa pengembalian</b>, peluang keduanya biru:<br>① Ambil ke-1 biru = <b>4/6</b>.<br>② Sisa 3 biru dari total 5 bola → Ambil ke-2 biru = <b>3/5</b>.<br>③ Kalikan: (4/6) × (3/5) = 12/30 = <b>2/5</b>.',
+        tip: '⚠️ Teliti membaca kata <b>TANPA pengembalian</b> (pembilang & penyebut turun 1) vs <b>DENGAN pengembalian</b> (tetap)!'
+      }
     ],
     questions: [
       {
-        q: 'Dari 1 set kartu bridge standar (52 kartu), Echo memintamu mengambil 1 kartu secara acak. Berapa peluang terambil kartu AS ATAU kartu berwarna MERAH?',
+        q: 'Dari 1 set kartu remi/bridge standar (52 kartu), Echo memintamu mengambil 1 kartu secara acak. Berapa peluang terambil kartu AS ATAU kartu berwarna MERAH?',
         options: ['15/26', '7/13', '1/2', '6/13', '8/13'],
         answer: 1,
-        explain: 'Tidak saling lepas! As = 4, Merah = 26, Irisan (As Merah) = 2. P(A ∪ B) = (4 + 26 − 2)/52 = 28/52 = 7/13.'
+        explain: 'Langkah 1: Ini kejadian <b>Tidak Saling Lepas</b> karena ada kartu As yang juga Merah (As Hati & As Wajik = 2 kartu).<br>Langkah 2: P(As) = 4/52, P(Merah) = 26/52, P(As Merah) = 2/52.<br>Langkah 3: P(A ∪ B) = (4 + 26 − 2)/52 = 28/52 → dibagi 4 = <b>7/13</b>.'
       },
       {
         q: 'Kamu melempar 1 dadu sekaligus mengambil 1 bola dari kotak berisi 3 bola merah & 2 bola hitam (saling bebas). Berapa peluang muncul mata dadu KURANG DARI 3 DAN terambil bola MERAH?',
         options: ['1/5', '2/5', '3/10', '1/3', '4/15'],
         answer: 0,
-        explain: 'Saling bebas! P(dadu < 3) = P({1,2}) = 2/6 = 1/3. P(merah) = 3/5. Maka P(A ∩ B) = (1/3) × (3/5) = 1/5.'
+        explain: 'Langkah 1: Kejadian <b>Saling Bebas</b> (kata DAN, benda terpisah) → peluang dikalikan.<br>Langkah 2: Mata dadu < 3 adalah {1, 2} → P(A) = 2/6 = <b>1/3</b>. Total bola = 5, merah = 3 → P(B) = <b>3/5</b>.<br>Langkah 3: P(A ∩ B) = (1/3) × (3/5) = 3/15 = <b>1/5</b>.'
       },
       {
         q: 'Kotak terkutuk berisi 5 bola emas dan 3 bola ungu. Kamu mengambil 2 bola satu per satu TANPA PENGEMBALIAN. Berapa peluang keduanya bola EMAS?',
         options: ['25/64', '15/56', '3/14', '5/14', '5/8'],
         answer: 3,
-        explain: 'Bersyarat (tanpa pengembalian)! Bola ke-1 emas = 5/8. Sisa 4 emas dari 7 bola → Bola ke-2 emas = 4/7. Total = (5/8) × (4/7) = 20/56 = 5/14.'
+        explain: 'Langkah 1: Kejadian <b>Bersyarat (tanpa pengembalian)</b>! Total awal = 8 bola (5 emas).<br>Langkah 2: Bola ke-1 emas = <b>5/8</b>. Karena tidak dikembalikan, sisa 4 emas dari 7 bola → Bola ke-2 emas = <b>4/7</b>.<br>Langkah 3: Kalikan → (5/8) × (4/7) = 20/56 → dibagi 4 = <b>5/14</b>.'
       }
     ]
   },
   {
     id: 3, keyIndex: -1, isBoss: true,
-    name: 'THE BIG TOP — Final Boss Arena',
-    shortName: 'Big Top Ringmaster',
-    subtitle: 'Tantangan Final Campuran • Peluang No. 1, 2 & 3 (HOTS)',
-    guardian: 'Viktor Moreau — The Ringmaster',
+    name: 'TENDA UTAMA — Arena Tuan Karnaval',
+    shortName: 'Tenda Utama Viktor',
+    subtitle: 'Tantangan Final Campuran • Gabungan Peluang No. 1, 2 & 3',
+    guardian: 'Viktor Moreau — Tuan Karnaval',
     introSpeech: '"Luar biasa, Pengunjung #014! Ketiga rantai emas sudah hancur… Lihat ke sampingku—Lina (#013) masih terkurung di sangkar jam! Patahkan 3 lapis ilusiku jika kau berani!"',
-    winSpeech: '"TIDAK!! Topengku… retak?! Dulu aku juga hanya Pengunjung #001 yang gagal menghitung… Terima kasih telah mematahkan kutukan Midnight Midway…"',
+    winSpeech: '"TIDAK!! Topengku… retak?! Dulu aku juga hanya Pengunjung #001 yang gagal menghitung… Terima kasih telah mematahkan kutukan Karnaval Tengah Malam…"',
     color: '#ff4d6d',
+    cheatSheet: '<b>3 Senjata Rahasia Melawan Tuan Karnaval:</b><br>① Ambil beberapa benda sekaligus → pakai <b>Kombinasi C(diinginkan) / C(total)</b>.<br>② Kata <b>ATAU</b> + ditanya berapa kali muncul → jumlahkan peluangnya, lalu kali <b>N</b>.<br>③ Dua orang harus <b>BERDAMPINGAN</b> → ikat jadi <b>1 paket</b>, hitung faktorial paket, lalu kali <b>2!</b>.',
     materi: [
-      { title: 'Strategi Melawan Ringmaster (Ringkasan Cepat)', formula: 'Kombinasi + Peluang  |  Saling Lepas + Fh  |  Permutasi Blok', desc: '1) Ambil beberapa benda sekaligus → pakai C(n,r). 2) Kata ATAU tanpa irisan → jumlahkan peluang lalu kalikan N. 3) Harus berdampingan → ikat jadi 1 blok lalu kalikan faktorial di dalam blok!' }
+      {
+        title: '1. Peluang Mengambil Sekaligus (Kombinasi + Peluang)',
+        formula: 'P(A) = C(benda diinginkan, r) / C(semua benda, r)',
+        desc: 'Jika mengambil lebih dari 1 benda <b>SEKALIGUS</b>, hitung ruang sampel n(S) dan kejadian n(A) sama-sama memakai Kombinasi C.',
+        example: '<b>Contoh:</b> Kantong berisi 3 bola merah & 2 biru (5 bola), ambil 2 sekaligus. Peluang keduanya merah:<br>n(A) = C(3,2) = 3, n(S) = C(5,2) = 10 → P = <b>3/10</b>.',
+        tip: '💡 Cepat hitung C(n, 2): cukup <b>n × (n − 1) / 2</b>!'
+      },
+      {
+        title: '2. Saling Lepas + Frekuensi Harapan',
+        formula: 'Fh(A ∪ B) = [ P(A) + P(B) ] × N',
+        desc: 'Cari dulu peluang masing-masing kejadian yang dihubungkan kata ATAU, jumlahkan, lalu kalikan dengan banyak lemparan (N).',
+        example: '<b>Contoh:</b> 2 dadu dilempar 72 kali, muncul jumlah 2 (1 cara) ATAU jumlah 12 (1 cara):<br>P = 2/36 = 1/18 → Fh = (1/18) × 72 = <b>4 kali</b>.',
+        tip: '💡 Selalu sederhanakan pecahan peluang dulu sebelum dikali N agar hitungannya ringan!'
+      },
+      {
+        title: '3. Permutasi Berdampingan (Trik Ikat Jadi 1 Paket)',
+        formula: 'Total Susunan = (banyak paket)! × (banyak orang dalam paket)!',
+        desc: 'Kalau 2 orang wajib selalu duduk berdampingan, bayangkan mereka diikat menjadi <b>1 paket</b>. Susun seluruh paket, lalu kalikan 2! karena 2 orang di dalam paket bisa bertukar kiri–kanan.',
+        example: '<b>Contoh:</b> A, B, C duduk berjejer di 3 kursi, A & B harus berdampingan:<br>① Ikat {A, B} jadi 1 paket → jadi ada 2 objek ({AB} dan C) = 2! = 2 cara.<br>② Di dalam paket, AB bisa jadi BA = 2! = 2 cara.<br>Total = 2 × 2 = <b>4 cara</b>.',
+        tip: '⚠️ Jangan lupa langkah kedua (kali <b>2!</b>) — itu jebakan paling sering bikin salah!'
+      }
     ],
     questions: [
       {
-        q: '[ILUSI 1/3] Ringmaster mengocok kantong berisi 4 kunci asli dan 2 kunci palsu (6 kunci). Jika kamu mengambil 2 kunci SEKALIGUS secara acak, berapa peluang KEDUANYA kunci asli?',
+        q: '[ILUSI 1/3] Tuan Karnaval mengocok kantong berisi 4 kunci asli dan 2 kunci palsu (6 kunci). Jika kamu mengambil 2 kunci SEKALIGUS secara acak, berapa peluang KEDUANYA kunci asli?',
         options: ['1/5', '1/3', '2/5', '4/9', '3/5'],
         answer: 2,
-        explain: 'Gunakan Kombinasi! n(S) = C(6,2) = (6×5)/2 = 15. n(A) = C(4,2) = (4×3)/2 = 6. Peluang = 6/15 = 2/5.'
+        explain: 'Langkah 1: Diambil 2 kunci SEKALIGUS → gunakan <b>Kombinasi</b>.<br>Langkah 2: n(S) = C(6,2) = (6×5)/2 = <b>15</b>. n(A) = C(4,2) = (4×3)/2 = <b>6</b>.<br>Langkah 3: Peluang = 6/15 → bagi 3 = <b>2/5</b>.'
       },
       {
-        q: '[ILUSI 2/3] Dua dadu dilempar serempak sebanyak 180 kali. Ilusi Ringmaster retak jika muncul jumlah mata dadu 4 ATAU jumlah mata dadu 10. Berapa FREKUENSI HARAPAN kejadian itu?',
+        q: '[ILUSI 2/3] Dua dadu dilempar serempak sebanyak 180 kali. Ilusi Tuan Karnaval retak jika muncul jumlah mata dadu 4 ATAU jumlah mata dadu 10. Berapa FREKUENSI HARAPAN kejadian itu?',
         options: ['15 kali', '20 kali', '25 kali', '30 kali', '45 kali'],
         answer: 3,
-        explain: 'Saling lepas! Jumlah 4 = {(1,3),(2,2),(3,1)} = 3. Jumlah 10 = {(4,6),(5,5),(6,4)} = 3. P(A ∪ B) = 6/36 = 1/6. Fh = (1/6) × 180 = 30 kali!'
+        explain: 'Langkah 1: Kejadian <b>Saling Lepas</b> (kata ATAU, tak mungkin jumlah 4 sekaligus 10).<br>Langkah 2: Jumlah 4 = {(1,3),(2,2),(3,1)} = <b>3</b>. Jumlah 10 = {(4,6),(5,5),(6,4)} = <b>3</b>. Total n(A∪B) = 6.<br>Langkah 3: P = 6/36 = <b>1/6</b> → Fh = (1/6) × 180 = <b>30 kali</b>!'
       },
       {
         q: '[ILUSI FINAL 3/3] 4 pengunjung (termasuk kamu & #013) beserta 1 boneka penjaga duduk berjejer di 5 kursi panggung. Berapa banyak susunan jika KAMU dan #013 harus selalu BERDAMPINGAN?',
         options: ['24 cara', '36 cara', '48 cara', '60 cara', '120 cara'],
         answer: 2,
-        explain: 'Ikat {kamu, #013} sebagai 1 blok → tersisa 4 objek untuk disusun = 4! = 24 cara. Di dalam blok, posisi kalian bisa bertukar = 2! = 2 cara. Total = 24 × 2 = 48 cara!'
+        explain: 'Langkah 1: Ikat {kamu, #013} sebagai <b>1 paket</b> → sekarang ada 4 objek untuk disusun (1 paket + 3 lainnya) = 4! = <b>24 cara</b>.<br>Langkah 2: Di dalam paket, posisi kalian bisa bertukar kiri–kanan = 2! = <b>2 cara</b>.<br>Langkah 3: Kalikan → 24 × 2 = <b>48 cara</b>!'
       }
     ]
   }
@@ -1870,14 +1993,14 @@ function updateHUD() {
     if (STATE.keys[0]) {
       obj.textContent = '✨ Kunci #1 direbut! Gerbang Timur terbuka → Lanjut menuju Distrik Berikutnya!';
     } else if (fuseCount < 2) {
-      obj.textContent = `⚙️ Chapter I (00:15) • Aktifkan 2 Sekring Daya (${fuseCount}/2) untuk menyalakan Komidi Putar Barnaby!`;
+      obj.textContent = `⚙️ Babak I (00:15) • Aktifkan 2 Sekring Daya (${fuseCount}/2) untuk menyalakan Komidi Putar Barnaby!`;
     } else {
       obj.textContent = '⚡ Daya Penuh (2/2)! Masuk Tenda Komidi Putar Barnaby di Utara untuk merebut Kunci #1!';
     }
   } else if (STATE.bossDefeated) {
-    obj.textContent = '✨ Kutukan patah! Kunjungi Mesin Zoltar di Selatan untuk Refleksi & Escape Pass!';
+    obj.textContent = '✨ Kutukan patah! Kunjungi Mesin Zoltar di Selatan untuk Refleksi & Kartu Bebas!';
   } else if (keysCount === 3) {
-    obj.textContent = '🔥 3 Kunci terkumpul! Rantai Big Top hancur — hadapi Ringmaster di Utara!';
+    obj.textContent = '🔥 3 Kunci terkumpul! Rantai Tenda Utama hancur — hadapi Tuan Karnaval di Utara!';
   } else {
     obj.textContent = `Misi: Ikuti panah kompas emas • Kumpulkan ${3 - keysCount} Kunci lagi (+ cari Jurnal #013!)`;
   }
@@ -2188,7 +2311,7 @@ function stopSelfieCamera() {
   const snapBtn = document.getElementById('snapSelfieBtn');
   if (snapBtn) { snapBtn.style.display = 'none'; snapBtn.disabled = false; snapBtn.textContent = '✨ Jepret Foto!'; }
   const openBtn = document.getElementById('openCamBtn');
-  if (openBtn) openBtn.textContent = '📸 Buka Kamera Selfie';
+  if (openBtn) openBtn.textContent = '📸 Buka Kamera Swafoto';
   if (!STATE.playerPhoto) document.getElementById('selfiePlaceholder').style.display = 'block';
   else document.getElementById('selfieCanvas').style.display = 'block';
 }
@@ -2242,7 +2365,7 @@ function applyVintagePhoto(source, mirror = false) {
   document.getElementById('selfiePlaceholder').style.display = 'none';
   document.querySelectorAll('.avatar-chip').forEach(ch => ch.classList.remove('active'));
   updateHUD();
-  showToast('📸 Foto Tintype 1928 Pengunjung #014 berhasil berkembang!');
+  showToast('📸 Foto Antik 1928 Pengunjung #014 berhasil tercetak!');
 }
 
 function captureSelfie() {
@@ -2384,7 +2507,7 @@ function enterWorld0() {
     updateHUD(); resizeMap();
     // Fading phantom bus engine hum
     SFX.tone(86, 1.4, 'sawtooth', 0.045, 52);
-    showChapterCard('PROLOGUE • 23:55', 'THE LAST BUS STOP', 'Bus terakhir baru saja melaju pergi… sesuatu berkilau di genangan aspal.', 2600);
+    showChapterCard('PROLOG • 23:55', 'HALTE BUS TERAKHIR', 'Bus terakhir baru saja melaju pergi… sesuatu berkilau di genangan aspal.', 2600);
   });
 }
 
@@ -2411,7 +2534,7 @@ function enterWorld1(spawnX = 540, spawnY = 635) {
   gateOpenAmt = 0;
   transitionTo('mapScreen', () => {
     updateHUD(); resizeMap();
-    showChapterCard('CHAPTER I • 00:15', 'THE CLOCKWORK PROMENADE', 'Roda gigi kuningan berderak di balik uap emas…', 2500);
+    showChapterCard('BABAK I • 00:15', 'LORONG RODA GIGI', 'Roda gigi kuningan berderak di balik uap emas…', 2500);
   });
 }
 
@@ -2445,9 +2568,9 @@ const PLAYER = {
 const LANDMARKS = [
   { id: 'booth0', type: 'booth', boothId: 0, x: 220, y: 395, r: 64, wallH: 34, roofH: 76, icon: '⚙️', label: 'Tenda 1: Komidi Putar', sub: 'Permutasi & Kombinasi', color: '#e0b354' },
   { id: 'booth1', type: 'booth', boothId: 1, x: 860, y: 395, r: 64, wallH: 34, roofH: 76, icon: '🎲', label: 'Tenda 2: Roda Nasib', sub: 'Peluang & Frek. Harapan', color: '#c77dff' },
-  { id: 'booth2', type: 'booth', boothId: 2, x: 540, y: 460, r: 60, wallH: 32, roofH: 72, icon: '🃏', label: 'Tenda 3: Tarot Kembar', sub: 'Lepas, Bebas & Bersyarat', color: '#4de2c4' },
-  { id: 'boss',   type: 'boss',  boothId: 3, x: 540, y: 215, r: 82, wallH: 46, roofH: 106, icon: '👑', label: 'THE BIG TOP', sub: 'Final Boss: Ringmaster', color: '#ff4d6d' },
-  { id: 'zoltar', type: 'zoltar', x: 795, y: 625, r: 44, wallH: 58, roofH: 18, icon: '🔮', label: 'Mesin Zoltar', sub: 'Refleksi & Escape Pass', color: '#ffd97d' }
+  { id: 'booth2', type: 'booth', boothId: 2, x: 540, y: 460, r: 60, wallH: 32, roofH: 72, icon: '🃏', label: 'Tenda 3: Ruang Tarot', sub: 'Lepas, Bebas & Bersyarat', color: '#4de2c4' },
+  { id: 'boss',   type: 'boss',  boothId: 3, x: 540, y: 215, r: 82, wallH: 46, roofH: 106, icon: '👑', label: 'TENDA UTAMA', sub: 'Tantangan Final: Viktor', color: '#ff4d6d' },
+  { id: 'zoltar', type: 'zoltar', x: 795, y: 625, r: 44, wallH: 58, roofH: 18, icon: '🔮', label: 'Mesin Zoltar', sub: 'Refleksi & Kartu Bebas', color: '#ffd97d' }
 ];
 
 // Update Lore Note positions to fit the spacious 2.5D Midway
@@ -2632,29 +2755,29 @@ function triggerNearbyInteract() {
     }
     startDialogue({
       v1: {
-        who: 'viktor', speaker: 'Viktor Moreau — The Ringmaster',
+        who: 'viktor', speaker: 'Viktor Moreau — Tuan Karnaval',
         text: 'Selamat datang di Midnight Midway, pasar malam 1928 yang tak pernah fajar. Semua wahana di sini adil… selama kau sanggup menghitung nasibmu sendiri.',
         choices: v1Choices
       },
       v2secret: {
-        who: 'viktor', speaker: 'Viktor Moreau — The Ringmaster',
-        text: 'Haha! Kau sempat membaca poster robek itu? Lina (#013) hampir memecahkan seluruh karnavalku dengan buku matematikanya… tapi dia terhenti tepat sebelum panggung Big Top. Jika kau cukup pintar, bebaskanlah dia.',
+        who: 'viktor', speaker: 'Viktor Moreau — Tuan Karnaval',
+        text: 'Haha! Kau sempat membaca poster robek itu? Lina (#013) hampir memecahkan seluruh karnavalku dengan buku matematikanya… tapi dia terhenti tepat sebelum Tenda Utama. Jika kau cukup pintar, bebaskanlah dia.',
         next: 'v3'
       },
       v2a: {
-        who: 'viktor', speaker: 'Viktor Moreau — The Ringmaster',
-        text: 'Namaku Viktor Moreau. Halte itu hanya muncul lagi jika kau berhasil mematahkan 3 segel wahana dan menemuiku di Big Top sebelum fajar.',
+        who: 'viktor', speaker: 'Viktor Moreau — Tuan Karnaval',
+        text: 'Namaku Viktor Moreau. Halte itu hanya muncul lagi jika kau berhasil mematahkan 3 segel wahana dan menemuiku di Tenda Utama sebelum fajar.',
         next: 'v3'
       },
       v2b: {
-        who: 'viktor', speaker: 'Viktor Moreau — The Ringmaster',
+        who: 'viktor', speaker: 'Viktor Moreau — Tuan Karnaval',
         text: 'Oh, mata yang tajam! Pengunjung #013—gadis bernama Lina—masih ada di dalam sana, meninggalkan sobekan buku matematikanya di mana-mana. Mungkin kau bisa menyelamatkannya… atau bernasib sama.',
         next: 'v3'
       },
       v3: {
-        who: 'viktor', speaker: 'Viktor Moreau — The Ringmaster',
+        who: 'viktor', speaker: 'Viktor Moreau — Tuan Karnaval',
         text: 'Sebelum gerbang besi ini berayun terbuka, abadikan potret 1928-mu dan bubuhkan cap sidik jarimu pada Kontrak Tujuan Pembelajaran kami!',
-        choices: [{ label: '📜 Buka Kontrak, Foto Tintype & Cap Sidik Jari →', next: null }]
+        choices: [{ label: '📜 Buka Kontrak, Foto Antik & Cap Sidik Jari →', next: null }]
       }
     }, 'v1', () => openContractScreen());
   } else if (nearbyTarget.type === 'w1_ticketman') {
@@ -2663,7 +2786,7 @@ function triggerNearbyInteract() {
     startDialogue({
       tm1: {
         who: 'ticketman', speaker: 'Penjaga Tiket Tua (#002)',
-        text: 'Heh… pengunjung baru lagi? Sudah lama tak ada yang berani menginjak Clockwork Promenade. Namaku tak penting lagi—sejak 1928 semua orang memanggilku #002.',
+        text: 'Heh… pengunjung baru lagi? Sudah lama tak ada yang berani menginjak Lorong Roda Gigi. Namaku tak penting lagi—sejak 1928 semua orang memanggilku #002.',
         choices: [
           { label: '⚙️ "Bagaimana cara menyalakan Komidi Putar Barnaby?"', next: 'tm_fuses' },
           { label: '⌚ "Siapa Barnaby (#004) sebelum menjadi badut jam?"', flag: 'askedBarnabyPast', next: 'tm_barnaby' },
@@ -2733,7 +2856,7 @@ function triggerNearbyInteract() {
     gateOpenAmt = 0;
     transitionTo('mapScreen', () => {
       updateHUD(); resizeMap();
-      showChapterCard('CHAPTER II • 01:15', 'MIDNIGHT MIDWAY', 'Gerbang Timur terbuka — lanjutkan ke Tenda 2, Tenda 3, Big Top & Zoltar!', 2600);
+      showChapterCard('BABAK II • 01:15', 'ALUN-ALUN KARNAVAL', 'Gerbang Timur terbuka — lanjutkan ke Tenda 2, Tenda 3, Tenda Utama & Zoltar!', 2600);
     });
   } else if (nearbyTarget.type === 'lore') collectLore(nearbyTarget.loreObj);
   else if (nearbyTarget.type === 'booth') zoomIntoLandmark(nearbyTarget, () => enterBooth(nearbyTarget.boothId));
@@ -2758,7 +2881,7 @@ function collectLore(lore) {
   if (lore.reward === 'hint') { STATE.hints++; bonusTxt = ' (+1 Kaca Pembesar!)'; }
   else if (lore.reward === 'life') { STATE.lives = Math.min(STATE.maxLives, STATE.lives + 1); bonusTxt = ' (+1 Tiket Jiwa!)'; }
   STATE.score += 50;
-  spawnFloatText('+50 LORE FOUND!', '#4de2c4');
+  spawnFloatText('+50 CATATAN DITEMUKAN!', '#4de2c4');
   updateHUD();
   showToast(`📜 Menemukan ${lore.title}${bonusTxt}`);
   openJournal();
@@ -2952,7 +3075,13 @@ function renderGatePuzzleBody() {
 
   document.getElementById('gatePuzzleBadge').textContent = alreadySolved
     ? `✓ SUDAH TERPECAHKAN (LATIHAN ULANG) • PG A–E`
-    : `SOAL GATEKEEPER #${GATE_CTX.idx + 1} • PG A–E`;
+    : `SOAL GERBANG #${GATE_CTX.idx + 1} • PG A–E`;
+  const gp = document.getElementById('gateFormulaPeek');
+  if (gp) {
+    gp.style.display = 'none';
+    const bRef = BOOTHS[GATE_CTX.idx] || BOOTHS[0];
+    gp.innerHTML = `<strong>📖 Peta Cepat — ${bRef.shortName}</strong><div>${bRef.cheatSheet}</div>`;
+  }
   document.getElementById('gateHintBtn').disabled = STATE.hints <= 0;
   document.getElementById('gatePuzzlePrompt').textContent = pz.q;
 
@@ -3018,7 +3147,7 @@ function selectGateAnswer(idx) {
     fb.className = 'feedback-box show good';
     fb.innerHTML = `
       <strong style="color:var(--success); font-family:var(--font-title);">
-        ${alreadySolved ? '✓ Sandi Benar! (Mode Latihan Ulang)' : `✨ SANDI TERBUKA! (+${gained} Skor${bonus ? `, Bonus Streak +${bonus}` : ''})`}
+        ${alreadySolved ? '✓ Sandi Benar! (Mode Latihan Ulang)' : `✨ SANDI TERBUKA! (+${gained} Skor${bonus ? `, Bonus Beruntun +${bonus}` : ''})`}
       </strong>
       <p style="font-size:0.94rem; line-height:1.45;">${pz.explain}</p>
       <div><button class="btn btn-gold btn-sm" onclick="finishGatePuzzle()">⚡ Aktifkan Sekring &amp; Kembali ke Peta</button></div>
@@ -3049,6 +3178,18 @@ function selectGateAnswer(idx) {
 function finishGatePuzzle() {
   closeModal('gatePuzzleModal');
   if (GATE_CTX.onSolved) GATE_CTX.onSolved();
+}
+
+function toggleGateFormulaPeek() {
+  SFX.playClick();
+  const gp = document.getElementById('gateFormulaPeek');
+  if (gp) gp.style.display = gp.style.display === 'none' ? 'block' : 'none';
+}
+
+function toggleFormulaPeek() {
+  SFX.playClick();
+  const dr = document.getElementById('formulaPeekDrawer');
+  if (dr) dr.classList.toggle('open');
 }
 
 function getNextObjectivePoint() {
@@ -3280,7 +3421,7 @@ function mapLoop(now) {
       } else if (nearbyTarget.type === 'lore') promptBtn.textContent = '📜 Ambil Catatan #013';
       else if (nearbyTarget.type === 'boss') {
         const k = STATE.keys.filter(Boolean).length;
-        promptBtn.textContent = k < 3 ? `⛓️ Big Top (Terkunci ${k}/3 Kunci)` : '👑 Masuk Big Top (Final Boss!)';
+        promptBtn.textContent = k < 3 ? `⛓️ Tenda Utama (Terkunci ${k}/3 Kunci)` : '👑 Masuk Tenda Utama (Tantangan Final!)';
       } else if (nearbyTarget.type === 'zoltar') promptBtn.textContent = '🔮 Buka Mesin Zoltar (Refleksi)';
       else promptBtn.textContent = `🎪 Masuk ${nearbyTarget.label}`;
     } else { promptDiv.style.display = 'none'; }
@@ -3503,7 +3644,7 @@ function drawWorld0BusStop(dt = 1) {
         mapCtx.fillStyle = '#180814'; mapCtx.fillRect(vx - 11, vy - 68 + vBob, 22, 16); mapCtx.strokeRect(vx - 11, vy - 68 + vBob, 22, 16);
         mapCtx.fillRect(vx - 17, vy - 53 + vBob, 34, 4);
         mapCtx.fillStyle = '#ffe08a'; mapCtx.font = '700 12px Cinzel, serif'; mapCtx.textAlign = 'center';
-        mapCtx.fillText('🎩 Viktor Moreau (The Ringmaster)', vx, vy + 24);
+        mapCtx.fillText('🎩 Viktor Moreau (Tuan Karnaval)', vx, vy + 24);
       }
     });
   }
@@ -3649,7 +3790,7 @@ function drawTicketBooth25D(ctx, x, y, isNear, lx, ly) {
   ctx.beginPath(); ctx.moveTo(x - 44, y - 72); ctx.lineTo(x - 34, y - 92); ctx.lineTo(x + 34, y - 92); ctx.lineTo(x + 44, y - 72); ctx.closePath();
   ctx.fill(); ctx.stroke();
   ctx.fillStyle = '#ffe08a'; ctx.font = '700 8.5px Cinzel, serif'; ctx.textAlign = 'center';
-  ctx.fillText('TICKETS #002', x, y - 78);
+  ctx.fillText('TIKET #002', x, y - 78);
   // Quest indicator dot if player hasn't talked to #002 yet
   if (!STATE.storyFlags.metTicketman) {
     const qBob = Math.sin(mapTick * 4) * 3;
@@ -3729,7 +3870,7 @@ function drawEastGate25D(ctx, x, y, unlocked, isNear, lx, ly) {
   ctx.fillStyle = '#2b0d19'; ctx.fillRect(x - 42, y - 92, 84, 20);
   ctx.strokeStyle = unlocked ? '#c77dff' : '#ffd97d'; ctx.lineWidth = 1.4; ctx.strokeRect(x - 42, y - 92, 84, 20);
   ctx.fillStyle = unlocked ? '#e6c2ff' : '#ffe08a'; ctx.font = '700 9px Cinzel, serif'; ctx.textAlign = 'center';
-  ctx.fillText(unlocked ? 'CHAPTER II →' : 'TERKUNCI ⛓️', x, y - 79);
+  ctx.fillText(unlocked ? 'BABAK II →' : 'TERKUNCI ⛓️', x, y - 79);
   if (!unlocked) {
     ctx.strokeStyle = 'rgba(210,175,125,0.75)'; ctx.lineWidth = 2.2;
     for (let bar = -34; bar <= 34; bar += 14) {
@@ -4559,6 +4700,8 @@ function enterBooth(boothId, startQIndex = 0) {
       ? `"Kau kembali lagi, ${STATE.playerName}? Silakan berlatih lagi di Lab Maya atau soalnya—kunci & skor pertama sudah menjadi milikmu."`
       : b.introSpeech;
     document.getElementById('scratchpadDrawer').classList.remove('open');
+    const fp = document.getElementById('formulaPeekDrawer');
+    if (fp) fp.classList.remove('open');
     updateBoothHP();
     renderMateriAndLab(b);
     renderQuestion();
@@ -4629,7 +4772,7 @@ function updateBoothHP() {
   if (!b) return;
   const total = b.questions.length;
   const remaining = Math.max(0, total - STATE.qIndex - (STATE.answeredCurrent && STATE.lastAnswerCorrect ? 1 : 0));
-  document.getElementById('hpLabel').textContent = b.isBoss ? 'Lapisan Ilusi Ringmaster' : 'Ketahanan Kecurangan Penjaga';
+  document.getElementById('hpLabel').textContent = b.isBoss ? 'Lapisan Ilusi Tuan Karnaval' : 'Ketahanan Kecurangan Penjaga';
   document.getElementById('hpText').textContent = `${remaining} / ${total}`;
   document.getElementById('hpBarFill').style.width = `${(remaining / total) * 100}%`;
 }
@@ -4736,15 +4879,36 @@ function updateBoothHP() {
 /* ---- Render Materi Ajar + REVOLUTIONIZED Interactive Labs ---- */
 function renderMateriAndLab(booth) {
   const mPanel = document.getElementById('materiPanel');
-  mPanel.innerHTML = `<h3>📖 Catatan Pengunjung #013 (Materi Ajar)</h3>` +
-    booth.materi.map(m => `
-      <div class="formula-card">
-        <strong>${m.title}</strong>
-        <span class="formula-math">${m.formula}</span>
-        <p>${m.desc}</p>
-      </div>
-    `).join('') +
-    `<button class="btn btn-gold btn-sm" style="width:100%; margin-top:6px;" onclick="switchBoothTab('quiz')">Siap Bongkar Kecurangan! → Lanjut ke Soal PG A–E</button>`;
+  const cardsHTML = booth.materi.map(m => `
+    <div class="formula-card">
+      <strong>${m.title}</strong>
+      <p>${m.desc}</p>
+      <span class="formula-math">${m.formula}</span>
+      ${m.example ? `<div class="formula-example">${m.example}</div>` : ''}
+      ${m.tip ? `<div class="formula-tip">${m.tip}</div>` : ''}
+    </div>
+  `).join('');
+
+  mPanel.innerHTML = `<h3>📖 Catatan Lina #013 (Panduan Materi Mudah Dipahami)</h3>` +
+    (booth.cheatSheet ? `<div class="cheat-box"><strong>🧠 Peta Cepat: Kapan Pakai Rumus Mana?</strong><div>${booth.cheatSheet}</div></div>` : '') +
+    cardsHTML +
+    `<button class="btn btn-gold btn-sm" style="width:100%; margin-top:6px;" onclick="switchBoothTab('quiz')">Sudah Paham! → Lanjut ke Tantangan Soal PG A–E</button>`;
+
+  const peek = document.getElementById('formulaPeekDrawer');
+  if (peek) {
+    peek.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <strong style="font-family:var(--font-title); color:var(--gold-bright); font-size:0.86rem;">📖 Ringkasan Cepat Rumus &amp; Contoh</strong>
+        <button class="btn btn-ghost btn-sm" style="padding:3px 9px;" onclick="toggleFormulaPeek()">✕ Tutup</button>
+      </div>` +
+      (booth.cheatSheet ? `<div class="cheat-box" style="margin-bottom:8px;">${booth.cheatSheet}</div>` : '') +
+      booth.materi.map(m => `
+        <div class="formula-card" style="margin-bottom:7px; padding:8px 10px;">
+          <strong>${m.title}</strong>
+          <span class="formula-math">${m.formula}</span>
+          ${m.tip ? `<div style="font-size:0.82rem; color:#ffd97d;">${m.tip}</div>` : ''}
+        </div>
+      `).join('');
+  }
 
   const lab = document.getElementById('virtualLabPanel');
   if (booth.id === 0) {
@@ -4804,16 +4968,16 @@ function renderMateriAndLab(booth) {
           <option value="with">DENGAN Pengembalian (Saling Bebas)</option>
         </select>
         <button class="btn btn-gold btn-sm" id="lab3DrawBtn" onclick="drawLab3()">✋ Tarik 1 Bola</button>
-        <button class="btn btn-ghost btn-sm" onclick="resetLab3()">↺ Reset</button>
+        <button class="btn btn-ghost btn-sm" onclick="resetLab3()">↺ Ulangi</button>
       </div>
       <div class="sim-output" id="lab3Output"></div>
     `;
     resetLab3();
   } else {
     lab.innerHTML = `
-      <h3>👑 Arena Big Top — Persiapan Final Boss</h3>
+      <h3>👑 Tenda Utama — Persiapan Tantangan Final</h3>
       <div class="sim-output" style="display:flex; flex-direction:column; gap:10px; justify-content:center;">
-        <p style="color:var(--parchment); font-size:0.96rem;">Viktor Moreau menggabungkan seluruh konsep Peluang No. 1, 2, dan 3. Gunakan <strong>✏️ Kertas Coretan</strong> atau <strong>🔍 Kaca Pembesar</strong> di tab soal jika butuh bantuan!</p>
+        <p style="color:var(--parchment); font-size:0.96rem;">Viktor Moreau menggabungkan seluruh konsep Peluang No. 1, 2, dan 3. Baca dulu <strong>3 Strategi di sebelah kiri</strong>, lalu gunakan <strong>📖 Ringkasan Rumus</strong>, <strong>✏️ Kertas Coretan</strong>, atau <strong>🔍 Kaca Pembesar</strong> saat mengerjakan soal!</p>
         <div class="formula-card">
           <strong>Status Kunci Kuningan</strong>
           <span class="formula-math">Tenda 1: ${STATE.keys[0]?'✓':'✗'}  |  Tenda 2: ${STATE.keys[1]?'✓':'✗'}  |  Tenda 3: ${STATE.keys[2]?'✓':'✗'}</span>
@@ -5072,12 +5236,12 @@ function renderQuestion() {
   STATE.lastAnswerCorrect = false;
   STATE.hintUsedOnCurrent = false;
 
-  document.getElementById('qCounter').textContent = `${b.isBoss ? 'BOSS PHASE' : 'TANTANGAN'} ${STATE.qIndex + 1} / ${b.questions.length}`;
+  document.getElementById('qCounter').textContent = `${b.isBoss ? 'TAHAP FINAL' : 'TANTANGAN'} ${STATE.qIndex + 1} / ${b.questions.length}`;
   document.getElementById('useHintBtn').disabled = STATE.hints <= 0;
   document.getElementById('qPrompt').textContent = q.q;
 
   const cb = document.getElementById('qComboBadge');
-  if (STATE.combo >= 2) { cb.style.display = 'inline-block'; cb.textContent = `🔥 Streak ×${STATE.combo}`; }
+  if (STATE.combo >= 2) { cb.style.display = 'inline-block'; cb.textContent = `🔥 Beruntun ×${STATE.combo}`; }
   else { cb.style.display = 'none'; }
 
   const letters = ['A', 'B', 'C', 'D', 'E'];
@@ -5144,21 +5308,21 @@ function selectAnswer(idx) {
     const gf = document.getElementById('goldFlash');
     gf.classList.add('active'); setTimeout(()=>gf.classList.remove('active'), 360);
     spawnFloatText(
-      alreadySolved ? '✓ LATIHAN BENAR!' : (STATE.combo >= 2 ? `🔥 COMBO ×${STATE.combo}! +${gained}` : `✨ RIG EXPOSED! +${gained}`),
+      alreadySolved ? '✓ LATIHAN BENAR!' : (STATE.combo >= 2 ? `🔥 BERUNTUN ×${STATE.combo}! +${gained}` : `✨ TERBONGKAR! +${gained}`),
       '#52e59f'
     );
 
     const isReplayBooth = (!b.isBoss && STATE.boothCleared[b.id]) || (b.isBoss && STATE.bossDefeated);
     const nextLabel = isLast
-      ? (isReplayBooth ? '✓ Selesai Latihan → Kembali ke Peta' : (b.isBoss ? '🌅 Patahkan Topeng Ringmaster!' : '🗝️ Klaim Kunci Kuningan!'))
+      ? (isReplayBooth ? '✓ Selesai Latihan → Kembali ke Peta' : (b.isBoss ? '🌅 Patahkan Topeng Tuan Karnaval!' : '🗝️ Klaim Kunci Kuningan!'))
       : 'Lanjut Tantangan Berikutnya →';
 
     fb.className = 'feedback-box show good';
     fb.innerHTML = `
       <strong style="color:var(--success); font-family:var(--font-title);">
-        ${alreadySolved ? '✓ Jawaban Benar! (Mode Latihan Ulang — Skor sudah diklaim)' : `✨ RIG EXPOSED! Jawaban Benar! (+${gained} Skor${bonus?`, Bonus Streak +${bonus}`:''})`}
+        ${alreadySolved ? '✓ Jawaban Benar! (Mode Latihan Ulang — Skor sudah diklaim)' : `✨ KECURANGAN TERBONGKAR! Jawaban Benar! (+${gained} Skor${bonus?`, Bonus Beruntun +${bonus}`:''})`}
       </strong>
-      <p style="font-size:0.95rem; line-height:1.45;">${q.explain}</p>
+      <p style="font-size:0.95rem; line-height:1.52;">${q.explain}</p>
       <div><button class="btn btn-gold btn-sm" onclick="this.disabled=true; nextQuestion()">${nextLabel}</button></div>
     `;
   } else {
@@ -5211,7 +5375,7 @@ function nextQuestion() {
       const hasAllKeys = STATE.keys.every(Boolean) || STATE.teacherDemo;
       if (!allBossSolved || !hasAllKeys) {
         SFX.playWrong();
-        showToast('⚠️ Kumpulkan 3 Kunci dan pecahkan seluruh 3 Ilusi Ringmaster untuk menang!');
+        showToast('⚠️ Kumpulkan 3 Kunci dan pecahkan seluruh 3 Ilusi Tuan Karnaval untuk menang!');
         return;
       }
       if (!STATE.bossDefeated) {
@@ -5256,14 +5420,14 @@ function openEndingScreen(mode) {
 
     if (mode === 'true') {
       scr.classList.add('dawn');
-      document.getElementById('endingTag').textContent = '🌅 FAJAR PUKUL 06:00 • TRUE ENDING';
+      document.getElementById('endingTag').textContent = '🌅 FAJAR PUKUL 06:00 • AKHIR SEJATI';
       document.getElementById('endingTitle').textContent = 'KUTUKAN MIDNIGHT MIDWAY PATAH!';
       document.getElementById('endingStory').textContent =
         `Topeng Viktor Moreau hancur berkeping-keping. Sangkar jam terbuka dan Pengunjung #013 (Lina) tersenyum lega sebelum kabut pagi menelan seluruh pasar malam. Kamu, ${STATE.playerName}, terbangun kembali di halte bus dengan Tiket #014 berubah menjadi emas murni!`;
       document.getElementById('badEndRetry').style.display = 'none';
     } else if (mode === 'bad') {
       scr.classList.remove('dawn');
-      document.getElementById('endingTag').textContent = '🕯️ LENTERA PADAM • ALTERNATE ENDING';
+      document.getElementById('endingTag').textContent = '🕯️ LENTERA PADAM • AKHIR ALTERNATIF';
       document.getElementById('endingTitle').textContent = 'TERJEBAK DI KARNAVAL TENGAH MALAM';
       document.getElementById('endingStory').textContent =
         `Ketiga Tiket Jiwamu telah robek dan cahaya lentera padam. Namun jam antik di sakumu masih berdetak—kamu bisa memutar balik waktu untuk mencoba lagi, atau tetap mengisi refleksi di Mesin Zoltar!`;
@@ -5273,7 +5437,7 @@ function openEndingScreen(mode) {
       document.getElementById('endingTag').textContent = '🔮 MESIN PERAMAL ZOLTAR • REFLEKSI';
       document.getElementById('endingTitle').textContent = 'CERMIN PEMAHAMAN PENGUNJUNG #014';
       document.getElementById('endingStory').textContent =
-        `Mesin Zoltar menyala untuk mencatat refleksi belajarmu kapan saja. (Tips: Kalahkan 3 Tenda & Ringmaster di Big Top untuk membuka True Ending Fajar 06:00!)`;
+        `Mesin Zoltar menyala untuk mencatat refleksi belajarmu kapan saja. (Tips: Kalahkan 3 Tenda & Tuan Karnaval di Tenda Utama untuk membuka Akhir Sejati Fajar 06:00!)`;
       document.getElementById('badEndRetry').style.display = 'none';
     }
     initStarRatings();
@@ -5316,8 +5480,8 @@ function generateEscapePass() {
   const acc = STATE.totalAnswered ? Math.round((STATE.totalCorrect / STATE.totalAnswered) * 100) : 0;
   const hardest = document.getElementById('hardestBoothSelect').value;
   const reflText = document.getElementById('reflectionText').value.trim() || 'Berhasil membongkar rahasia peluang & kombinatorika di Midnight Midway!';
-  const rank = STATE.bossDefeated && acc >= 80 ? 'GRAND BREAKER OF ODDS'
-             : STATE.bossDefeated ? 'SURVIVOR OF MIDNIGHT' : 'CARNIVAL EXPLORER';
+  const rank = STATE.bossDefeated && acc >= 80 ? 'PENAKLUK PELUANG SEJATI'
+             : STATE.bossDefeated ? 'PENYINTAS TENGAH MALAM' : 'PENJELAJAH KARNAVAL';
 
   const g = ctx.createLinearGradient(0, 0, W, H);
   g.addColorStop(0, '#1e0e26'); g.addColorStop(0.5, '#2b1222'); g.addColorStop(1, '#120817');
@@ -5332,7 +5496,7 @@ function generateEscapePass() {
 
   ctx.fillStyle = '#ffe08a'; ctx.textAlign = 'center';
   ctx.font = '700 14px "JetBrains Mono", monospace';
-  ctx.fillText('MIDNIGHT MIDWAY • ESCAPE PASS & REFLEKSI MATEMATIKA WAJIB', W/2, 54);
+  ctx.fillText('MIDNIGHT MIDWAY • KARTU BEBAS & REFLEKSI MATEMATIKA WAJIB', W/2, 54);
 
   // Stamp Player's Real Vintage Selfie Photo on the Escape Pass if captured!
   const drawRestOfPass = () => {
@@ -5385,7 +5549,7 @@ function generateEscapePass() {
 
     document.getElementById('passResultBox').style.display = 'block';
     document.getElementById('passResultBox').scrollIntoView({ behavior: 'smooth' });
-    showToast('🎟️ Escape Pass Zoltar siap di-download!');
+    showToast('🎟️ Kartu Bebas Zoltar siap diunduh!');
   };
 
   if (STATE.playerPhoto) {
@@ -5404,7 +5568,7 @@ function generateEscapePass() {
 
 function downloadEscapePass() {
   const link = document.createElement('a');
-  link.download = `Midnight-Midway-Escape-Pass-${STATE.playerName.replace(/\s+/g,'_')}.png`;
+  link.download = `Kartu-Bebas-Midnight-Midway-${STATE.playerName.replace(/\s+/g,'_')}.png`;
   link.href = document.getElementById('passCanvas').toDataURL('image/png');
   link.click();
 }
