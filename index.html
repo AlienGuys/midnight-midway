@@ -921,7 +921,7 @@
     </div>
 
     <div class="guardian-stage">
-      <canvas id="guardianCanvas" width="280" height="200"></canvas>
+      <canvas id="guardianCanvas" width="560" height="400"></canvas>
       <div>
         <div class="speaker-name" id="guardianName">Penjaga Tenda</div>
         <p id="guardianSpeech" style="font-size:1.03rem; line-height:1.5; color:var(--parchment);"></p>
@@ -1130,9 +1130,25 @@
         <strong>⚙️ Babak I: Lorong Roda Gigi</strong>
         <span>NPC #002, 2 Sekring, Soal Gerbang #1/15 &amp; Relik #1</span>
       </button>
+      <button class="nav-tile" onclick="quickJump('world2')">
+        <strong>🎲 Babak II: Gang Kasino Beludru</strong>
+        <span>NPC #007, Lab Dadu Curang, Soal Gerbang #2/15 &amp; Relik #2</span>
+      </button>
+      <button class="nav-tile" onclick="quickJump('world3')">
+        <strong>🎭 Babak III: Halaman Boneka</strong>
+        <span>NPC #005, Lab Cermin Venn, Soal Gerbang #3/15 &amp; Relik #3</span>
+      </button>
+      <button class="nav-tile" onclick="quickJump('world4')">
+        <strong>👑 Babak IV: Sanctum Tenda Utama</strong>
+        <span>3 Pilar Memori, Sangkar Lina &amp; Konfrontasi Viktor (#001)</span>
+      </button>
+      <button class="nav-tile" onclick="quickJump('secret_dawn')">
+        <strong>🌟 Pratinjau Fajar &amp; Akhir Rahasia (3/3 Relik)</strong>
+        <span>Lihat transformasi Fajar 06:00, Roh Penjaga &amp; Epilog Lina</span>
+      </button>
       <button class="nav-tile" onclick="quickJump('map')">
-        <strong>🗺️ Alun-Alun Utama Karnaval</strong>
-        <span>Akses langsung Tenda 2, Tenda 3, Tenda Utama &amp; Zoltar</span>
+        <strong>🗺️ Peta Ringkas Semua Wahana</strong>
+        <span>Akses cepat Tenda 1, 2, 3, Tenda Utama &amp; Zoltar</span>
       </button>
       <button class="nav-tile" onclick="quickJump('booth0')">
         <strong>2 &amp; 3. Tenda 1 (Peluang No. 1)</strong>
@@ -1395,7 +1411,11 @@ const MUSIC = {
     const s = STATE.screen;
     if (s === 'endingScreen') return STATE.bossDefeated ? 'dawn' : 'calm';
     if (s === 'boothScreen') return (STATE.currentBooth && STATE.currentBooth.isBoss) ? 'boss' : 'booth';
-    if (s === 'mapScreen') return STATE.currentWorld === 'world0' ? 'title' : 'map';
+    if (s === 'mapScreen') {
+      if (STATE.currentWorld === 'world0') return 'title';
+      if (STATE.currentWorld === 'world4' && STATE.bossDefeated) return 'dawn';
+      return 'map';
+    }
     return 'title';
   },
 
@@ -1482,7 +1502,7 @@ function toggleAudio() {
    2. STATE, PERSISTENCE & 12 VERIFIED MATH QUESTIONS (PG A-E)
 ============================================================================ */
 const SAVE_KEY = 'midnight_midway_save_v3';
-const VALID_WORLDS = ['world0', 'world1', 'midway'];
+const VALID_WORLDS = ['world0', 'world1', 'world2', 'world3', 'world4', 'midway'];
 const STATE = {
   playerName: 'Pengunjung #014',
   playerPhoto: null,
@@ -1490,9 +1510,17 @@ const STATE = {
   currentWorld: 'world0',
   world0Stage: 0,
   world1Fuses: [false, false],
+  world2Tokens: [false, false],
+  world3Fragments: [false, false],
+  w2LinaSeen: false,
+  w4PillarsTriggered: [false, false, false],
+  w4BlessingClaimed: false,
+  w4DawnEpilogueSeen: false,
   gateSolved: [false, false, false],
   relics: [false, false, false],
   barnabyCutsceneSeen: false,
+  vesperaCutsceneSeen: false,
+  echoCutsceneSeen: false,
   storyFlags: {},
   lives: 3, maxLives: 3, hints: 1,
   score: 0, combo: 0, maxCombo: 0,
@@ -1516,8 +1544,12 @@ function saveProgress() {
     const data = {
       playerName: STATE.playerName, playerPhoto: STATE.playerPhoto, playerAvatar: STATE.playerAvatar,
       currentWorld: STATE.currentWorld, world0Stage: STATE.world0Stage,
-      world1Fuses: STATE.world1Fuses, gateSolved: STATE.gateSolved,
-      relics: STATE.relics, barnabyCutsceneSeen: STATE.barnabyCutsceneSeen,
+      world1Fuses: STATE.world1Fuses, world2Tokens: STATE.world2Tokens, world3Fragments: STATE.world3Fragments,
+      w2LinaSeen: STATE.w2LinaSeen, w4PillarsTriggered: STATE.w4PillarsTriggered,
+      w4BlessingClaimed: STATE.w4BlessingClaimed, w4DawnEpilogueSeen: STATE.w4DawnEpilogueSeen,
+      gateSolved: STATE.gateSolved, relics: STATE.relics,
+      barnabyCutsceneSeen: STATE.barnabyCutsceneSeen, vesperaCutsceneSeen: STATE.vesperaCutsceneSeen,
+      echoCutsceneSeen: STATE.echoCutsceneSeen,
       storyFlags: STATE.storyFlags,
       lives: STATE.lives, hints: STATE.hints, score: STATE.score, combo: STATE.combo, maxCombo: STATE.maxCombo,
       totalAnswered: STATE.totalAnswered, totalCorrect: STATE.totalCorrect,
@@ -1567,9 +1599,17 @@ function resumeSavedGame() {
   STATE.currentWorld = VALID_WORLDS.includes(saved.currentWorld) ? saved.currentWorld : 'world1';
   STATE.world0Stage = Number.isInteger(saved.world0Stage) ? saved.world0Stage : 0;
   if (Array.isArray(saved.world1Fuses) && saved.world1Fuses.length === 2) STATE.world1Fuses = saved.world1Fuses.map(Boolean);
+  if (Array.isArray(saved.world2Tokens) && saved.world2Tokens.length === 2) STATE.world2Tokens = saved.world2Tokens.map(Boolean);
+  if (Array.isArray(saved.world3Fragments) && saved.world3Fragments.length === 2) STATE.world3Fragments = saved.world3Fragments.map(Boolean);
+  STATE.w2LinaSeen = Boolean(saved.w2LinaSeen);
+  if (Array.isArray(saved.w4PillarsTriggered) && saved.w4PillarsTriggered.length === 3) STATE.w4PillarsTriggered = saved.w4PillarsTriggered.map(Boolean);
+  STATE.w4BlessingClaimed = Boolean(saved.w4BlessingClaimed);
+  STATE.w4DawnEpilogueSeen = Boolean(saved.w4DawnEpilogueSeen);
   if (Array.isArray(saved.gateSolved) && saved.gateSolved.length === 3) STATE.gateSolved = saved.gateSolved.map(Boolean);
   if (Array.isArray(saved.relics) && saved.relics.length === 3) STATE.relics = saved.relics.map(Boolean);
   STATE.barnabyCutsceneSeen = Boolean(saved.barnabyCutsceneSeen);
+  STATE.vesperaCutsceneSeen = Boolean(saved.vesperaCutsceneSeen);
+  STATE.echoCutsceneSeen = Boolean(saved.echoCutsceneSeen);
   STATE.storyFlags = (saved.storyFlags && typeof saved.storyFlags === 'object') ? saved.storyFlags : {};
   STATE.lives = Number.isFinite(saved.lives) ? Math.max(1, Math.min(STATE.maxLives, saved.lives)) : 3;
   STATE.hints = Number.isFinite(saved.hints) ? Math.max(0, saved.hints) : 1;
@@ -1642,15 +1682,15 @@ const MEMORY_RELICS = [
     id: 1,
     icon: '🪙',
     title: 'Koin Perak Dua Sisi Vespera (#009)',
-    owner: 'Madam Vespera (#009)',
-    desc: 'Koin perak tua dari Distrik Gang Kasino Beludru (Babak II).'
+    owner: 'Madam Vespera (#009) — Mantan Pesulap Jalanan',
+    desc: 'Koin perak tua yang kedua sisinya berukir bulan sabit. Terjatuh di balik peti gang saat Viktor menutup mata Vespera pada 1928.'
   },
   {
     id: 2,
     icon: '🏮',
     title: 'Lentera Retak Lina (#013)',
-    owner: 'Lina (#013)',
-    desc: 'Lentera kuningan retak milik Lina dari Distrik Halaman Boneka (Babak III).'
+    owner: 'Lina (#013) — Penulis Jurnal Matematika',
+    desc: 'Lentera kuningan retak yang terjatuh di tepi air mancur kering saat Viktor menyeret Lina menuju Tenda Utama. Masih hangat menyala.'
   }
 ];
 
@@ -1664,6 +1704,26 @@ const GATEKEEPER_PUZZLES = [
     options: ['6 sandi', '8 sandi', '12 sandi', '16 sandi', '24 sandi'],
     answer: 2,
     explain: 'Langkah 1: Siapkan 4 kotak untuk 4 huruf berbeda dari {L, I, N, A}.<br>Langkah 2: Isi kotak ke-1 (wajib vokal: I atau A) = <b>2 pilihan</b>.<br>Langkah 3: 1 huruf sudah dipakai, jadi sisa 3 huruf bebas mengisi 3 kotak berikutnya = <b>3 × 2 × 1 = 3! = 6 cara</b>.<br>Langkah 4: Kalikan semuanya → <b>2 × 6 = 12 sandi</b>!'
+  },
+  {
+    id: 1,
+    title: '🎰 Gerbang Croupier Mekanik — Token Pengamatan #2',
+    sub: 'Soal Gerbang #2/15 • Peluang No. 2 (Ruang Sampel & Nilai Peluang)',
+    gramophone: '📻 Catatan Suara Lina (#013) di Mesin Koin: "Hati-hati! 3 koin dilempar bersamaan punya n(S) = 2 × 2 × 2 = 8 kemungkinan, bukan 6! Daftar saja posisi mana yang jadi Gambar (G)—pasti langsung ketemu!"',
+    q: 'Mesin Croupier melempar 3 koin arwah (Angka/Gambar) secara bersamaan satu kali. Gerbang terbuka jika muncul TEPAT 2 Angka (A) dan 1 Gambar (G). Berapakah peluang kejadian tersebut?',
+    options: ['1/8', '1/4', '3/8', '1/2', '5/8'],
+    answer: 2,
+    explain: 'Langkah 1: Tiap koin punya 2 sisi (A atau G), maka untuk 3 koin total ruang sampelnya n(S) = 2 × 2 × 2 = <b>8 kemungkinan</b>.<br>Langkah 2: Daftar hasil yang punya tepat 2 Angka & 1 Gambar: <b>{AAG, AGA, GAA}</b> → ada <b>3 hasil</b> (n(A) = 3).<br>Langkah 3: Peluangnya P(A) = n(A) / n(S) = <b>3/8</b>!'
+  },
+  {
+    id: 2,
+    title: '🧵 Kunci Benang Kembar — Pecahan Tiket Emas #2',
+    sub: 'Soal Gerbang #3/15 • Peluang No. 3 (Kejadian Tidak Saling Lepas)',
+    gramophone: '📻 Catatan Terakhir Lina (#013): "Aku baru membongkar rahasia terbesar karnaval ini—Viktor Moreau sebenarnya adalah PENGUNJUNG #001 yang paling pertama gagal pada 1928! Untuk memutus benang ini, ingat: jika ada angka yang masuk KEDUA syarat (irisan), kurangi 1 kali!"',
+    q: 'Kunci Benang Kembar memuat 10 kartu bernomor 1 sampai 10. Jika diambil 1 kartu secara acak, berapakah peluang terambil kartu bernomor GENAP ({2, 4, 6, 8, 10}) ATAU KELIPATAN 3 ({3, 6, 9})?',
+    options: ['3/5', '7/10', '4/5', '9/10', '1/2'],
+    answer: 1,
+    explain: 'Langkah 1: Ini kejadian <b>Tidak Saling Lepas</b> (kata ATAU, ada irisan) karena angka <b>6</b> adalah genap sekaligus kelipatan 3!<br>Langkah 2: Genap = <b>5 kartu</b>, Kelipatan 3 = <b>3 kartu</b>, Irisan {6} = <b>1 kartu</b>.<br>Langkah 3: P(A ∪ B) = (5 + 3 − 1) / 10 = <b>7/10</b>!'
   }
 ];
 
@@ -1958,7 +2018,11 @@ function updateHUD() {
   const hearts = '♥'.repeat(Math.max(0, STATE.lives)) + '♡'.repeat(Math.max(0, STATE.maxLives - STATE.lives));
   const keysCount = STATE.keys.filter(Boolean).length;
   const times = ['23:55', '01:15', '02:40', '04:30', '06:00'];
-  const clockStr = STATE.bossDefeated ? '06:00' : (STATE.currentWorld === 'world1' && keysCount === 0 ? '00:15' : times[keysCount]);
+  const clockStr = STATE.bossDefeated ? '06:00'
+    : (STATE.currentWorld === 'world1' && keysCount === 0 ? '00:15'
+    : (STATE.currentWorld === 'world2' && keysCount <= 1 ? '01:45'
+    : (STATE.currentWorld === 'world3' && keysCount <= 2 ? '03:30'
+    : (STATE.currentWorld === 'world4' ? '05:15' : times[keysCount]))));
 
   document.getElementById('hudClock').textContent = clockStr;
   document.getElementById('hudLives').textContent = hearts;
@@ -1996,6 +2060,33 @@ function updateHUD() {
       obj.textContent = `⚙️ Babak I (00:15) • Aktifkan 2 Sekring Daya (${fuseCount}/2) untuk menyalakan Komidi Putar Barnaby!`;
     } else {
       obj.textContent = '⚡ Daya Penuh (2/2)! Masuk Tenda Komidi Putar Barnaby di Utara untuk merebut Kunci #1!';
+    }
+  } else if (STATE.currentWorld === 'world2') {
+    const tokCount = STATE.world2Tokens.filter(Boolean).length;
+    if (STATE.keys[1]) {
+      obj.textContent = '✨ Kunci #2 direbut! Jembatan Kabut di Timur telah turun → Lanjut menuju Babak III!';
+    } else if (tokCount < 2) {
+      obj.textContent = `🎲 Babak II (01:45) • Kumpulkan 2 Token Pengamatan (${tokCount}/2) untuk membuka Paviliun Madam Vespera!`;
+    } else {
+      obj.textContent = '✨ 2/2 Token Pengamatan terkumpul! Masuk Paviliun Madam Vespera di Utara untuk merebut Kunci #2!';
+    }
+  } else if (STATE.currentWorld === 'world3') {
+    const fragCount = STATE.world3Fragments.filter(Boolean).length;
+    if (STATE.keys[2]) {
+      obj.textContent = '✨ Kunci #3 direbut! Gerbang Agung Timur terbuka → Menuju Sanctum Tenda Utama!';
+    } else if (fragCount < 2) {
+      obj.textContent = `🎭 Babak III (03:30) • Putuskan 2 Segel Benang (${fragCount}/2 Pecahan Tiket) untuk membuka Panggung Echo & Shade!`;
+    } else {
+      obj.textContent = '✨ 2/2 Pecahan Tiket lengkap! Masuk Panggung Teater Echo & Shade di Utara untuk merebut Kunci #3!';
+    }
+  } else if (STATE.currentWorld === 'world4') {
+    if (STATE.bossDefeated) {
+      const rCount = STATE.relics.filter(Boolean).length;
+      obj.textContent = !STATE.w4DawnEpilogueSeen
+        ? `🌅 Fajar 06:00! Bicara dengan Lina (#013) yang kini bebas di karpet merah${rCount === 3 ? ' (3/3 Relik Rahasia Aktif!)' : ''}!`
+        : '🔮 Berjalanlah ke Gerbang Fajar & Mesin Zoltar di Utara untuk Refleksi & Kartu Bebas!';
+    } else {
+      obj.textContent = '👑 Babak IV (05:15) • Susuri Karpet Merah melewati 3 Pilar Memori dan hadapi Viktor Moreau (#001)!';
     }
   } else if (STATE.bossDefeated) {
     obj.textContent = '✨ Kutukan patah! Kunjungi Mesin Zoltar di Selatan untuk Refleksi & Kartu Bebas!';
@@ -2158,6 +2249,48 @@ function getPortraitHTML(who) {
       <path d="M32 52 Q40 48 48 52" fill="none" stroke="#7d1522" stroke-width="2" stroke-linecap="round"/>
     </svg>`;
   }
+  if (who === 'gambler') {
+    return `<svg viewBox="0 0 80 80" width="70" height="70">
+      <ellipse cx="40" cy="27" rx="28" ry="6" fill="#221232" stroke="#c77dff" stroke-width="1.8"/>
+      <rect x="23" y="10" width="34" height="17" rx="4" fill="#180c24" stroke="#c77dff" stroke-width="1.8"/>
+      <rect x="23" y="21" width="34" height="4" fill="#e0b354"/>
+      <circle cx="40" cy="47" r="17" fill="#c9b4a0" stroke="#5b3b66" stroke-width="1.6"/>
+      <circle cx="34" cy="45" r="2.2" fill="#1b0c24"/><circle cx="46" cy="45" r="2.2" fill="#1b0c24"/>
+      <path d="M33 55 Q40 52 47 55" fill="none" stroke="#47283c" stroke-width="2" stroke-linecap="round"/>
+    </svg>`;
+  }
+  if (who === 'vespera') {
+    return `<svg viewBox="0 0 80 80" width="70" height="70">
+      <circle cx="40" cy="42" r="25" fill="#251034" stroke="#c77dff" stroke-width="2"/>
+      <path d="M18 46 Q40 12 62 46 L58 64 Q40 70 22 64 Z" fill="#1b0a28"/>
+      <ellipse cx="40" cy="43" rx="15" ry="18" fill="#ebd6c1"/>
+      <ellipse cx="34" cy="41" rx="3.4" ry="2.2" fill="#260c38"/><ellipse cx="46" cy="41" rx="3.4" ry="2.2" fill="#260c38"/>
+      <circle cx="34" cy="41" r="1.5" fill="#e6b8ff"/><circle cx="46" cy="41" r="1.5" fill="#e6b8ff"/>
+      <path d="M34 52 Q40 56 46 52" fill="none" stroke="#8f2442" stroke-width="1.9" stroke-linecap="round"/>
+      <circle cx="40" cy="24" r="4" fill="#ffe08a"/>
+    </svg>`;
+  }
+  if (who === 'puppet') {
+    return `<svg viewBox="0 0 80 80" width="70" height="70">
+      <circle cx="40" cy="42" r="24" fill="#14292e" stroke="#4de2c4" stroke-width="2"/>
+      <rect x="24" y="24" width="32" height="36" rx="12" fill="#d9c6a5" stroke="#5e432e" stroke-width="2"/>
+      <circle cx="33" cy="39" r="3" fill="#1a121b"/><circle cx="47" cy="39" r="3" fill="#1a121b"/>
+      <line x1="27" y1="50" x2="53" y2="50" stroke="#5e432e" stroke-width="2"/>
+      <line x1="34" y1="47" x2="34" y2="53" stroke="#5e432e" stroke-width="1.6"/>
+      <line x1="46" y1="47" x2="46" y2="53" stroke="#5e432e" stroke-width="1.6"/>
+    </svg>`;
+  }
+  if (who === 'twins') {
+    return `<svg viewBox="0 0 80 80" width="70" height="70">
+      <rect x="6" y="10" width="68" height="60" rx="12" fill="#122830" stroke="#4de2c4" stroke-width="2"/>
+      <circle cx="27" cy="42" r="14" fill="#efe2cc" stroke="#4de2c4" stroke-width="1.8"/>
+      <circle cx="23" cy="40" r="2" fill="#180d22"/><circle cx="31" cy="40" r="2" fill="#180d22"/>
+      <path d="M22 47 Q27 52 32 47" fill="none" stroke="#7d2538" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="53" cy="42" r="14" fill="#2d1c3d" stroke="#ffe08a" stroke-width="1.8"/>
+      <circle cx="49" cy="40" r="2" fill="#4de2c4"/><circle cx="57" cy="40" r="2" fill="#4de2c4"/>
+      <path d="M48 47 Q53 52 58 47" fill="none" stroke="#ffe08a" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>`;
+  }
   return `<div style="font-size:2.1rem;">🎪</div>`;
 }
 
@@ -2201,6 +2334,10 @@ function renderDialogueNode(nodeId) {
       else if (n.who === 'lina') SFX.tone(465 + Math.random()*45, 0.04, 'sine', 0.025);
       else if (n.who === 'ticketman') SFX.tone(182 + Math.random()*24, 0.042, 'triangle', 0.028);
       else if (n.who === 'barnaby') SFX.tone(245 + Math.random()*60, 0.038, 'square', 0.02);
+      else if (n.who === 'gambler') SFX.tone(162 + Math.random()*22, 0.044, 'sawtooth', 0.02);
+      else if (n.who === 'vespera') SFX.tone(390 + Math.random()*42, 0.045, 'sine', 0.026);
+      else if (n.who === 'puppet') SFX.tone(215 + Math.random()*35, 0.04, 'square', 0.018);
+      else if (n.who === 'twins') SFX.tone(440 + Math.random()*80, 0.038, 'triangle', 0.026);
       else SFX.tone(310 + Math.random()*38, 0.038, 'sine', 0.024);
     }
     if (i >= DIALOGUE.fullText.length) {
@@ -2538,6 +2675,48 @@ function enterWorld1(spawnX = 540, spawnY = 635) {
   });
 }
 
+let w2LinaAnim = { active: false, x: 300, y: 315, alpha: 0 };
+function enterWorld2(spawnX = 540, spawnY = 635) {
+  STATE.currentWorld = 'world2';
+  PLAYER.x = spawnX; PLAYER.y = spawnY; PLAYER.facing = -Math.PI/2;
+  gateOpenAmt = 0;
+  w2LinaAnim = { active: false, x: 300, y: 315, alpha: 0 };
+  transitionTo('mapScreen', () => {
+    updateHUD(); resizeMap();
+    showChapterCard('BABAK II • 01:45', 'GANG KASINO BELUDRU', 'Gerimis ungu turun di bawah papan neon yang berkedip…', 2600);
+  });
+}
+
+function enterWorld3(spawnX = 540, spawnY = 635) {
+  STATE.currentWorld = 'world3';
+  PLAYER.x = spawnX; PLAYER.y = spawnY; PLAYER.facing = -Math.PI/2;
+  gateOpenAmt = 0;
+  transitionTo('mapScreen', () => {
+    updateHUD(); resizeMap();
+    showChapterCard('BABAK III • 03:30', 'HALAMAN BONEKA', 'Benang merah menjuntai dari langit teater yang sunyi…', 2600);
+  });
+}
+
+function enterWorld4(spawnX = 540, spawnY = 645) {
+  STATE.currentWorld = 'world4';
+  PLAYER.x = spawnX; PLAYER.y = spawnY; PLAYER.facing = -Math.PI/2;
+  gateOpenAmt = 0;
+  transitionTo('mapScreen', () => {
+    updateHUD(); resizeMap();
+    if (STATE.bossDefeated) {
+      const secret = STATE.relics.every(Boolean);
+      showChapterCard(
+        secret ? 'FAJAR 06:00 • 3/3 RELIK' : 'FAJAR • 06:00',
+        secret ? 'KUTUKAN 1928 MUSNAH!' : 'CAHAYA PAGI SANCTUM',
+        secret ? 'Roh para penjaga bersinar keemasan — bicara dengan Lina dan menuju Mesin Zoltar!' : 'Sangkar jam pasir hancur — Lina (#013) bebas!',
+        3000
+      );
+    } else {
+      showChapterCard('BABAK IV • 05:15', 'SANCTUM TENDA UTAMA', 'Tiga pilar kenangan menyambut langkahmu menuju panggung Viktor Moreau…', 2700);
+    }
+  });
+}
+
 function signContract() {
   stopSelfieCamera();
   const val = document.getElementById('playerNameInput').value.trim();
@@ -2561,9 +2740,29 @@ function signContract() {
 const WORLD = { w: 1080, h: 760 };
 const PLAYER = {
   x: 540, y: 635, speed: 3.5,
+  vx: 0, vy: 0, moving: 0, lanternSwing: 0,
   targetX: null, targetY: null, walkPhase: 0, facing: -Math.PI/2,
-  dust: []
+  dust: [], sparks: []
 };
+let camSmoothX = 540, camSmoothY = 610;
+function snapCameraToPlayer() {
+  camSmoothX = PLAYER.x;
+  camSmoothY = PLAYER.y - 25;
+}
+function updateSmoothCam(W, H, dt = 1) {
+  const baseFit = Math.min(W / WORLD.w, H / WORLD.h);
+  mapScale = Math.max(baseFit, W < 740 ? 0.92 : baseFit * 1.04) * camZoom;
+  const targetX = camFocusX !== null ? camFocusX : (PLAYER.x + PLAYER.vx * 8);
+  const targetY = camFocusY !== null ? camFocusY : (PLAYER.y - 25 + PLAYER.vy * 6);
+  const lerp = Math.min(1, 0.14 * dt);
+  camSmoothX += (targetX - camSmoothX) * lerp;
+  camSmoothY += (targetY - camSmoothY) * lerp;
+  const camX = W / 2 - camSmoothX * mapScale;
+  const camY = H / 2 - camSmoothY * mapScale;
+  const minX = W - WORLD.w * mapScale, minY = H - WORLD.h * mapScale;
+  mapOffX = WORLD.w * mapScale <= W ? (W - WORLD.w * mapScale) / 2 : Math.min(0, Math.max(minX, camX));
+  mapOffY = WORLD.h * mapScale <= H ? (H - WORLD.h * mapScale) / 2 : Math.min(0, Math.max(minY, camY));
+}
 
 const LANDMARKS = [
   { id: 'booth0', type: 'booth', boothId: 0, x: 220, y: 395, r: 64, wallH: 34, roofH: 76, icon: '⚙️', label: 'Tenda 1: Komidi Putar', sub: 'Permutasi & Kombinasi', color: '#e0b354' },
@@ -2618,6 +2817,7 @@ function resizeMap() {
   mapCanvas.width = window.innerWidth;
   mapCanvas.height = window.innerHeight;
   camZoom = 1; camZoomTarget = 1; camFocusX = null; camFocusY = null;
+  snapCameraToPlayer();
 }
 window.addEventListener('resize', () => { if (STATE.screen === 'mapScreen') resizeMap(); });
 
@@ -2851,13 +3051,252 @@ function triggerNearbyInteract() {
       return;
     }
     SFX.playKey();
-    STATE.currentWorld = 'midway';
-    PLAYER.x = 540; PLAYER.y = 635; PLAYER.facing = -Math.PI/2;
-    gateOpenAmt = 0;
-    transitionTo('mapScreen', () => {
-      updateHUD(); resizeMap();
-      showChapterCard('BABAK II • 01:15', 'ALUN-ALUN KARNAVAL', 'Gerbang Timur terbuka — lanjutkan ke Tenda 2, Tenda 3, Tenda Utama & Zoltar!', 2600);
+    enterWorld2(540, 635);
+  } else if (nearbyTarget.type === 'w2_gambler') {
+    STATE.storyFlags.metGambler = true;
+    saveProgress();
+    startDialogue({
+      g1: {
+        who: 'gambler', speaker: 'Sang Penjudi (#007)',
+        text: 'Ugh… hujan ungu lagi. Jangan tertipu kilau neon di gang ini, anak muda. Aku sudah duduk di bangku ini sejak 1928 gara-gara percaya "keberuntungan" tanpa mau menghitung peluang…',
+        choices: [
+          { label: '🎰 "Bagaimana cara membuka Paviliun Madam Vespera?"', next: 'g_tokens' },
+          { label: '🪙 "Siapa Madam Vespera (#009) sebenarnya?"', flag: 'askedVesperaPast', next: 'g_vespera' },
+          { label: '👧 "Tadi aku melihat Lina (#013) berlari di gang ini!"', flag: 'askedLinaW2', next: 'g_lina' }
+        ]
+      },
+      g_tokens: {
+        who: 'gambler', speaker: 'Sang Penjudi (#007)',
+        text: 'Paviliun Vespera butuh 2 Token Pengamatan! Pertama, bongkar dadu curang di Meja Uji Dadu sebelah kiri memakai Frekuensi Harapan. Kedua, pecahkan teka-teki 3 koin arwah di Mesin Croupier sebelah kanan!',
+        choices: [{ label: 'Siap! Aku akan kumpulkan 2 Token Pengamatan.', next: null }]
+      },
+      g_vespera: {
+        who: 'gambler', speaker: 'Sang Penjudi (#007)',
+        text: 'Dulu Vespera (#009) cuma pesulap jalanan yang jujur. Viktor menutup matanya dengan kain merah karena dia menolak menipu pengunjung muda. Koin perak dua sisi miliknya bahkan masih terjatuh di balik tumpukan peti kayu barat laut gang ini…',
+        choices: [
+          { label: '🎰 "Bagaimana cara masuk paviliunnya?"', next: 'g_tokens' },
+          { label: 'Aku akan mencari koin peraknya di balik peti.', next: null }
+        ]
+      },
+      g_lina: {
+        who: 'gambler', speaker: 'Sang Penjudi (#007)',
+        text: 'Lina (#013)? Dia baru saja melesat melewati neon itu! Dia meninggalkan catatan tentang bilangan prima di dekat bangku seberang dan merekam petunjuk koin di Mesin Croupier kanan. Kejarlah dia sebelum terlambat!',
+        choices: [{ label: 'Terima kasih, #007! Aku segera bergerak!', next: null }]
+      }
+    }, 'g1');
+  } else if (nearbyTarget.type === 'w2_dicetable') {
+    openWorld2DiceLab();
+  } else if (nearbyTarget.type === 'w2_croupier') {
+    openGatePuzzle(1, () => {
+      if (!STATE.world2Tokens[1]) {
+        STATE.world2Tokens[1] = true;
+        checkWorld2FullTokens();
+      }
+      updateHUD();
     });
+  } else if (nearbyTarget.type === 'w2_relic') {
+    collectMemoryRelic(1);
+  } else if (nearbyTarget.type === 'w2_vespera') {
+    const tc = STATE.world2Tokens.filter(Boolean).length;
+    if (tc < 2 && !STATE.keys[1]) {
+      SFX.playWrong();
+      const missing = [];
+      if (!STATE.world2Tokens[0]) missing.push('Meja Dadu Curang (Kiri)');
+      if (!STATE.world2Tokens[1]) missing.push('Mesin Croupier (Kanan)');
+      showToast(`🎰 Paviliun Vespera belum terbuka (${tc}/2 Token)! Periksa: ${missing.join(' & ')}`);
+      startDialogue({
+        v_off: {
+          who: 'vespera', speaker: 'Suara Madam Vespera dari Dalam Paviliun',
+          text: `Langkahmu terlalu terburu-buru, #014… Kumpulkan dulu 2 Token Pengamatan (${tc}/2 aktif) di ${missing.join(' dan ')} agar kau mengerti cara kerja peluang sebelum menantang rodaku!`,
+          choices: [{ label: 'Baik, aku akan lengkapi Token Pengamatan →', next: null }]
+        }
+      }, 'v_off');
+      return;
+    }
+    zoomIntoLandmark(W2_VESPERA_LM, () => enterBooth(1));
+  } else if (nearbyTarget.type === 'w2_bridge') {
+    if (!STATE.keys[1]) {
+      SFX.playWrong();
+      showToast('⛓️ Jembatan Kabut masih terangkat! Rebut Kunci Kuningan #2 dari Madam Vespera dulu!');
+      return;
+    }
+    SFX.playKey();
+    enterWorld3(540, 635);
+  } else if (nearbyTarget.type === 'w3_puppet') {
+    STATE.storyFlags.metPuppet = true;
+    saveProgress();
+    startDialogue({
+      pp1: {
+        who: 'puppet', speaker: 'Boneka Tanpa Tali (#005)',
+        text: 'Kreek… kreek… Jangan takut padaku, #014. Taliku sudah lama putus, tapi aku masih ingat segalanya tentang panggung terkutuk ini…',
+        choices: [
+          { label: '🧵 "Bagaimana cara membuka Panggung Echo & Shade?"', next: 'pp_frags' },
+          { label: '🎭 "Siapa Echo & Shade (#011 & #012) sebenarnya?"', flag: 'askedTwinsPast', next: 'pp_twins' },
+          { label: '🏮 "Apakah kau tahu di mana Lina (#013)?"', flag: 'askedLinaW3', next: 'pp_lina' }
+        ]
+      },
+      pp_frags: {
+        who: 'puppet', speaker: 'Boneka Tanpa Tali (#005)',
+        text: 'Dua benang merah raksasa menyegel panggung utara! Putuskan keduanya dengan mengumpulkan 2 Pecahan Tiket Emas: pertama di Cermin Venn & Kotak Bola (kiri), kedua di Kunci Benang Kembar (kanan). Setelah itu kalahkan Echo & Shade untuk merebut Kunci Kuningan #3!',
+        choices: [{ label: 'Baik! Aku akan memutus kedua benang segel itu.', next: null }]
+      },
+      pp_twins: {
+        who: 'puppet', speaker: 'Boneka Tanpa Tali (#005)',
+        text: 'Mereka dulunya dua saudara kembar biasa yang tersesat ke sini sebelum Lina. Viktor mengikat mereka dengan benang merah dan memaksa mereka memainkan teka-teki bola tanpa pengembalian… Kalau kau mengalahkan mereka dengan logika, benang mereka akan putus!',
+        choices: [
+          { label: '🧵 "Bagaimana cara masuk panggungnya?"', next: 'pp_frags' },
+          { label: 'Aku akan membebaskan Echo & Shade!', next: null }
+        ]
+      },
+      pp_lina: {
+        who: 'puppet', speaker: 'Boneka Tanpa Tali (#005)',
+        text: 'Gadis berkacamata (#013) hampir mencapai Gerbang Agung Timur, tapi Viktor menyeretnya ke Tenda Utama! Saat diseret, lentera kuningannya jatuh dan retak di tepi Air Mancur Kering sebelah barat laut… dan catatan terakhirnya terselip di Kunci Benang kanan!',
+        choices: [{ label: '🏮 "Aku akan ambil lentera Lina dan menyelamatkannya!"', next: null }]
+      }
+    }, 'pp1');
+  } else if (nearbyTarget.type === 'w3_vennmirror') {
+    openWorld3VennLab();
+  } else if (nearbyTarget.type === 'w3_stringlock') {
+    openGatePuzzle(2, () => {
+      if (!STATE.world3Fragments[1]) {
+        STATE.world3Fragments[1] = true;
+        SFX.tone(580, 0.09, 'sawtooth', 0.11, 150);
+        showToast('🧵 SNAP! Benang kanan putus! Echo & Shade: "Awas kau, #014!!"');
+        checkWorld3FullFragments();
+      }
+      updateHUD();
+    });
+  } else if (nearbyTarget.type === 'w3_relic') {
+    collectMemoryRelic(2);
+  } else if (nearbyTarget.type === 'w3_echo') {
+    const fc = STATE.world3Fragments.filter(Boolean).length;
+    if (fc < 2 && !STATE.keys[2]) {
+      SFX.playWrong();
+      const missing = [];
+      if (!STATE.world3Fragments[0]) missing.push('Cermin Venn (Kiri)');
+      if (!STATE.world3Fragments[1]) missing.push('Kunci Benang Kembar (Kanan)');
+      showToast(`🧵 Panggung masih tersegel (${fc}/2 Pecahan Tiket)! Periksa: ${missing.join(' & ')}`);
+      startDialogue({
+        e_off: {
+          who: 'twins', speaker: 'Bisikan Echo & Shade dari Balik Tirai',
+          text: `Hihi… tirai kami masih terikat benang merah (${fc}/2 Pecahan Tiket)! Putuskan dulu segel di ${missing.join(' dan ')} kalau kau berani naik ke panggung kami!`,
+          choices: [{ label: 'Baik, aku akan putuskan benang segelnya →', next: null }]
+        }
+      }, 'e_off');
+      return;
+    }
+    zoomIntoLandmark(W3_ECHO_LM, () => enterBooth(2));
+  } else if (nearbyTarget.type === 'w3_grandgate') {
+    if (!STATE.keys[2]) {
+      SFX.playWrong();
+      showToast('⛓️ Gerbang Agung masih terkunci! Rebut Kunci Kuningan #3 dari Panggung Echo & Shade dulu!');
+      return;
+    }
+    SFX.playKey();
+    enterWorld4(540, 645);
+  } else if (nearbyTarget.type === 'w4_pillar') {
+    const pl = nearbyTarget.pillar;
+    const whoMap = ['barnaby', 'vespera', 'twins'];
+    if (STATE.bossDefeated) {
+      const hasAll = STATE.relics.every(Boolean);
+      startDialogue({
+        pd1: {
+          who: whoMap[pl.idx], speaker: `${pl.name} — Cahaya Fajar`,
+          text: hasAll
+            ? 'Terima kasih telah membawa kenangan kami kembali, #014. Pukul 06:00 akhirnya tiba—kami bebas pulang ke cahaya fajar. Selamat tinggal, sahabat!'
+            : 'Kau hebat sekali, #014! Kutukan Viktor sudah retak. Jika suatu hari kau ingin membebaskan seluruh roh kami juga, kumpulkan 3 Relik Memori di 3 distrik karnaval.',
+          choices: [{ label: '✨ Selamat tinggal…', next: null }]
+        }
+      }, 'pd1');
+      return;
+    }
+    if (!STATE.w4BlessingClaimed) {
+      STATE.w4BlessingClaimed = true;
+      STATE.lives = STATE.maxLives;
+      STATE.hints++;
+      SFX.playKey();
+      spawnFloatText('✨ BERKAT PENJAGA! ♥♥♥ & +1 🔍', '#ffe08a');
+      updateHUD();
+      startDialogue({
+        pb1: {
+          who: whoMap[pl.idx], speaker: `${pl.name} — Berkat Terakhir`,
+          text: 'Kami bertiga menyatukan sisa cahaya kami untukmu sebelum menghadapi Viktor! Tiket Jiwamu pulih penuh (♥♥♥) dan terimalah +1 Kaca Pembesar tambahan!',
+          choices: [{ label: '🙏 Terima kasih! Aku siap menghadapi Viktor!', next: null }]
+        }
+      }, 'pb1');
+    } else {
+      showToast(STATE.relics[pl.idx] ? pl.whisperRelic : pl.whisperNorm);
+    }
+  } else if (nearbyTarget.type === 'w4_lina_cage') {
+    startDialogue({
+      lc1: {
+        who: 'lina', speaker: 'Lina (#013) — Di Dalam Sangkar Jam Pasir',
+        text: `${STATE.playerName}?! Kau benar-benar berhasil menembus ketiga distrik! Maaf aku tertangkap tepat sebelum panggung ini…`,
+        next: 'lc2'
+      },
+      lc2: {
+        who: 'lina', speaker: 'Lina (#013)',
+        text: 'Dengarkan aku baik-baik: Viktor menggabungkan semua materi Peluang No. 1, 2, dan 3! Ingat 3 kunci cepatku—ambil sekaligus pakai Kombinasi C, kata ATAU + lemparan N pakai Fh, dan duduk berdampingan pakai Trik Ikat 1 Paket lalu kali 2!!',
+        choices: [{ label: '💪 "Tenang, Lina! Aku akan membebaskanmu sekarang!"', next: null }]
+      }
+    }, 'lc1');
+  } else if (nearbyTarget.type === 'w4_viktor') {
+    const allRelics = STATE.relics.every(Boolean);
+    const knows001 = Boolean(STATE.gateSolved[2] || STATE.loreFound[2]);
+    const c1 = [];
+    if (allRelics) {
+      c1.push({ label: '✨ [3/3 RELIK] "Tunjukkan Jam Saku Barnaby, Koin Vespera & Lentera Lina!"', flag: 'triggeredSecretFinale', next: 'vk_secret' });
+    }
+    if (knows001) {
+      c1.push({ label: '🔍 "Aku tahu rahasiamu… kau Pengunjung #001 yang kalah di tahun 1928!"', flag: 'exposedViktor001', next: 'vk_001' });
+    }
+    c1.push({ label: '⚔️ "Bebaskan Lina (#013) sekarang! Ayo adu perhitungan peluang!"', next: 'vk_fight' });
+    startDialogue({
+      vk1: {
+        who: 'viktor', speaker: 'Viktor Moreau (#001) — Tuan Karnaval',
+        text: `Tepuk tangan meriah untuk ${STATE.playerName} (#014)! Belum ada satu pun sejak 1928 yang sanggup menaklukkan ketiga wahana dan berdiri di atas panggung Tenda Utamaku…`,
+        choices: c1
+      },
+      vk_secret: {
+        who: 'viktor', speaker: 'Viktor Moreau (#001)',
+        text: 'A-APA?! Jam saku Barnaby… koin perak Vespera… dan lentera Lina?! Mustahil—kenangan mereka seharusnya sudah mati seratus tahun lalu!! Mengapa topengku mulai retak sendiri?!',
+        next: 'vk_fight'
+      },
+      vk_001: {
+        who: 'viktor', speaker: 'Viktor Moreau (#001)',
+        text: 'Heh… jadi gadis #013 itu sempat membocorkan rahasiaku? Benar—dulu aku Pengunjung #001 yang gagal menghitung di karnaval ini. Jika aku tidak bisa keluar dari 1928, maka tidak ada satu pun yang boleh keluar!',
+        next: 'vk_fight'
+      },
+      vk_fight: {
+        who: 'viktor', speaker: 'Viktor Moreau (#001) — Tuan Karnaval',
+        text: 'Cukup bicaranya! Patahkan 3 lapis ilusi peluang terakhirmu sekarang juga, atau tinggallah bersamaku hingga akhir waktu!',
+        choices: [{ label: '👑 MULAI TANTANGAN FINAL (3 SOAL CAMPURAN PG A–E) →', next: null }]
+      }
+    }, 'vk1', () => enterBooth(3));
+  } else if (nearbyTarget.type === 'w4_lina_free') {
+    STATE.w4DawnEpilogueSeen = true;
+    saveProgress();
+    updateHUD();
+    const allRelics = STATE.relics.every(Boolean);
+    startDialogue({
+      lf1: {
+        who: 'lina', speaker: 'Lina (#013) — Bebas di Cahaya Fajar',
+        text: `Terima kasih banyak, ${STATE.playerName}!! Lihat langitnya—pukul 06:00 pagi akhirnya tiba! Sangkar jam pasirku hancur dan buku catatan matematikaku kembali utuh!`,
+        next: allRelics ? 'lf_secret' : 'lf_norm'
+      },
+      lf_secret: {
+        who: 'lina', speaker: 'Lina (#013)',
+        text: 'Lihat ke samping 3 Pilar Memori itu! Karena kau membawa ketiga Relik Memori (Jam Saku Barnaby, Koin Vespera, dan Lenteraku), roh para penjaga dan Viktor (#001) pun akhirnya terbebas dari kutukan 1928 selamanya! Ini benar-benar Akhir Sejati Rahasia!',
+        choices: [{ label: '🌅 "Ayo ke Mesin Zoltar di Utara untuk mencetak Kartu Bebas!"', next: null }]
+      },
+      lf_norm: {
+        who: 'lina', speaker: 'Lina (#013)',
+        text: 'Kita berdua akhirnya bisa pulang ke halte bus dengan selamat! (Psst: konon kalau kita mengumpulkan 3 Relik Memori tersembunyi di Babak I–III, roh para penjaga juga ikut terbebas lho!) Sekarang ayo menuju Mesin Zoltar di Utara untuk refleksi & mencetak Kartu Bebasmu!',
+        choices: [{ label: '🔮 "Ayo ke Gerbang Fajar & Mesin Zoltar!"', next: null }]
+      }
+    }, 'lf1');
+  } else if (nearbyTarget.type === 'w4_zoltar') {
+    openEndingScreen(STATE.relics.every(Boolean) ? 'secret' : 'true');
   } else if (nearbyTarget.type === 'lore') collectLore(nearbyTarget.loreObj);
   else if (nearbyTarget.type === 'booth') zoomIntoLandmark(nearbyTarget, () => enterBooth(nearbyTarget.boothId));
   else if (nearbyTarget.type === 'boss') {
@@ -2939,15 +3378,239 @@ function collectMemoryRelic(relicIdx) {
   STATE.score += 75;
   SFX.playLore();
   setTimeout(() => SFX.playKey(), 140);
+  const totalRelics = STATE.relics.filter(Boolean).length;
   spawnFloatText(`✨ RELIK #${relicIdx + 1} DITEMUKAN! +75`, '#4de2c4');
   updateHUD();
   startDialogue({
     r1: {
       who: 'player',
       text: `Kau menemukan ${relic.icon} ${relic.title}! ${relic.desc}`,
-      choices: [{ label: 'Simpan ke Jurnal Memori (1/3 Relik Rahasia) →', next: null }]
+      choices: [{ label: `Simpan ke Jurnal Memori (${totalRelics}/3 Relik Rahasia) →`, next: null }]
     }
   }, 'r1');
+}
+
+/* ---- PHASE 3: WORLD 2 RIGGED-DICE LAB MAYA ("BONGKAR DADU CURANG!" — TOKEN #1) ---- */
+let w2DiceN = 0, w2CountsA = [0,0,0,0,0,0], w2CountsB = [0,0,0,0,0,0];
+function checkWorld2FullTokens() {
+  if (STATE.world2Tokens[0] && STATE.world2Tokens[1]) {
+    SFX.playKey();
+    const gf = document.getElementById('goldFlash');
+    gf.classList.add('active'); setTimeout(() => gf.classList.remove('active'), 480);
+    spawnFloatText('✨ 2/2 TOKEN LENGKAP!', '#e6c2ff');
+    showToast('✨ Kedua Token Pengamatan lengkap! Paviliun Madam Vespera di Utara kini terbuka!');
+  }
+}
+
+function openWorld2DiceLab() {
+  w2DiceN = 0; w2CountsA = [0,0,0,0,0,0]; w2CountsB = [0,0,0,0,0,0];
+  document.getElementById('labStationTitle').textContent = '🎲 Meja Uji Dadu Curang — Token Pengamatan #1 (Lab Maya)';
+  document.getElementById('labStationBody').innerHTML = `
+    <p style="font-size:0.93rem; color:var(--parchment); margin-bottom:10px;">
+      Ada 2 dadu kasino di atas meja: <strong>Dadu A</strong> dan <strong>Dadu B</strong>. Salah satunya <strong>CURANG</strong> (diberi pemberat)!<br>
+      Pada dadu adil, peluang tiap sisi adalah <strong>1/6</strong>. Jika dilempar <strong>N kali</strong>, <strong>Frekuensi Harapan (Fh)</strong> tiap angka adalah <strong>N ÷ 6</strong>. Lempar keduanya dan bongkar dadu mana yang melenceng jauh dari Fh!
+    </p>
+    <div class="sim-controls" style="justify-content:center;">
+      <button class="btn btn-gold btn-sm" onclick="rollWorld2DiceLab(30)">🎲 Lempar Kedua Dadu (30×)</button>
+      <button class="btn btn-ghost btn-sm" onclick="rollWorld2DiceLab(60)">🎲 Lempar Cepat (60×)</button>
+    </div>
+    <div class="sim-output" id="w2DiceOutput" style="margin-bottom:12px;"></div>
+    <div id="w2DiceFeedback" style="font-family:var(--font-mono); font-size:0.78rem; color:var(--teal-ghost); margin-bottom:10px; text-align:center;">
+      ${STATE.world2Tokens[0] ? '✓ Token Pengamatan #1 sudah aktif! Kamu tetap boleh bereksperimen lagi.' : '💡 Klik tombol Lempar Dadu di atas dulu untuk melihat bukti Frekuensi Harapan!'}
+    </div>
+    <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+      <button class="btn btn-ghost btn-sm" id="accuseDiceABtn" onclick="accuseWorld2Dice('A')" disabled>🔍 Tuduh Dadu A Curang</button>
+      <button class="btn btn-gold btn-sm" id="accuseDiceBBtn" onclick="accuseWorld2Dice('B')" disabled>🔍 Bongkar: Dadu B Curang!</button>
+    </div>
+  `;
+  renderWorld2DiceLab();
+  openModal('labStationModal');
+}
+
+function rollWorld2DiceLab(times) {
+  SFX.playSpin();
+  for (let i = 0; i < times; i++) {
+    w2DiceN++;
+    // Dadu A: Fair (1/6 each)
+    w2CountsA[Math.floor(Math.random() * 6)]++;
+    // Dadu B: Rigged! ~56% lands on 6 (index 5)
+    const r = Math.random();
+    const faceB = r < 0.56 ? 5 : Math.floor(Math.random() * 5);
+    w2CountsB[faceB]++;
+  }
+  const btnA = document.getElementById('accuseDiceABtn');
+  const btnB = document.getElementById('accuseDiceBBtn');
+  if (btnA) btnA.disabled = false;
+  if (btnB) btnB.disabled = false;
+  renderWorld2DiceLab();
+}
+
+function renderWorld2DiceLab() {
+  const out = document.getElementById('w2DiceOutput');
+  if (!out) return;
+  const fh = (w2DiceN / 6).toFixed(1);
+  const maxVal = Math.max(8, ...w2CountsA, ...w2CountsB);
+  const makeBars = (counts, col) => counts.map((c, idx) => {
+    const hPct = Math.round((c / maxVal) * 100);
+    return `<div style="flex:1; display:flex; flex-direction:column; align-items:center; gap:2px;">
+      <span style="font-family:var(--font-mono); font-size:0.68rem; color:var(--parchment);">${c}</span>
+      <div style="width:100%; height:62px; display:flex; align-items:flex-end; background:rgba(255,255,255,0.05); border-radius:4px; overflow:hidden;">
+        <div style="width:100%; height:${hPct}%; background:${col}; transition:height 0.25s;"></div>
+      </div>
+      <span style="font-family:var(--font-mono); font-size:0.7rem; color:var(--gold);">${idx + 1}</span>
+    </div>`;
+  }).join('');
+
+  out.innerHTML = `
+    <div style="text-align:center; font-family:var(--font-mono); font-size:0.76rem; color:var(--gold-bright); margin-bottom:8px;">
+      Total Lemparan N = ${w2DiceN}  |  Frekuensi Harapan Adil (Fh = N/6) ≈ <strong>${fh} kali</strong> per angka
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+      <div style="background:#160d22; padding:8px; border-radius:8px; border:1px solid rgba(77,226,196,0.3);">
+        <div style="text-align:center; font-family:var(--font-title); font-size:0.8rem; color:#4de2c4; margin-bottom:6px;">Dadu A (Merata ≈ ${fh})</div>
+        <div style="display:flex; gap:4px;">${makeBars(w2CountsA, 'linear-gradient(180deg,#4de2c4,#186b5c)')}</div>
+      </div>
+      <div style="background:#160d22; padding:8px; border-radius:8px; border:1px solid rgba(255,90,120,0.35);">
+        <div style="text-align:center; font-family:var(--font-title); font-size:0.8rem; color:#ffae42; margin-bottom:6px;">Dadu B (Cek Angka 6!)</div>
+        <div style="display:flex; gap:4px;">${makeBars(w2CountsB, 'linear-gradient(180deg,#ff5e7e,#9b1b36)')}</div>
+      </div>
+    </div>
+  `;
+}
+
+function accuseWorld2Dice(choice) {
+  const fb = document.getElementById('w2DiceFeedback');
+  if (choice === 'A') {
+    SFX.playWrong();
+    if (fb) {
+      fb.style.color = '#ff8095';
+      fb.textContent = '✗ Belum tepat! Perhatikan grafik Dadu A—angkanya merata dekat dengan Frekuensi Harapan (Fh). Coba bandingkan dengan lonjakan angka 6 di Dadu B!';
+    }
+    return;
+  }
+  closeModal('labStationModal');
+  if (!STATE.world2Tokens[0]) {
+    STATE.world2Tokens[0] = true;
+    STATE.score += 50;
+    SFX.playKey();
+    spawnFloatText('🎲 DADU CURANG TERBONGKAR! +50', '#e6c2ff');
+    showToast('✓ Tepat! Dadu B melenceng jauh dari Frekuensi Harapan — Token Pengamatan #1 aktif!');
+    checkWorld2FullTokens();
+    updateHUD();
+  } else {
+    SFX.playCorrect();
+    showToast('✓ Dadu B memang curang! Token Pengamatan #1 sudah aktif.');
+  }
+}
+
+/* ---- PHASE 4: WORLD 3 VENN MIRROR & WITHOUT-REPLACEMENT LAB MAYA (PECAHAN #1) ---- */
+let w3UrnGold = 5, w3UrnPurple = 3, w3UrnDraws = [];
+function checkWorld3FullFragments() {
+  if (STATE.world3Fragments[0] && STATE.world3Fragments[1]) {
+    SFX.playKey();
+    const gf = document.getElementById('goldFlash');
+    gf.classList.add('active'); setTimeout(() => gf.classList.remove('active'), 480);
+    spawnFloatText('✨ 2/2 PECAHAN TIKET!', '#9effeb');
+    showToast('✨ Kedua benang segel putus! Panggung Teater Echo & Shade di Utara kini terbuka!');
+  }
+}
+
+function openWorld3VennLab() {
+  w3UrnGold = 5; w3UrnPurple = 3; w3UrnDraws = [];
+  document.getElementById('labStationTitle').textContent = '🪞 Cermin Venn & Kotak Bola — Pecahan Tiket #1 (Lab Maya)';
+  document.getElementById('labStationBody').innerHTML = `
+    <p style="font-size:0.92rem; color:var(--parchment); margin-bottom:9px;">
+      <strong>Langkah 1 (Tanpa Pengembalian):</strong> Tarik bola dari kotak (5 Emas, 3 Ungu) dan lihat bagaimana jumlah bola di penyebut berkurang dari <strong>8 → 7</strong>!<br>
+      <strong>Langkah 2 (Cermin Venn):</strong> Jawab jenis kejadian di bawah cermin untuk memutus benang segel kiri!
+    </p>
+    <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-bottom:8px;">
+      <button class="btn btn-gold btn-sm" id="w3UrnBtn" onclick="drawW3Urn()">✋ Tarik 1 Bola (Tanpa Pengembalian)</button>
+      <button class="btn btn-ghost btn-sm" onclick="openWorld3VennLab()">↺ Ulangi Kotak</button>
+    </div>
+    <div class="sim-output" id="w3UrnOut" style="min-height:92px; margin-bottom:10px;"></div>
+    <div style="background:#140c1f; border:1px solid rgba(77,226,196,0.35); border-radius:9px; padding:10px; margin-bottom:10px;">
+      <svg viewBox="0 0 300 84" style="width:100%; max-height:84px; display:block; margin-bottom:6px;">
+        <circle cx="114" cy="42" r="30" fill="rgba(77,226,196,0.25)" stroke="#4de2c4" stroke-width="2"/>
+        <circle cx="186" cy="42" r="30" fill="rgba(255,214,118,0.25)" stroke="#ffe08a" stroke-width="2"/>
+        <text x="92" y="38" fill="#9effeb" font-size="9" text-anchor="middle" font-family="monospace">Genap</text>
+        <text x="92" y="51" fill="#fff" font-size="8.5" text-anchor="middle" font-family="monospace">2,4,8,10</text>
+        <text x="150" y="38" fill="#ff8095" font-size="8.5" font-weight="bold" text-anchor="middle" font-family="monospace">Irisan</text>
+        <text x="150" y="52" fill="#ffe08a" font-size="11" font-weight="bold" text-anchor="middle" font-family="monospace">{6}</text>
+        <text x="208" y="38" fill="#ffe08a" font-size="9" text-anchor="middle" font-family="monospace">Kel. 3</text>
+        <text x="208" y="51" fill="#fff" font-size="8.5" text-anchor="middle" font-family="monospace">3, 9</text>
+      </svg>
+      <div style="font-size:0.88rem; color:var(--parchment); text-align:center; margin-bottom:8px;">
+        Dari kartu 1–10, angka <strong>6</strong> masuk di Genap sekaligus Kelipatan 3. Peluang <strong>GENAP ATAU KELIPATAN 3</strong> termasuk kejadian apa?
+      </div>
+      <div id="w3VennFb" style="font-family:var(--font-mono); font-size:0.75rem; color:var(--teal-ghost); text-align:center; margin-bottom:8px;">
+        ${STATE.world3Fragments[0] ? '✓ Pecahan Tiket #1 sudah aktif!' : '💡 Tarik minimal 1 bola di atas dulu, lalu pilih jawaban Cermin Venn!'}
+      </div>
+      <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-ghost btn-sm" id="w3VennBtnA" onclick="answerW3Venn('lepas')" ${STATE.world3Fragments[0] ? '' : 'disabled'}>Saling Lepas: P(A) + P(B)</button>
+        <button class="btn btn-gold btn-sm" id="w3VennBtnB" onclick="answerW3Venn('tidak')" ${STATE.world3Fragments[0] ? '' : 'disabled'}>Tidak Saling Lepas: P(A)+P(B)−P(A∩B)</button>
+      </div>
+    </div>
+  `;
+  renderW3Urn();
+  openModal('labStationModal');
+}
+
+function drawW3Urn() {
+  if (w3UrnDraws.length >= 2) return;
+  SFX.playSpin();
+  const total = w3UrnGold + w3UrnPurple;
+  const isGold = Math.random() < (w3UrnGold / total);
+  w3UrnDraws.push({ name: isGold ? 'Emas' : 'Ungu', icon: isGold ? '🟡' : '🟣', p: `${isGold ? w3UrnGold : w3UrnPurple}/${total}` });
+  if (isGold) w3UrnGold--; else w3UrnPurple--;
+  const bA = document.getElementById('w3VennBtnA'), bB = document.getElementById('w3VennBtnB');
+  if (bA) bA.disabled = false;
+  if (bB) bB.disabled = false;
+  renderW3Urn();
+}
+
+function renderW3Urn() {
+  const out = document.getElementById('w3UrnOut');
+  if (!out) return;
+  const total = w3UrnGold + w3UrnPurple;
+  const btn = document.getElementById('w3UrnBtn');
+  if (btn) {
+    btn.disabled = w3UrnDraws.length >= 2;
+    btn.textContent = w3UrnDraws.length >= 2 ? '✓ 2/2 Bola Diambil' : `✋ Tarik Bola #${w3UrnDraws.length + 1} (Sisa ${total} Bola)`;
+  }
+  out.innerHTML = `
+    <div style="text-align:center; font-size:1.25rem; letter-spacing:3px; margin-bottom:5px;">${'🟡'.repeat(w3UrnGold)}${'🟣'.repeat(w3UrnPurple)}</div>
+    <div style="font-family:var(--font-mono); font-size:0.75rem; color:var(--gold-bright); text-align:center;">
+      ${w3UrnDraws.length === 0
+        ? `Isi Kotak: ${w3UrnGold} Emas, ${w3UrnPurple} Ungu (Total Penyebut = 8)`
+        : w3UrnDraws.map((d, i) => `Ambil #${i+1}: ${d.icon} ${d.name} (P = ${d.p})`).join('  →  ') + `  |  Sisa di kotak: ${total} bola`}
+    </div>
+  `;
+}
+
+function answerW3Venn(ans) {
+  const fb = document.getElementById('w3VennFb');
+  if (ans === 'lepas') {
+    SFX.playWrong();
+    if (fb) {
+      fb.style.color = '#ff8095';
+      fb.textContent = '✗ Belum tepat! Lihat lingkaran di tengah cermin—ada angka {6} sebagai irisan! Wajib dikurangi P(A ∩ B) agar tidak terhitung dua kali.';
+    }
+    return;
+  }
+  closeModal('labStationModal');
+  if (!STATE.world3Fragments[0]) {
+    STATE.world3Fragments[0] = true;
+    STATE.score += 50;
+    SFX.tone(620, 0.09, 'sawtooth', 0.11, 160);
+    setTimeout(() => SFX.playKey(), 110);
+    spawnFloatText('🪞 CERMIN VENN RETAK! +50', '#9effeb');
+    showToast('🧵 SNAP! Benang kiri putus! Echo & Shade: "Hei! Siapa yang memotong tali kami?!"');
+    checkWorld3FullFragments();
+    updateHUD();
+  } else {
+    SFX.playCorrect();
+    showToast('✓ Tepat! Pecahan Tiket #1 sudah aktif.');
+  }
 }
 
 let w1WorkbenchCalibrated = false, w1WbPicked = ['⚙️','🎭','🔑'], w1WbSwapNote = '';
@@ -3150,7 +3813,7 @@ function selectGateAnswer(idx) {
         ${alreadySolved ? '✓ Sandi Benar! (Mode Latihan Ulang)' : `✨ SANDI TERBUKA! (+${gained} Skor${bonus ? `, Bonus Beruntun +${bonus}` : ''})`}
       </strong>
       <p style="font-size:0.94rem; line-height:1.45;">${pz.explain}</p>
-      <div><button class="btn btn-gold btn-sm" onclick="finishGatePuzzle()">⚡ Aktifkan Sekring &amp; Kembali ke Peta</button></div>
+      <div><button class="btn btn-gold btn-sm" onclick="finishGatePuzzle()">✨ Aktifkan Segel &amp; Kembali ke Peta</button></div>
     `;
   } else {
     STATE.combo = 0;
@@ -3202,6 +3865,23 @@ function getNextObjectivePoint() {
     if (!STATE.keys[0]) return { x: 540, y: 265 };
     return { x: 980, y: 465 };
   }
+  if (STATE.currentWorld === 'world2') {
+    if (!STATE.world2Tokens[0]) return { x: 320, y: 425 };
+    if (!STATE.world2Tokens[1]) return { x: 760, y: 425 };
+    if (!STATE.keys[1]) return { x: 540, y: 265 };
+    return { x: 980, y: 465 };
+  }
+  if (STATE.currentWorld === 'world3') {
+    if (!STATE.world3Fragments[0]) return { x: 320, y: 425 };
+    if (!STATE.world3Fragments[1]) return { x: 760, y: 425 };
+    if (!STATE.keys[2]) return { x: 540, y: 265 };
+    return { x: 980, y: 465 };
+  }
+  if (STATE.currentWorld === 'world4') {
+    if (!STATE.bossDefeated) return { x: 540, y: 235 };
+    if (!STATE.w4DawnEpilogueSeen) return { x: 540, y: 345 };
+    return { x: 540, y: 185 };
+  }
   if (STATE.bossDefeated) return LANDMARKS[4];
   const nextBooth = [0, 1, 2].find(i => !STATE.keys[i]);
   if (nextBooth !== undefined) return LANDMARKS[nextBooth];
@@ -3239,6 +3919,74 @@ const W1_COLLIDERS = [
   { x: 205, y: 535, rx: 44, ry: 26 },
   { x: 345, y: 425, rx: 34, ry: 20 },
   { x: 745, y: 425, rx: 34, ry: 20 }
+];
+
+// World 2: Gang Kasino Beludru Constants
+const W2_VESPERA_LM = {
+  id: 'booth1', type: 'w2_vespera', boothId: 1,
+  x: 540, y: 265, r: 72, wallH: 38, roofH: 84,
+  icon: '🎲', label: 'Paviliun Madam Vespera', sub: 'Tenda 2 • Peluang & Frek. Harapan', color: '#c77dff'
+};
+const W2_LAMPS = [
+  { x: 410, y: 615, h: 74 }, { x: 670, y: 615, h: 74 },
+  { x: 280, y: 500, h: 74 }, { x: 800, y: 500, h: 74 },
+  { x: 375, y: 315, h: 74 }, { x: 705, y: 315, h: 74 }
+];
+const W2_PUDDLES = [[280, 565, 58, 18], [540, 495, 76, 22], [790, 560, 56, 17], [460, 355, 48, 14]];
+const W2_COLLIDERS = [
+  { x: 540, y: 265, rx: 52, ry: 32 },
+  { x: 195, y: 535, rx: 42, ry: 22 },
+  { x: 158, y: 345, rx: 28, ry: 18 },
+  { x: 320, y: 425, rx: 38, ry: 22 },
+  { x: 760, y: 425, rx: 34, ry: 22 }
+];
+
+// World 3: Halaman Boneka Constants
+const W3_ECHO_LM = {
+  id: 'booth2', type: 'w3_echo', boothId: 2,
+  x: 540, y: 265, r: 72, wallH: 38, roofH: 84,
+  icon: '🃏', label: 'Panggung Echo & Shade', sub: 'Tenda 3 • Lepas, Bebas & Bersyarat', color: '#4de2c4'
+};
+const W3_LAMPS = [
+  { x: 410, y: 615, h: 74 }, { x: 670, y: 615, h: 74 },
+  { x: 285, y: 500, h: 74 }, { x: 795, y: 500, h: 74 },
+  { x: 385, y: 315, h: 74 }, { x: 695, y: 315, h: 74 }
+];
+const W3_STRINGS = [120, 235, 365, 480, 600, 715, 845, 945];
+const W3_COLLIDERS = [
+  { x: 540, y: 265, rx: 52, ry: 32 },
+  { x: 195, y: 535, rx: 40, ry: 22 },
+  { x: 170, y: 345, rx: 42, ry: 24 },
+  { x: 320, y: 425, rx: 38, ry: 22 },
+  { x: 760, y: 425, rx: 34, ry: 22 }
+];
+
+// World 4: Sanctum Tenda Utama Constants
+const W4_PILLARS = [
+  {
+    idx: 0, x: 350, y: 545, triggerY: 575, color: '#e0b354', icon: '⚙️',
+    name: 'Pilar Barnaby (#004)',
+    whisperRelic: '⚙️ Barnaby (#004): "Jam sakuku berdetak lagi… Patahkan ilusi Viktor, #014!"',
+    whisperNorm: '⚙️ Barnaby (#004): "Jangan biarkan susunan angka menipumu—ingat Permutasi & Kombinasi!"'
+  },
+  {
+    idx: 1, x: 730, y: 445, triggerY: 475, color: '#c77dff', icon: '🎲',
+    name: 'Pilar Vespera (#009)',
+    whisperRelic: '🎲 Vespera (#009): "Koin perakku bersinar di sakumu—keberuntungan tunduk pada peluang!"',
+    whisperNorm: '🎲 Vespera (#009): "Hitung ruang sampel dan frekuensi harapan dengan tenang!"'
+  },
+  {
+    idx: 2, x: 350, y: 350, triggerY: 380, color: '#4de2c4', icon: '🃏',
+    name: 'Pilar Echo & Shade (#011/#012)',
+    whisperRelic: '🃏 Echo & Shade: "Lentera kakak (#013) ada padamu! Bebaskan dia dan hancurkan kutukan 1928!"',
+    whisperNorm: '🃏 Echo & Shade: "Benang kami sudah putus! Bebaskan kakak berkacamata di atas panggung!"'
+  }
+];
+const W4_COLLIDERS = [
+  { x: 350, y: 545, rx: 28, ry: 18 },
+  { x: 730, y: 445, rx: 28, ry: 18 },
+  { x: 350, y: 350, rx: 28, ry: 18 },
+  { x: 695, y: 255, rx: 36, ry: 22 }
 ];
 
 // Rain streaks for World 0 (Halte Bus Berkabut)
@@ -3301,6 +4049,35 @@ function mapLoop(now) {
       }
     }
 
+    // World 2 Scripted Lina (#013) Sighting Animation
+    if (STATE.currentWorld === 'world2') {
+      if (!STATE.w2LinaSeen && PLAYER.y < 575 && !w2LinaAnim.active) {
+        STATE.w2LinaSeen = true;
+        w2LinaAnim = { active: true, x: 295, y: 345, alpha: 1 };
+        SFX.playLore();
+        showToast('👧 Siluet Lina (#013): "Jangan percaya roda Vespera! Ingat, 1 bukan prima!"');
+        saveProgress();
+      }
+      if (w2LinaAnim.active) {
+        w2LinaAnim.x += 4.6 * dt;
+        w2LinaAnim.y += Math.sin(mapTick * 6) * 0.5;
+        if (w2LinaAnim.x > 660) w2LinaAnim.alpha = Math.max(0, w2LinaAnim.alpha - 0.03 * dt);
+        if (w2LinaAnim.x > 840 || w2LinaAnim.alpha <= 0.02) w2LinaAnim.active = false;
+      }
+    }
+
+    // World 4 Memory Pillar Auto-Whispers as Player Walks Up the Grand Red Carpet!
+    if (STATE.currentWorld === 'world4' && !STATE.bossDefeated) {
+      W4_PILLARS.forEach(pl => {
+        if (!STATE.w4PillarsTriggered[pl.idx] && PLAYER.y < pl.triggerY) {
+          STATE.w4PillarsTriggered[pl.idx] = true;
+          SFX.playLore();
+          showToast(STATE.relics[pl.idx] ? pl.whisperRelic : pl.whisperNorm);
+          saveProgress();
+        }
+      });
+    }
+
     // Movement
     const locked = modalOpen || camZoomTarget > 1.05 || w0WarpActive;
     let dx = locked ? 0 : joyVec.x;
@@ -3337,6 +4114,33 @@ function mapLoop(now) {
             ny = c.y + (ey / ed) * c.ry;
           }
         });
+      } else if (STATE.currentWorld === 'world2') {
+        W2_COLLIDERS.forEach(c => {
+          const ex = (nx - c.x) / c.rx, ey = (ny - c.y) / c.ry;
+          const ed = Math.hypot(ex, ey);
+          if (ed > 0.001 && ed < 1) {
+            nx = c.x + (ex / ed) * c.rx;
+            ny = c.y + (ey / ed) * c.ry;
+          }
+        });
+      } else if (STATE.currentWorld === 'world3') {
+        W3_COLLIDERS.forEach(c => {
+          const ex = (nx - c.x) / c.rx, ey = (ny - c.y) / c.ry;
+          const ed = Math.hypot(ex, ey);
+          if (ed > 0.001 && ed < 1) {
+            nx = c.x + (ex / ed) * c.rx;
+            ny = c.y + (ey / ed) * c.ry;
+          }
+        });
+      } else if (STATE.currentWorld === 'world4') {
+        W4_COLLIDERS.forEach(c => {
+          const ex = (nx - c.x) / c.rx, ey = (ny - c.y) / c.ry;
+          const ed = Math.hypot(ex, ey);
+          if (ed > 0.001 && ed < 1) {
+            nx = c.x + (ex / ed) * c.rx;
+            ny = c.y + (ey / ed) * c.ry;
+          }
+        });
       } else if (STATE.currentWorld !== 'world0') {
         LANDMARKS.forEach(lm => {
           const rx = lm.r * 0.72, ry = lm.r * 0.42;
@@ -3349,16 +4153,35 @@ function mapLoop(now) {
         });
       }
 
+      const prevX = PLAYER.x, prevY = PLAYER.y;
       PLAYER.x = nx; PLAYER.y = ny;
+      PLAYER.vx = (nx - prevX) / Math.max(0.2, dt);
+      PLAYER.vy = (ny - prevY) / Math.max(0.2, dt);
+      PLAYER.moving = Math.min(1, PLAYER.moving + 0.18 * dt);
       PLAYER.facing = Math.atan2(dy, dx);
-      PLAYER.walkPhase += 0.24 * dt;
+      PLAYER.walkPhase += 0.25 * dt;
+      PLAYER.lanternSwing += (Math.sin(PLAYER.walkPhase) * 0.42 - PLAYER.lanternSwing) * Math.min(1, 0.25 * dt);
       stepSoundCd += dt;
-      if (stepSoundCd >= 15) {
+      if (stepSoundCd >= 14) {
         stepSoundCd = 0;
         SFX.playStep();
-        PLAYER.dust.push({ x: PLAYER.x, y: PLAYER.y + 4, life: 1 });
+        const isWet = STATE.currentWorld === 'world0' || STATE.currentWorld === 'world2';
+        PLAYER.dust.push({ x: PLAYER.x, y: PLAYER.y + 4, life: 1, wet: isWet });
       }
+    } else {
+      PLAYER.vx *= Math.pow(0.75, dt);
+      PLAYER.vy *= Math.pow(0.75, dt);
+      PLAYER.moving = Math.max(0, PLAYER.moving - 0.14 * dt);
+      PLAYER.lanternSwing += (Math.sin(mapTick * 1.6) * 0.08 - PLAYER.lanternSwing) * Math.min(1, 0.12 * dt);
     }
+    // Emit subtle rising oil-lantern ember sparks
+    if (Math.random() < 0.18 * dt && PLAYER.sparks.length < 14) {
+      const lx0 = PLAYER.x + Math.cos(PLAYER.facing) * 19;
+      const ly0 = PLAYER.y - 17 + Math.sin(PLAYER.facing) * 8;
+      PLAYER.sparks.push({ x: lx0 + (Math.random()-0.5)*4, y: ly0 - 2, vx: (Math.random()-0.5)*0.35, vy: -0.45 - Math.random()*0.4, life: 1 });
+    }
+    PLAYER.sparks.forEach(s => { s.x += s.vx * dt; s.y += s.vy * dt; s.life -= 0.032 * dt; });
+    PLAYER.sparks = PLAYER.sparks.filter(s => s.life > 0.04);
 
     // Nearest interactable (World 0 vs Midway)
     nearbyTarget = null;
@@ -3386,6 +4209,47 @@ function mapLoop(now) {
       if (!STATE.relics[0]) w1Targets.push({ type: 'w1_relic', x: 112, y: 345, r: 34 });
       if (!STATE.loreFound[0]) w1Targets.push({ type: 'lore', loreObj: LORE_NOTES[0], x: 445, y: 555, r: 30 });
       w1Targets.forEach(t => {
+        const d = Math.hypot(PLAYER.x - t.x, (PLAYER.y - t.y) * 1.15);
+        if (d < t.r + 44 && d < bestD) { bestD = d; nearbyTarget = t; }
+      });
+    } else if (STATE.currentWorld === 'world2') {
+      const w2Targets = [
+        { type: 'w2_gambler',   x: 195, y: 535, r: 54 },
+        { type: 'w2_dicetable', x: 320, y: 425, r: 48 },
+        { type: 'w2_croupier',  x: 760, y: 425, r: 48 },
+        { type: 'w2_vespera',   x: 540, y: 265, r: 74, boothId: 1 },
+        { type: 'w2_bridge',    x: 985, y: 465, r: 62 }
+      ];
+      if (!STATE.relics[1]) w2Targets.push({ type: 'w2_relic', x: 102, y: 330, r: 34 });
+      if (!STATE.loreFound[1]) w2Targets.push({ type: 'lore', loreObj: LORE_NOTES[1], x: 635, y: 555, r: 30 });
+      w2Targets.forEach(t => {
+        const d = Math.hypot(PLAYER.x - t.x, (PLAYER.y - t.y) * 1.15);
+        if (d < t.r + 44 && d < bestD) { bestD = d; nearbyTarget = t; }
+      });
+    } else if (STATE.currentWorld === 'world3') {
+      const w3Targets = [
+        { type: 'w3_puppet',     x: 195, y: 535, r: 54 },
+        { type: 'w3_vennmirror', x: 320, y: 425, r: 48 },
+        { type: 'w3_stringlock', x: 760, y: 425, r: 48 },
+        { type: 'w3_echo',       x: 540, y: 265, r: 74, boothId: 2 },
+        { type: 'w3_grandgate',  x: 985, y: 465, r: 62 }
+      ];
+      if (!STATE.relics[2]) w3Targets.push({ type: 'w3_relic', x: 102, y: 330, r: 34 });
+      if (!STATE.loreFound[2]) w3Targets.push({ type: 'lore', loreObj: LORE_NOTES[2], x: 635, y: 555, r: 30 });
+      w3Targets.forEach(t => {
+        const d = Math.hypot(PLAYER.x - t.x, (PLAYER.y - t.y) * 1.15);
+        if (d < t.r + 44 && d < bestD) { bestD = d; nearbyTarget = t; }
+      });
+    } else if (STATE.currentWorld === 'world4') {
+      const w4Targets = W4_PILLARS.map(pl => ({ type: 'w4_pillar', pillar: pl, x: pl.x, y: pl.y, r: 36 }));
+      if (!STATE.bossDefeated) {
+        w4Targets.push({ type: 'w4_lina_cage', x: 695, y: 255, r: 48 });
+        w4Targets.push({ type: 'w4_viktor', x: 540, y: 235, r: 58 });
+      } else {
+        w4Targets.push({ type: 'w4_lina_free', x: 540, y: 345, r: 46 });
+        w4Targets.push({ type: 'w4_zoltar', x: 540, y: 185, r: 58 });
+      }
+      w4Targets.forEach(t => {
         const d = Math.hypot(PLAYER.x - t.x, (PLAYER.y - t.y) * 1.15);
         if (d < t.r + 44 && d < bestD) { bestD = d; nearbyTarget = t; }
       });
@@ -3417,8 +4281,34 @@ function mapLoop(now) {
         const fc = STATE.world1Fuses.filter(Boolean).length;
         promptBtn.textContent = fc < 2 ? `⚡ Komidi Putar Barnaby (Butuh Sekring ${fc}/2)` : '🎪 Masuk Komidi Putar Barnaby (Tenda 1)';
       } else if (nearbyTarget.type === 'w1_eastgate') {
-        promptBtn.textContent = STATE.keys[0] ? '🚪 Lewati Gerbang Timur → Distrik Berikutnya' : '⛓️ Gerbang Timur (Terkunci — Butuh Kunci #1)';
-      } else if (nearbyTarget.type === 'lore') promptBtn.textContent = '📜 Ambil Catatan #013';
+        promptBtn.textContent = STATE.keys[0] ? '🚪 Lewati Gerbang Timur → Babak II' : '⛓️ Gerbang Timur (Terkunci — Butuh Kunci #1)';
+      } else if (nearbyTarget.type === 'w2_gambler') promptBtn.textContent = '🎩 Bicara: Sang Penjudi (#007)';
+      else if (nearbyTarget.type === 'w2_dicetable') promptBtn.textContent = STATE.world2Tokens[0] ? '🎲 Meja Uji Dadu (Token #1 Aktif ✓)' : '🎲 Meja Dadu Curang (Token #1 • Lab Maya)';
+      else if (nearbyTarget.type === 'w2_croupier') promptBtn.textContent = STATE.world2Tokens[1] ? '🎰 Mesin Croupier (Token #2 Aktif ✓)' : '🎰 Mesin Croupier (Token #2 • Soal #2/15)';
+      else if (nearbyTarget.type === 'w2_relic') promptBtn.textContent = '🪙 Ambil Relik: Koin Perak Vespera (#009)';
+      else if (nearbyTarget.type === 'w2_vespera') {
+        const tc = STATE.world2Tokens.filter(Boolean).length;
+        promptBtn.textContent = tc < 2 ? `🎰 Paviliun Vespera (Butuh Token ${tc}/2)` : '🎲 Masuk Paviliun Madam Vespera (Tenda 2)';
+      } else if (nearbyTarget.type === 'w2_bridge') {
+        promptBtn.textContent = STATE.keys[1] ? '🌉 Seberangi Jembatan Kabut → Babak III' : '⛓️ Jembatan Kabut (Terangkat — Butuh Kunci #2)';
+      } else if (nearbyTarget.type === 'w3_puppet') promptBtn.textContent = '🪵 Bicara: Boneka Tanpa Tali (#005)';
+      else if (nearbyTarget.type === 'w3_vennmirror') promptBtn.textContent = STATE.world3Fragments[0] ? '🪞 Cermin Venn (Pecahan #1 Aktif ✓)' : '🪞 Cermin Venn & Kotak Bola (Pecahan #1 • Lab Maya)';
+      else if (nearbyTarget.type === 'w3_stringlock') promptBtn.textContent = STATE.world3Fragments[1] ? '🧵 Kunci Benang Kembar (Pecahan #2 Aktif ✓)' : '🧵 Kunci Benang Kembar (Pecahan #2 • Soal #3/15)';
+      else if (nearbyTarget.type === 'w3_relic') promptBtn.textContent = '🏮 Ambil Relik: Lentera Retak Lina (#013)';
+      else if (nearbyTarget.type === 'w3_echo') {
+        const fc = STATE.world3Fragments.filter(Boolean).length;
+        promptBtn.textContent = fc < 2 ? `🧵 Panggung Echo & Shade (Butuh Pecahan ${fc}/2)` : '🎭 Masuk Panggung Echo & Shade (Tenda 3)';
+      } else if (nearbyTarget.type === 'w3_grandgate') {
+        promptBtn.textContent = STATE.keys[2] ? '👑 Lewati Gerbang Agung → Sanctum Tenda Utama' : '⛓️ Gerbang Agung (Terkunci — Butuh Kunci #3)';
+      } else if (nearbyTarget.type === 'w4_pillar') {
+        promptBtn.textContent = STATE.bossDefeated
+          ? `✨ Sapa Roh ${nearbyTarget.pillar.name}`
+          : (STATE.w4BlessingClaimed ? `🕯️ Sentuh ${nearbyTarget.pillar.name}` : `✨ Terima Berkat ${nearbyTarget.pillar.name} (+Nyawa & Hint!)`);
+      } else if (nearbyTarget.type === 'w4_lina_cage') promptBtn.textContent = '⏳ Bicara: Lina (#013) di Sangkar Jam';
+      else if (nearbyTarget.type === 'w4_viktor') promptBtn.textContent = '🎩 Hadapi Viktor Moreau (#001)';
+      else if (nearbyTarget.type === 'w4_lina_free') promptBtn.textContent = '🌅 Bicara: Lina (#013) — Epilog Fajar';
+      else if (nearbyTarget.type === 'w4_zoltar') promptBtn.textContent = '🔮 Gerbang Fajar & Mesin Zoltar (Refleksi)';
+      else if (nearbyTarget.type === 'lore') promptBtn.textContent = '📜 Ambil Catatan #013';
       else if (nearbyTarget.type === 'boss') {
         const k = STATE.keys.filter(Boolean).length;
         promptBtn.textContent = k < 3 ? `⛓️ Tenda Utama (Terkunci ${k}/3 Kunci)` : '👑 Masuk Tenda Utama (Tantangan Final!)';
@@ -3428,22 +4318,202 @@ function mapLoop(now) {
 
     if (STATE.currentWorld === 'world0') drawWorld0BusStop(dt);
     else if (STATE.currentWorld === 'world1') drawWorld1Promenade(dt);
+    else if (STATE.currentWorld === 'world2') drawWorld2Casino(dt);
+    else if (STATE.currentWorld === 'world3') drawWorld3Courtyard(dt);
+    else if (STATE.currentWorld === 'world4') drawWorld4Sanctum(dt);
     else drawOverworld25D(dt);
   } catch (err) {
     console.error('2.5D Overworld error:', err);
   }
 }
 
+function drawFootsteps25D(ctx, dt, dryRgb) {
+  PLAYER.dust.forEach(p => { p.life -= 0.038 * dt; });
+  PLAYER.dust = PLAYER.dust.filter(p => p.life > 0.03);
+  PLAYER.dust.forEach(p => {
+    const al = Math.max(0, p.life);
+    if (p.wet) {
+      const r = 4 + (1 - al) * 16;
+      ctx.strokeStyle = `rgba(195, 222, 255, ${al * 0.52})`; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.ellipse(p.x, p.y, r, r * 0.48, 0, 0, Math.PI * 2); ctx.stroke();
+    } else {
+      const rad = Math.max(0.3, 4.8 * al);
+      ctx.fillStyle = `rgba(${dryRgb}, ${al * 0.38})`;
+      ctx.beginPath(); ctx.ellipse(p.x, p.y, rad, rad * 0.56, 0, 0, Math.PI * 2); ctx.fill();
+    }
+  });
+}
+
+function drawViktor25D(ctx, vx, vy, labelText, scale = 1) {
+  ctx.save();
+  ctx.translate(vx, vy);
+  ctx.scale(scale, scale);
+  const vBob = Math.sin(mapTick * 2.1) * 2.2;
+  const capeSway = Math.sin(mapTick * 2.6) * 4.5;
+
+  // Swirling shadow-gold mist wisps around Viktor's feet
+  const aura = ctx.createRadialGradient(0, -28, 6, 0, -28, 78);
+  aura.addColorStop(0, 'rgba(255, 77, 109, 0.44)');
+  aura.addColorStop(0.5, 'rgba(224, 179, 84, 0.22)');
+  aura.addColorStop(1, 'transparent');
+  ctx.fillStyle = aura; ctx.beginPath(); ctx.arc(0, -28, 78, 0, Math.PI * 2); ctx.fill();
+  for (let w = 0; w < 3; w++) {
+    const wa = mapTick * 1.4 + w * 2.09;
+    ctx.fillStyle = 'rgba(255, 214, 118, 0.55)';
+    ctx.beginPath(); ctx.arc(Math.cos(wa) * 24, -4 + Math.sin(wa) * 7, 2.2, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Contact shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.62)';
+  ctx.beginPath(); ctx.ellipse(0, 3, 21, 8.5, 0, 0, Math.PI * 2); ctx.fill();
+
+  // Flowing Swallowtail Coat Back Cape
+  ctx.fillStyle = '#2b0510'; ctx.strokeStyle = '#c29238'; ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(-12, -40 + vBob);
+  ctx.quadraticCurveTo(-22 + capeSway * 0.5, -18, -19 + capeSway, 2);
+  ctx.lineTo(19 + capeSway, 2);
+  ctx.quadraticCurveTo(22 + capeSway * 0.5, -18, 12, -40 + vBob);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+
+  // Tall Ringmaster Velvet Coat + Lapels + Golden Double-Breasted Buttons
+  const coatG = ctx.createLinearGradient(-14, -44, 14, 0);
+  coatG.addColorStop(0, '#6e0d22'); coatG.addColorStop(0.5, '#420714'); coatG.addColorStop(1, '#26040d');
+  ctx.fillStyle = coatG; ctx.strokeStyle = '#ffd97d'; ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(-15, 1); ctx.lineTo(-11, -42 + vBob); ctx.lineTo(11, -42 + vBob); ctx.lineTo(15, 1);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  // Golden Shoulder Epaulettes + Center Vest Buttons
+  ctx.fillStyle = '#ffe08a';
+  ctx.beginPath(); ctx.ellipse(-11.5, -40 + vBob, 5, 2.8, -0.25, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(11.5, -40 + vBob, 5, 2.8, 0.25, 0, Math.PI * 2); ctx.fill();
+  [-32, -25, -18].forEach(by => {
+    ctx.beginPath(); ctx.arc(-3.5, by + vBob, 1.3, 0, Math.PI * 2); ctx.arc(3.5, by + vBob, 1.3, 0, Math.PI * 2); ctx.fill();
+  });
+
+  // Rhythmically Tapping Brass Cane with Ruby Orb!
+  const tap = Math.abs(Math.sin(mapTick * 2.1)) * -2;
+  ctx.strokeStyle = '#e0b354'; ctx.lineWidth = 2.4;
+  ctx.beginPath(); ctx.moveTo(16, -24 + vBob); ctx.lineTo(22, 2 + tap); ctx.stroke();
+  ctx.fillStyle = '#ff3855'; ctx.strokeStyle = '#ffe08a'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.arc(16, -25 + vBob, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  // Head + Glowing Eyes + Gleaming Monocle Flare!
+  ctx.fillStyle = '#140818'; ctx.strokeStyle = '#8f6b29'; ctx.lineWidth = 1.3;
+  ctx.beginPath(); ctx.arc(0, -51 + vBob, 9.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#ffe08a';
+  ctx.beginPath(); ctx.ellipse(-3.8, -51 + vBob, 2.3, 1.5, 0, 0, Math.PI * 2); ctx.ellipse(3.8, -51 + vBob, 2.3, 1.5, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#ffd97d'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.arc(3.8, -51 + vBob, 4.2, 0, Math.PI * 2); ctx.stroke();
+  // Animated monocle star glint
+  const gl = Math.max(0, Math.sin(mapTick * 3.4));
+  if (gl > 0.65) {
+    const gr = (gl - 0.65) * 18;
+    ctx.strokeStyle = '#fff9db'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(6 - gr, -53 + vBob); ctx.lineTo(6 + gr, -53 + vBob); ctx.moveTo(6, -53 - gr + vBob); ctx.lineTo(6, -53 + gr + vBob); ctx.stroke();
+  }
+
+  // Tall Tapered Ringmaster Top Hat + Crimson Band + Gold Buckle
+  ctx.fillStyle = '#180814'; ctx.strokeStyle = '#ffd97d'; ctx.lineWidth = 1.8;
+  ctx.beginPath(); ctx.moveTo(-13, -60 + vBob); ctx.lineTo(-10, -80 + vBob); ctx.lineTo(10, -80 + vBob); ctx.lineTo(13, -60 + vBob); ctx.closePath();
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#b81d33'; ctx.fillRect(-12, -65 + vBob, 24, 5);
+  ctx.fillStyle = '#ffe08a'; ctx.fillRect(-3, -65.5 + vBob, 6, 5.5);
+  ctx.fillStyle = '#250b1c'; ctx.beginPath(); ctx.ellipse(0, -59.5 + vBob, 18.5, 4.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  ctx.restore();
+  if (labelText) {
+    ctx.fillStyle = '#ffe08a'; ctx.font = '700 12px Cinzel, serif'; ctx.textAlign = 'center';
+    ctx.fillText(labelText, vx, vy + 26 * scale);
+  }
+}
+
+function drawLina25D(ctx, lx, ly, opts = {}) {
+  const { running = false, free = false, caged = false } = opts;
+  ctx.save();
+  ctx.translate(lx, ly);
+  const bob = running ? Math.abs(Math.sin(mapTick * 10)) * -4 : Math.sin(mapTick * 2.4) * 1.8;
+  const hairSw = Math.sin(mapTick * (running ? 10 : 2.6)) * (running ? 6 : 2.5);
+
+  if (!caged) {
+    const glow = ctx.createRadialGradient(0, -22, 4, 0, -22, free ? 58 : 44);
+    glow.addColorStop(0, free ? 'rgba(255, 232, 150, 0.58)' : 'rgba(77, 226, 196, 0.65)');
+    glow.addColorStop(1, 'transparent');
+    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(0, -22, free ? 58 : 44, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.beginPath(); ctx.ellipse(0, 2, 13, 6, 0, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Animated Legs
+  const st = running ? Math.sin(mapTick * 10) * 5 : 0;
+  ctx.strokeStyle = '#181e2c'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-3.5, -6); ctx.lineTo(-3.5 - st, 1); ctx.moveTo(3.5, -6); ctx.lineTo(3.5 + st, 1); ctx.stroke();
+
+  // Flowing Ponytail Hair behind head
+  ctx.strokeStyle = '#1a1226'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-4, -31 + bob); ctx.quadraticCurveTo(-11 - hairSw * 0.5, -24 + bob, -10 - hairSw, -16 + bob); ctx.stroke();
+
+  // Dark Navy Student Winter Coat + Cream Scarf
+  ctx.fillStyle = '#1d324a'; ctx.strokeStyle = free ? '#ffe08a' : '#4de2c4'; ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(-11, -3 + bob * 0.4); ctx.lineTo(-7.5, -26 + bob); ctx.lineTo(7.5, -26 + bob); ctx.lineTo(11, -3 + bob * 0.4);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#f3e5c8'; ctx.beginPath(); ctx.ellipse(0, -25 + bob, 8.5, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+
+  // Clutched Math Notebook (#013)
+  ctx.fillStyle = '#7d1522'; ctx.strokeStyle = '#ffe08a'; ctx.lineWidth = 1.2;
+  ctx.fillRect(4, -20 + bob, 8, 10); ctx.strokeRect(4, -20 + bob, 8, 10);
+
+  // Face + Round Glasses + Hair Bangs
+  ctx.fillStyle = '#f5e4c8'; ctx.beginPath(); ctx.arc(0, -32.5 + bob, 7.6, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#1a1226'; ctx.beginPath(); ctx.arc(0, -34 + bob, 8.2, Math.PI * 1.02, Math.PI * 1.98); ctx.fill();
+  ctx.strokeStyle = '#e0b354'; ctx.lineWidth = 1.1;
+  ctx.beginPath(); ctx.arc(-2.8, -32 + bob, 2.3, 0, Math.PI * 2); ctx.arc(2.8, -32 + bob, 2.3, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = '#180d22';
+  ctx.beginPath(); ctx.arc(-2.8, -32 + bob, 1, 0, Math.PI * 2); ctx.arc(2.8, -32 + bob, 1, 0, Math.PI * 2); ctx.fill();
+  if (free) {
+    ctx.strokeStyle = '#7d2538'; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.arc(0, -29.2 + bob, 2.6, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawFreedGuardianSpirit25D(ctx, idx, sx, sy) {
+  ctx.save();
+  ctx.translate(sx, sy);
+  const fl = Math.sin(mapTick * 2.5 + idx * 1.6) * 5;
+  ctx.translate(0, fl);
+  const sg = ctx.createRadialGradient(0, -20, 4, 0, -20, 42);
+  sg.addColorStop(0, 'rgba(255, 242, 185, 0.78)');
+  sg.addColorStop(0.55, 'rgba(255, 206, 118, 0.28)');
+  sg.addColorStop(1, 'transparent');
+  ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(0, -20, 42, 0, Math.PI * 2); ctx.fill();
+
+  ctx.fillStyle = 'rgba(255, 248, 220, 0.86)';
+  ctx.strokeStyle = '#ffe08a'; ctx.lineWidth = 1.4;
+  if (idx === 2) {
+    // Echo & Shade twin radiant spirits!
+    [-9, 9].forEach(ox => {
+      ctx.beginPath(); ctx.arc(ox, -26, 6, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(ox - 7, -2); ctx.quadraticCurveTo(ox, -22, ox + 7, -2); ctx.closePath(); ctx.fill();
+    });
+  } else {
+    ctx.beginPath(); ctx.arc(0, -29, 7.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-11, 0); ctx.quadraticCurveTo(0, -26, 11, 0); ctx.closePath(); ctx.fill();
+    if (idx === 0) {
+      // Barnaby's bowler hat halo
+      ctx.beginPath(); ctx.ellipse(0, -36, 9, 2.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else {
+      // Vespera's golden crescent crown
+      ctx.beginPath(); ctx.arc(0, -39, 5, 0.2 * Math.PI, 0.8 * Math.PI); ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
 /* ---- WORLD 0 RENDERER: 2.5D FOGGY LAST BUS STOP (23:55) ---- */
 function drawWorld0BusStop(dt = 1) {
   const W = mapCanvas.width, H = mapCanvas.height;
-  const baseFit = Math.min(W / WORLD.w, H / WORLD.h);
-  mapScale = Math.max(baseFit, W < 740 ? 0.92 : baseFit * 1.04) * camZoom;
-  const camX = W / 2 - PLAYER.x * mapScale;
-  const camY = H / 2 - (PLAYER.y - 25) * mapScale;
-  const minX = W - WORLD.w * mapScale, minY = H - WORLD.h * mapScale;
-  mapOffX = WORLD.w * mapScale <= W ? (W - WORLD.w * mapScale) / 2 : Math.min(0, Math.max(minX, camX));
-  mapOffY = WORLD.h * mapScale <= H ? (H - WORLD.h * mapScale) / 2 : Math.min(0, Math.max(minY, camY));
+  updateSmoothCam(W, H, dt);
 
   mapCtx.fillStyle = '#06050c';
   mapCtx.fillRect(0, 0, W, H);
@@ -3530,14 +4600,8 @@ function drawWorld0BusStop(dt = 1) {
     mapCtx.beginPath(); mapCtx.ellipse(PLAYER.targetX, PLAYER.targetY, tr, tr * 0.56, 0, 0, Math.PI*2); mapCtx.stroke();
   }
 
-  // Footstep dust
-  PLAYER.dust.forEach(p => { p.life -= 0.04 * dt; });
-  PLAYER.dust = PLAYER.dust.filter(p => p.life > 0.03);
-  PLAYER.dust.forEach(p => {
-    const rad = Math.max(0.25, 4 * p.life);
-    mapCtx.fillStyle = `rgba(180,210,255,${Math.max(0, p.life * 0.3)})`;
-    mapCtx.beginPath(); mapCtx.ellipse(p.x, p.y, rad, rad * 0.6, 0, 0, Math.PI*2); mapCtx.fill();
-  });
+  // Footstep wet splash ripples
+  drawFootsteps25D(mapCtx, dt, '180,210,255');
 
   const lanternX = PLAYER.x + Math.cos(PLAYER.facing) * 18;
   const lanternY = PLAYER.y + Math.sin(PLAYER.facing) * 8;
@@ -3627,25 +4691,7 @@ function drawWorld0BusStop(dt = 1) {
     // Viktor Moreau 2.5D Figure walking forward out of the Gate mist!
     queue.push({
       sortY: w0ViktorY,
-      draw: () => {
-        const vx = 540, vy = w0ViktorY, vBob = Math.sin(mapTick * 2.2) * 2;
-        const aura = mapCtx.createRadialGradient(vx, vy - 22, 6, vx, vy - 22, 64);
-        aura.addColorStop(0, 'rgba(224,179,84,0.42)'); aura.addColorStop(1, 'transparent');
-        mapCtx.fillStyle = aura; mapCtx.beginPath(); mapCtx.arc(vx, vy - 22, 64, 0, Math.PI*2); mapCtx.fill();
-        mapCtx.fillStyle = 'rgba(0,0,0,0.6)'; mapCtx.beginPath(); mapCtx.ellipse(vx, vy + 2, 18, 8, 0, 0, Math.PI*2); mapCtx.fill();
-        // Tall Ringmaster Coat
-        mapCtx.fillStyle = '#3c0814'; mapCtx.strokeStyle = '#ffd97d'; mapCtx.lineWidth = 1.8;
-        mapCtx.beginPath(); mapCtx.moveTo(vx - 15, vy); mapCtx.lineTo(vx - 10, vy - 38 + vBob); mapCtx.lineTo(vx + 10, vy - 38 + vBob); mapCtx.lineTo(vx + 15, vy); mapCtx.closePath();
-        mapCtx.fill(); mapCtx.stroke();
-        // Head + Glowing Eyes + Top Hat
-        mapCtx.fillStyle = '#140818'; mapCtx.beginPath(); mapCtx.arc(vx, vy - 45 + vBob, 9, 0, Math.PI*2); mapCtx.fill();
-        mapCtx.fillStyle = '#ffe08a';
-        mapCtx.beginPath(); mapCtx.arc(vx - 3.5, vy - 45 + vBob, 1.8, 0, Math.PI*2); mapCtx.arc(vx + 3.5, vy - 45 + vBob, 1.8, 0, Math.PI*2); mapCtx.fill();
-        mapCtx.fillStyle = '#180814'; mapCtx.fillRect(vx - 11, vy - 68 + vBob, 22, 16); mapCtx.strokeRect(vx - 11, vy - 68 + vBob, 22, 16);
-        mapCtx.fillRect(vx - 17, vy - 53 + vBob, 34, 4);
-        mapCtx.fillStyle = '#ffe08a'; mapCtx.font = '700 12px Cinzel, serif'; mapCtx.textAlign = 'center';
-        mapCtx.fillText('🎩 Viktor Moreau (Tuan Karnaval)', vx, vy + 24);
-      }
+      draw: () => drawViktor25D(mapCtx, 540, w0ViktorY, '🎩 Viktor Moreau (Tuan Karnaval)', 1.0)
     });
   }
 
@@ -3884,15 +4930,7 @@ function drawEastGate25D(ctx, x, y, unlocked, isNear, lx, ly) {
 
 function drawWorld1Promenade(dt = 1) {
   const W = mapCanvas.width, H = mapCanvas.height;
-  const baseFit = Math.min(W / WORLD.w, H / WORLD.h);
-  mapScale = Math.max(baseFit, W < 740 ? 0.92 : baseFit * 1.04) * camZoom;
-  const focusX = camFocusX !== null ? camFocusX : PLAYER.x;
-  const focusY = camFocusY !== null ? camFocusY : (PLAYER.y - 25);
-  const camX = W / 2 - focusX * mapScale;
-  const camY = H / 2 - focusY * mapScale;
-  const minX = W - WORLD.w * mapScale, minY = H - WORLD.h * mapScale;
-  mapOffX = WORLD.w * mapScale <= W ? (W - WORLD.w * mapScale) / 2 : Math.min(0, Math.max(minX, camX));
-  mapOffY = WORLD.h * mapScale <= H ? (H - WORLD.h * mapScale) / 2 : Math.min(0, Math.max(minY, camY));
+  updateSmoothCam(W, H, dt);
 
   mapCtx.fillStyle = '#0c070a';
   mapCtx.fillRect(0, 0, W, H);
@@ -4109,6 +5147,862 @@ function ctx_roundTag(ctx, x, y, text) {
   ctx.restore();
 }
 
+/* ---- WORLD 2 RENDERER: 2.5D GANG KASINO BELUDRU (BABAK II • 01:45) ---- */
+function drawGamblerBench25D(ctx, x, y, isNear, lx, ly) {
+  drawCastShadow(ctx, x, y, 44, 54, lx, ly);
+  const g = ctx.createRadialGradient(x, y - 22, 4, x, y - 22, 54);
+  g.addColorStop(0, 'rgba(199, 125, 255, 0.32)'); g.addColorStop(1, 'transparent');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y - 22, 54, 0, Math.PI * 2); ctx.fill();
+  // Wet Wooden Park Bench
+  ctx.fillStyle = '#332030'; ctx.strokeStyle = isNear ? '#fff0b2' : '#9c6bb8'; ctx.lineWidth = isNear ? 2.4 : 1.6;
+  ctx.fillRect(x - 36, y - 26, 72, 12); ctx.strokeRect(x - 36, y - 26, 72, 12);
+  ctx.fillRect(x - 34, y - 12, 68, 9); ctx.strokeRect(x - 34, y - 12, 68, 9);
+  ctx.fillStyle = '#1b101e'; ctx.fillRect(x - 30, y - 3, 6, 10); ctx.fillRect(x + 24, y - 3, 6, 10);
+  // Slumped Gambler (#007) Silhouette with Fedora
+  const bob = Math.sin(mapTick * 1.8) * 1.4;
+  ctx.fillStyle = '#24122d'; ctx.beginPath();
+  ctx.moveTo(x - 14, y - 4); ctx.lineTo(x - 10, y - 32 + bob); ctx.lineTo(x + 10, y - 32 + bob); ctx.lineTo(x + 14, y - 4);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#cbb6a2'; ctx.beginPath(); ctx.arc(x, y - 38 + bob, 7.5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#180c24'; ctx.fillRect(x - 9, y - 50 + bob, 18, 9);
+  ctx.fillStyle = '#2b153c'; ctx.fillRect(x - 14, y - 42 + bob, 28, 3.5);
+  if (!STATE.storyFlags.metGambler) {
+    const qBob = Math.sin(mapTick * 4) * 3;
+    ctx.fillStyle = '#e6c2ff'; ctx.beginPath(); ctx.arc(x, y - 64 + qBob, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#250a38'; ctx.font = '900 11px monospace'; ctx.textAlign = 'center'; ctx.fillText('!', x, y - 60 + qBob);
+  }
+  ctx.fillStyle = '#e6c2ff'; ctx.font = '700 11.5px Cinzel, serif'; ctx.textAlign = 'center';
+  ctx.fillText('🎩 Sang Penjudi (#007)', x, y + 22);
+}
+
+function drawAlleyCrates25D(ctx, x, y, lx, ly) {
+  drawCastShadow(ctx, x, y, 32, 48, lx, ly);
+  // Stacked vintage wooden carnival crates
+  [[x - 18, y - 26, 30, 28], [x + 4, y - 22, 26, 24], [x - 10, y - 48, 24, 22]].forEach(([cx, cy, cw, ch]) => {
+    ctx.fillStyle = '#38221e'; ctx.strokeStyle = '#825838'; ctx.lineWidth = 1.6;
+    ctx.fillRect(cx, cy, cw, ch); ctx.strokeRect(cx, cy, cw, ch);
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + cw, cy + ch); ctx.stroke();
+  });
+}
+
+function drawDiceTable25D(ctx, x, y, active, isNear, lx, ly) {
+  drawCastShadow(ctx, x, y, 42, 44, lx, ly);
+  const g = ctx.createRadialGradient(x, y - 16, 4, x, y - 16, 56);
+  g.addColorStop(0, active ? 'rgba(82, 229, 159, 0.45)' : 'rgba(199, 125, 255, 0.36)');
+  g.addColorStop(1, 'transparent');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y - 16, 56, 0, Math.PI * 2); ctx.fill();
+  // Mahogany Pedestal + Green Velvet Casino Table
+  ctx.fillStyle = '#2e161d'; ctx.fillRect(x - 14, y - 22, 28, 24);
+  ctx.fillStyle = '#124a38'; ctx.strokeStyle = isNear ? '#fff2b2' : (active ? '#52e59f' : '#e0b354'); ctx.lineWidth = isNear ? 2.6 : 2;
+  ctx.beginPath(); ctx.ellipse(x, y - 24, 38, 19, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  // Pair of Bone Dice on table
+  [[-12, -25], [10, -21]].forEach(([ox, oy], idx) => {
+    const hop = Math.sin(mapTick * 3 + idx * 2) * 1.5;
+    ctx.fillStyle = '#f4ead8'; ctx.strokeStyle = '#3b1526'; ctx.lineWidth = 1.2;
+    ctx.fillRect(x + ox - 6, y + oy - 6 + hop, 12, 12); ctx.strokeRect(x + ox - 6, y + oy - 6 + hop, 12, 12);
+    ctx.fillStyle = idx === 1 ? '#d92644' : '#1b0d24';
+    ctx.beginPath(); ctx.arc(x + ox, y + oy + hop, 2, 0, Math.PI * 2); ctx.fill();
+  });
+  ctx.fillStyle = active ? '#52e59f' : '#ff4d6d';
+  ctx.beginPath(); ctx.arc(x, y - 46, 5.5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = active ? '#52e59f' : '#ffe08a'; ctx.font = '700 11px Cinzel, serif'; ctx.textAlign = 'center';
+  ctx.fillText(active ? '✓ Token #1 (Dadu Terbongkar)' : '🎲 Meja Dadu Curang (Token #1)', x, y + 18);
+}
+
+function drawCroupierMachine25D(ctx, x, y, active, isNear, lx, ly) {
+  drawCastShadow(ctx, x, y, 36, 66, lx, ly);
+  const g = ctx.createRadialGradient(x, y - 28, 4, x, y - 28, 58);
+  g.addColorStop(0, active ? 'rgba(82, 229, 159, 0.45)' : 'rgba(255, 200, 95, 0.36)');
+  g.addColorStop(1, 'transparent');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y - 28, 58, 0, Math.PI * 2); ctx.fill();
+  // Ornate Mechanical Croupier Automaton
+  ctx.fillStyle = '#2b1338'; ctx.strokeStyle = isNear ? '#fff2b2' : (active ? '#52e59f' : '#e0b354'); ctx.lineWidth = isNear ? 2.6 : 2;
+  ctx.fillRect(x - 24, y - 62, 48, 64); ctx.strokeRect(x - 24, y - 62, 48, 64);
+  // Display window + 3 hovering spirit coins!
+  ctx.fillStyle = '#12071b'; ctx.fillRect(x - 18, y - 52, 36, 26);
+  [-10, 0, 10].forEach((ox, i) => {
+    const bob = Math.sin(mapTick * 3.8 + i * 1.4) * 3;
+    ctx.fillStyle = active ? '#52e59f' : '#ffe08a';
+    ctx.beginPath(); ctx.ellipse(x + ox, y - 39 + bob, 4, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+  });
+  // Lever arm on side
+  ctx.strokeStyle = '#e0b354'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(x + 24, y - 28); ctx.lineTo(x + 34, y - 42); ctx.stroke();
+  ctx.fillStyle = '#ff3855'; ctx.beginPath(); ctx.arc(x + 34, y - 44, 4.5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = active ? '#52e59f' : '#ffe08a'; ctx.font = '700 11px Cinzel, serif'; ctx.textAlign = 'center';
+  ctx.fillText(active ? '✓ Token #2 (Mesin Terbuka)' : '🎰 Mesin Croupier (Soal #2/15)', x + 2, y + 18);
+}
+
+function drawMistBridge25D(ctx, x, y, unlocked, isNear, lx, ly) {
+  drawCastShadow(ctx, x, y, 42, 92, lx, ly);
+  // Deep misty chasm along eastern edge
+  const chasm = ctx.createLinearGradient(x - 20, y - 75, x + 65, y - 75);
+  chasm.addColorStop(0, 'transparent');
+  chasm.addColorStop(0.5, unlocked ? 'rgba(77, 226, 196, 0.32)' : 'rgba(95, 25, 130, 0.36)');
+  chasm.addColorStop(1, 'rgba(10, 4, 18, 0.85)');
+  ctx.fillStyle = chasm; ctx.fillRect(x - 16, y - 78, 86, 156);
+
+  // Two Stone Bridge Towers
+  [-50, 50].forEach(oy => {
+    ctx.fillStyle = '#241434'; ctx.strokeStyle = isNear ? '#fff2b2' : (unlocked ? '#4de2c4' : '#c77dff'); ctx.lineWidth = 2;
+    ctx.fillRect(x - 14, y + oy - 72, 28, 76); ctx.strokeRect(x - 14, y + oy - 72, 28, 76);
+    ctx.fillStyle = unlocked ? '#4de2c4' : '#ffae42';
+    ctx.beginPath(); ctx.arc(x, y + oy - 77, 5.5, 0, Math.PI * 2); ctx.fill();
+  });
+
+  if (unlocked) {
+    // Lowered Glowing Teal-Violet Bridge Planks!
+    ctx.fillStyle = 'rgba(77, 226, 196, 0.28)'; ctx.strokeStyle = '#4de2c4'; ctx.lineWidth = 2;
+    ctx.fillRect(x - 8, y - 34, 72, 68); ctx.strokeRect(x - 8, y - 34, 72, 68);
+    ctx.fillStyle = '#122b36'; ctx.fillRect(x - 42, y - 92, 84, 20);
+    ctx.strokeStyle = '#4de2c4'; ctx.lineWidth = 1.4; ctx.strokeRect(x - 42, y - 92, 84, 20);
+    ctx.fillStyle = '#9effeb'; ctx.font = '700 9px Cinzel, serif'; ctx.textAlign = 'center';
+    ctx.fillText('BABAK III →', x, y - 79);
+  } else {
+    // Raised Drawbridge Chains
+    ctx.strokeStyle = '#c77dff'; ctx.lineWidth = 2.4; ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(x, y - 108); ctx.lineTo(x + 12, y - 22); ctx.moveTo(x, y - 8); ctx.lineTo(x + 12, y + 26); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#2b0d24'; ctx.fillRect(x - 46, y - 92, 92, 20);
+    ctx.strokeStyle = '#ffd97d'; ctx.lineWidth = 1.4; ctx.strokeRect(x - 46, y - 92, 92, 20);
+    ctx.fillStyle = '#ffe08a'; ctx.font = '700 9px Cinzel, serif'; ctx.textAlign = 'center';
+    ctx.fillText('TERANGKAT ⛓️', x, y - 79);
+    ctx.font = '18px serif'; ctx.fillText('🔒', x, y - 12);
+  }
+  ctx.fillStyle = unlocked ? '#9effeb' : '#e6c2ff'; ctx.font = '700 11px Cinzel, serif'; ctx.textAlign = 'center';
+  ctx.fillText(unlocked ? '🌉 Jembatan Kabut (Terbuka!)' : '⛓️ Jembatan Kabut', x - 6, y + 68);
+}
+
+function drawWorld2Casino(dt = 1) {
+  const W = mapCanvas.width, H = mapCanvas.height;
+  updateSmoothCam(W, H, dt);
+
+  mapCtx.fillStyle = '#08040e';
+  mapCtx.fillRect(0, 0, W, H);
+
+  mapCtx.save();
+  mapCtx.translate(mapOffX, mapOffY);
+  mapCtx.scale(mapScale, mapScale);
+
+  // 1) Deep Velvet-Violet Sky & Rain-Slicked Alley Cobblestones
+  const skyGrad = mapCtx.createLinearGradient(0, 0, 0, WORLD.h);
+  skyGrad.addColorStop(0, '#140724');
+  skyGrad.addColorStop(0.3, '#1f0e32');
+  skyGrad.addColorStop(1, '#0b0613');
+  mapCtx.fillStyle = skyGrad;
+  mapCtx.fillRect(0, 0, WORLD.w, WORLD.h);
+
+  // Violet Crescent Moon Glow
+  mapCtx.fillStyle = 'rgba(230, 194, 255, 0.5)';
+  mapCtx.beginPath(); mapCtx.arc(890, 72, 26, 0, Math.PI * 2); mapCtx.fill();
+
+  // Velvet-Trimmed Alley Roads
+  mapCtx.strokeStyle = 'rgba(98, 60, 134, 0.34)'; mapCtx.lineWidth = 48; mapCtx.lineCap = 'round';
+  [
+    [540, 695, 540, 275],
+    [195, 535, 985, 465],
+    [320, 425, 540, 465],
+    [760, 425, 540, 465]
+  ].forEach(([x1,y1,x2,y2]) => { mapCtx.beginPath(); mapCtx.moveTo(x1,y1); mapCtx.lineTo(x2,y2); mapCtx.stroke(); });
+
+  // Wet Neon Puddles & Expanding Raindrop Ripples
+  const neonPulse = Math.sin(mapTick * 11) > 0.88 ? 0.32 : 0.92;
+  W2_PUDDLES.forEach(([px, py, rx, ry], idx) => {
+    mapCtx.fillStyle = idx % 2 === 0 ? `rgba(199, 125, 255, ${0.18 * neonPulse})` : `rgba(255, 200, 95, ${0.15 * neonPulse})`;
+    mapCtx.beginPath(); mapCtx.ellipse(px, py, rx, ry, 0, 0, Math.PI * 2); mapCtx.fill();
+  });
+  W0_RIPPLES.forEach((rp, i) => {
+    rp.r += 0.34 * dt;
+    if (rp.r > 22) { rp.r = 1; rp.ox = (Math.random() - 0.5) * 56; rp.oy = (Math.random() - 0.5) * 14; }
+    const [px, py] = W2_PUDDLES[i % W2_PUDDLES.length];
+    const al = Math.max(0, 1 - rp.r / 22) * 0.42;
+    mapCtx.strokeStyle = `rgba(225, 195, 255, ${al})`; mapCtx.lineWidth = 1;
+    mapCtx.beginPath(); mapCtx.ellipse(px + rp.ox, py + rp.oy, rp.r, rp.r * 0.42, 0, 0, Math.PI * 2); mapCtx.stroke();
+  });
+
+  // 2 Neon Conduits from Token #1 & Token #2 -> Madam Vespera's Pavilion!
+  const tokCount = STATE.world2Tokens.filter(Boolean).length;
+  [
+    { active: STATE.world2Tokens[0], x1: 320, y1: 418, cx: 405, cy: 325, x2: 500, y2: 285 },
+    { active: STATE.world2Tokens[1], x1: 760, y1: 418, cx: 675, cy: 325, x2: 580, y2: 285 }
+  ].forEach(cab => {
+    mapCtx.save();
+    mapCtx.strokeStyle = cab.active ? 'rgba(215, 140, 255, 0.88)' : 'rgba(84, 52, 112, 0.65)';
+    mapCtx.lineWidth = cab.active ? 5 : 4;
+    mapCtx.beginPath(); mapCtx.moveTo(cab.x1, cab.y1); mapCtx.quadraticCurveTo(cab.cx, cab.cy, cab.x2, cab.y2); mapCtx.stroke();
+    if (cab.active) {
+      mapCtx.strokeStyle = '#ffe08a'; mapCtx.lineWidth = 2.4;
+      mapCtx.setLineDash([10, 10]); mapCtx.lineDashOffset = -mapTick * 40;
+      mapCtx.beginPath(); mapCtx.moveTo(cab.x1, cab.y1); mapCtx.quadraticCurveTo(cab.cx, cab.cy, cab.x2, cab.y2); mapCtx.stroke();
+    }
+    mapCtx.restore();
+  });
+
+  // Tap target ripple & footstep dust
+  if (PLAYER.targetX !== null) {
+    const tr = Math.max(3, 12 + Math.sin(mapTick*5)*4);
+    mapCtx.strokeStyle = 'rgba(230,194,255,0.75)'; mapCtx.lineWidth = 2;
+    mapCtx.beginPath(); mapCtx.ellipse(PLAYER.targetX, PLAYER.targetY, tr, tr * 0.56, 0, 0, Math.PI*2); mapCtx.stroke();
+  }
+  drawFootsteps25D(mapCtx, dt, '199,125,255');
+
+  const lanternX = PLAYER.x + Math.cos(PLAYER.facing) * 18;
+  const lanternY = PLAYER.y + Math.sin(PLAYER.facing) * 8;
+
+  // 2) TRUE 2.5D Y-DEPTH SORTED RENDER QUEUE FOR WORLD 2
+  const queue = [];
+
+  // Madam Vespera's Pavilion
+  queue.push({
+    sortY: W2_VESPERA_LM.y,
+    draw: () => {
+      const isNear = nearbyTarget && nearbyTarget.type === 'w2_vespera';
+      drawTent25D(mapCtx, W2_VESPERA_LM, STATE.keys[1], isNear, STATE.keys.filter(Boolean).length, lanternX, lanternY);
+      if (tokCount < 2 && !STATE.keys[1]) {
+        const rx = W2_VESPERA_LM.x, ry = W2_VESPERA_LM.y;
+        mapCtx.fillStyle = 'rgba(12, 4, 22, 0.72)';
+        mapCtx.beginPath(); mapCtx.ellipse(rx, ry + 26, 15, 18, 0, 0, Math.PI * 2); mapCtx.fill();
+        ctx_roundTag(mapCtx, rx, ry - 48, `🎰 Token Pengamatan: ${tokCount}/2`);
+      }
+    }
+  });
+
+  // Scripted Lina (#013) Silhouette darting into the mist!
+  if (w2LinaAnim.active) {
+    queue.push({
+      sortY: w2LinaAnim.y,
+      draw: () => {
+        mapCtx.save();
+        mapCtx.globalAlpha = w2LinaAnim.alpha;
+        drawLina25D(mapCtx, w2LinaAnim.x, w2LinaAnim.y, { running: true });
+        mapCtx.fillStyle = '#9effeb'; mapCtx.font = '700 10px Cinzel, serif'; ctx_alignText(mapCtx, 'Lina (#013)!', w2LinaAnim.x, w2LinaAnim.y - 46);
+        mapCtx.restore();
+      }
+    });
+  }
+
+  // Hidden Relik Memori #2: Koin Perak Dua Sisi Vespera behind alley crates!
+  if (!STATE.relics[1]) {
+    queue.push({
+      sortY: 330,
+      draw: () => {
+        const rx = 102, ry = 330, bob = Math.sin(mapTick * 3.4) * 3.5;
+        const g = mapCtx.createRadialGradient(rx, ry - 10 + bob, 2, rx, ry - 10 + bob, 32);
+        g.addColorStop(0, 'rgba(77, 226, 196, 0.72)'); g.addColorStop(0.5, 'rgba(215, 160, 255, 0.35)'); g.addColorStop(1, 'transparent');
+        mapCtx.fillStyle = g; mapCtx.beginPath(); mapCtx.arc(rx, ry - 10 + bob, 32, 0, Math.PI * 2); mapCtx.fill();
+        mapCtx.fillStyle = '#dce6f5'; mapCtx.strokeStyle = '#fff'; mapCtx.lineWidth = 1.6;
+        mapCtx.beginPath(); mapCtx.ellipse(rx, ry - 10 + bob, 7.5, 9, 0, 0, Math.PI * 2); mapCtx.fill(); mapCtx.stroke();
+        mapCtx.fillStyle = '#4de2c4'; mapCtx.font = '700 9.5px Cinzel, serif'; ctx_alignText(mapCtx, '🪙 Relik Memori?', rx, ry + 14);
+      }
+    });
+  }
+  queue.push({ sortY: 345, draw: () => drawAlleyCrates25D(mapCtx, 158, 345, lanternX, lanternY) });
+
+  // Sobekan Catatan #2 (Lina's note about Vespera & primes!)
+  if (!STATE.loreFound[1]) {
+    queue.push({
+      sortY: 555,
+      draw: () => {
+        const lx2 = 635, ly2 = 555, bob = Math.sin(mapTick * 3.2) * 4;
+        const g = mapCtx.createRadialGradient(lx2, ly2 - 10 + bob, 2, lx2, ly2 - 10 + bob, 26);
+        g.addColorStop(0, 'rgba(77, 226, 196, 0.65)'); g.addColorStop(1, 'transparent');
+        mapCtx.fillStyle = g; mapCtx.beginPath(); mapCtx.arc(lx2, ly2 - 10 + bob, 26, 0, Math.PI * 2); mapCtx.fill();
+        mapCtx.fillStyle = '#f3e5c8'; mapCtx.fillRect(lx2 - 8, ly2 - 22 + bob, 16, 20);
+        mapCtx.strokeStyle = '#7d1522'; mapCtx.lineWidth = 1.5; mapCtx.strokeRect(lx2 - 8, ly2 - 22 + bob, 16, 20);
+      }
+    });
+  }
+
+  queue.push({ sortY: 535, draw: () => drawGamblerBench25D(mapCtx, 195, 535, nearbyTarget && nearbyTarget.type === 'w2_gambler', lanternX, lanternY) });
+  queue.push({ sortY: 425, draw: () => drawDiceTable25D(mapCtx, 320, 425, STATE.world2Tokens[0], nearbyTarget && nearbyTarget.type === 'w2_dicetable', lanternX, lanternY) });
+  queue.push({ sortY: 425, draw: () => drawCroupierMachine25D(mapCtx, 760, 425, STATE.world2Tokens[1], nearbyTarget && nearbyTarget.type === 'w2_croupier', lanternX, lanternY) });
+  queue.push({ sortY: 465, draw: () => drawMistBridge25D(mapCtx, 985, 465, STATE.keys[1], nearbyTarget && nearbyTarget.type === 'w2_bridge', lanternX, lanternY) });
+  W2_LAMPS.forEach(lp => queue.push({ sortY: lp.y, draw: () => drawLampPost25D(mapCtx, lp, lanternX, lanternY) }));
+
+  let finalLantern = { lx: lanternX, ly: lanternY - 16 };
+  queue.push({ sortY: PLAYER.y, draw: () => { finalLantern = drawPlayer25D(mapCtx); } });
+  queue.push({ sortY: 702, draw: () => drawSouthGate25D(mapCtx) });
+
+  queue.sort((a, b) => a.sortY - b.sortY);
+  queue.forEach(item => item.draw());
+
+  // 3) OVERHEAD FLICKERING NEON SIGN ARCH ("PELUANG & TAKDIR") + FINE DRIZZLE
+  mapCtx.save();
+  mapCtx.strokeStyle = `rgba(199, 125, 255, ${0.85 * neonPulse})`; mapCtx.lineWidth = 3;
+  mapCtx.beginPath(); mapCtx.moveTo(410, 541); mapCtx.quadraticCurveTo(540, 495, 670, 541); mapCtx.stroke();
+  mapCtx.fillStyle = 'rgba(26, 8, 42, 0.92)';
+  mapCtx.fillRect(458, 494, 164, 24);
+  mapCtx.strokeStyle = `rgba(255, 214, 118, ${neonPulse})`; mapCtx.lineWidth = 1.6;
+  mapCtx.strokeRect(458, 494, 164, 24);
+  mapCtx.fillStyle = `rgba(255, 224, 140, ${neonPulse})`;
+  mapCtx.font = '900 11.5px Cinzel, serif'; mapCtx.textAlign = 'center';
+  mapCtx.fillText('PELUANG & TAKDIR', 540, 510);
+  mapCtx.restore();
+
+  // Falling fine drizzle streaks
+  mapCtx.strokeStyle = 'rgba(200, 175, 245, 0.22)'; mapCtx.lineWidth = 1;
+  W0_RAIN.forEach(r => {
+    r.y += 6.2 * dt; r.x -= 1.1 * dt;
+    if (r.y > WORLD.h) { r.y = -20; r.x = Math.random() * WORLD.w; }
+    mapCtx.beginPath(); mapCtx.moveTo(r.x, r.y); mapCtx.lineTo(r.x - 2.5, r.y + r.l * 0.85); mapCtx.stroke();
+  });
+
+  mapCtx.restore();
+
+  // 4) DYNAMIC NEON-VIOLET & WARM LANTERN LIGHTING
+  const pxS = mapOffX + finalLantern.lx * mapScale, pyS = mapOffY + finalLantern.ly * mapScale;
+  const flicker = 1 + Math.sin(mapTick * 7) * 0.035;
+  const lRad = Math.max(50, (205 + STATE.lives * 30) * mapScale * flicker);
+  const darkAlpha = Math.max(0.14, 0.74 - lightningFlash);
+  const darkGrad = mapCtx.createRadialGradient(pxS, pyS, lRad * 0.26, pxS, pyS, lRad * 1.78);
+  darkGrad.addColorStop(0, 'rgba(255, 206, 128, 0.11)');
+  darkGrad.addColorStop(0.45, `rgba(18, 6, 30, ${darkAlpha * 0.34})`);
+  darkGrad.addColorStop(1, `rgba(6, 2, 12, ${darkAlpha})`);
+  mapCtx.fillStyle = darkGrad; mapCtx.fillRect(0, 0, W, H);
+  if (lightningFlash > 0.02) {
+    mapCtx.fillStyle = `rgba(225, 195, 255, ${lightningFlash * 0.36})`;
+    mapCtx.fillRect(0, 0, W, H);
+  }
+}
+
+/* ---- WORLD 3 RENDERER: 2.5D HALAMAN BONEKA (BABAK III • 03:30) ---- */
+function drawPuppetNPC25D(ctx, x, y, isNear, lx, ly) {
+  drawCastShadow(ctx, x, y, 42, 56, lx, ly);
+  const g = ctx.createRadialGradient(x, y - 22, 4, x, y - 22, 54);
+  g.addColorStop(0, 'rgba(77, 226, 196, 0.32)'); g.addColorStop(1, 'transparent');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y - 22, 54, 0, Math.PI * 2); ctx.fill();
+  // Theater wooden bench
+  ctx.fillStyle = '#212d36'; ctx.strokeStyle = isNear ? '#fff0b2' : '#4de2c4'; ctx.lineWidth = isNear ? 2.4 : 1.6;
+  ctx.fillRect(x - 36, y - 24, 72, 12); ctx.strokeRect(x - 36, y - 24, 72, 12);
+  ctx.fillRect(x - 32, y - 10, 64, 9); ctx.strokeRect(x - 32, y - 10, 64, 9);
+  // Slumped wooden marionette #005 with loose cut strings
+  const tilt = Math.sin(mapTick * 1.6) * 1.8;
+  ctx.fillStyle = '#5c3c2a'; ctx.fillRect(x - 10, y - 32, 20, 26);
+  ctx.fillStyle = '#d9c6a5'; ctx.strokeStyle = '#5e432e'; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.arc(x + tilt, y - 39, 8.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#18101c';
+  ctx.beginPath(); ctx.arc(x - 3 + tilt, y - 40, 1.5, 0, Math.PI * 2); ctx.arc(x + 3 + tilt, y - 40, 1.5, 0, Math.PI * 2); ctx.fill();
+  if (!STATE.storyFlags.metPuppet) {
+    const qBob = Math.sin(mapTick * 4) * 3;
+    ctx.fillStyle = '#9effeb'; ctx.beginPath(); ctx.arc(x, y - 62 + qBob, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#0c282b'; ctx.font = '900 11px monospace'; ctx.textAlign = 'center'; ctx.fillText('!', x, y - 58 + qBob);
+  }
+  ctx.fillStyle = '#9effeb'; ctx.font = '700 11.5px Cinzel, serif'; ctx.textAlign = 'center';
+  ctx.fillText('🪵 Boneka Tanpa Tali (#005)', x, y + 22);
+}
+
+function drawDryFountain25D(ctx, x, y, lx, ly) {
+  drawCastShadow(ctx, x, y, 48, 62, lx, ly);
+  // Wide cracked stone basin
+  ctx.fillStyle = '#1d2d38'; ctx.strokeStyle = '#528796'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.ellipse(x, y - 6, 46, 22, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#111b24';
+  ctx.beginPath(); ctx.ellipse(x, y - 10, 36, 15, 0, 0, Math.PI * 2); ctx.fill();
+  // Central dry pillar & bowl
+  ctx.fillStyle = '#283d4a'; ctx.fillRect(x - 9, y - 46, 18, 38); ctx.strokeRect(x - 9, y - 46, 18, 38);
+  ctx.beginPath(); ctx.ellipse(x, y - 46, 22, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  // Faint ghostly cyan mist seeping from dry bowl
+  const mg = ctx.createRadialGradient(x, y - 42, 4, x, y - 42, 42);
+  mg.addColorStop(0, 'rgba(77, 226, 196, 0.28)'); mg.addColorStop(1, 'transparent');
+  ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(x, y - 42, 42, 0, Math.PI * 2); ctx.fill();
+}
+
+function drawVennMirror25D(ctx, x, y, active, isNear, lx, ly) {
+  drawCastShadow(ctx, x, y, 40, 60, lx, ly);
+  const g = ctx.createRadialGradient(x, y - 24, 4, x, y - 24, 58);
+  g.addColorStop(0, active ? 'rgba(82, 229, 159, 0.45)' : 'rgba(77, 226, 196, 0.36)');
+  g.addColorStop(1, 'transparent');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y - 24, 58, 0, Math.PI * 2); ctx.fill();
+  // Wooden Pedestal + Oval Silver Venn Mirror
+  ctx.fillStyle = '#251a2a'; ctx.strokeStyle = isNear ? '#fff2b2' : (active ? '#52e59f' : '#4de2c4'); ctx.lineWidth = isNear ? 2.6 : 2;
+  ctx.fillRect(x - 28, y - 26, 56, 28); ctx.strokeRect(x - 28, y - 26, 56, 28);
+  ctx.fillStyle = '#102630';
+  ctx.beginPath(); ctx.ellipse(x, y - 46, 22, 26, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  // Glowing Venn circles etched inside mirror!
+  ctx.strokeStyle = 'rgba(255, 107, 129, 0.85)'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.arc(x - 6, y - 46, 10, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255, 224, 138, 0.85)';
+  ctx.beginPath(); ctx.arc(x + 6, y - 46, 10, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = active ? '#52e59f' : '#ffe08a'; ctx.font = '700 11px Cinzel, serif'; ctx.textAlign = 'center';
+  ctx.fillText(active ? '✓ Pecahan #1 (Cermin Venn)' : '🪞 Cermin Venn (Pecahan #1)', x, y + 18);
+}
+
+function drawStringLock25D(ctx, x, y, active, isNear, lx, ly) {
+  drawCastShadow(ctx, x, y, 36, 70, lx, ly);
+  const g = ctx.createRadialGradient(x, y - 28, 4, x, y - 28, 56);
+  g.addColorStop(0, active ? 'rgba(82, 229, 159, 0.45)' : 'rgba(255, 65, 95, 0.36)');
+  g.addColorStop(1, 'transparent');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y - 28, 56, 0, Math.PI * 2); ctx.fill();
+  // Marionette Cross-Control Pedestal
+  ctx.fillStyle = '#2d1524'; ctx.strokeStyle = isNear ? '#fff2b2' : (active ? '#52e59f' : '#ff4d6d'); ctx.lineWidth = isNear ? 2.6 : 2;
+  ctx.fillRect(x - 22, y - 54, 44, 56); ctx.strokeRect(x - 22, y - 54, 44, 56);
+  // Wooden marionette cross hovering above pedestal
+  const bob = Math.sin(mapTick * 2.8) * 3;
+  ctx.strokeStyle = '#e0b354'; ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(x - 16, y - 66 + bob); ctx.lineTo(x + 16, y - 66 + bob);
+  ctx.moveTo(x, y - 76 + bob); ctx.lineTo(x, y - 56 + bob);
+  ctx.stroke();
+  ctx.fillStyle = active ? '#52e59f' : '#ff4d6d'; ctx.font = '16px serif'; ctx.textAlign = 'center';
+  ctx.fillText(active ? '✨' : '🧵', x, y - 22);
+  ctx.fillStyle = active ? '#52e59f' : '#ffe08a'; ctx.font = '700 11px Cinzel, serif';
+  ctx.fillText(active ? '✓ Pecahan #2 (Benang Putus)' : '🧵 Kunci Benang (Soal #3/15)', x, y + 18);
+}
+
+function drawCurtainPillar25D(ctx, x, y, side) {
+  const sway = Math.sin(mapTick * 2.1 + side * 2) * 5;
+  ctx.fillStyle = '#5e0e1e'; ctx.strokeStyle = '#e0b354'; ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(x - 16, y - 92); ctx.lineTo(x + 16, y - 92);
+  ctx.quadraticCurveTo(x + 18 + sway, y - 40, x + 12 + sway * 1.2, y);
+  ctx.lineTo(x - 10 + sway * 0.8, y - 8);
+  ctx.quadraticCurveTo(x - 18 + sway * 0.5, y - 48, x - 16, y - 92);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+}
+
+function drawGrandGate25D(ctx, x, y, unlocked, isNear, lx, ly) {
+  drawCastShadow(ctx, x, y, 42, 108, lx, ly);
+  if (unlocked) {
+    const mg = ctx.createRadialGradient(x + 18, y - 40, 8, x + 18, y - 40, 82);
+    mg.addColorStop(0, 'rgba(255, 77, 109, 0.52)'); mg.addColorStop(0.55, 'rgba(255, 214, 118, 0.28)'); mg.addColorStop(1, 'transparent');
+    ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(x + 18, y - 40, 82, 0, Math.PI * 2); ctx.fill();
+  }
+  [-52, 52].forEach(oy => {
+    ctx.fillStyle = '#2b0d1d'; ctx.strokeStyle = isNear ? '#fff2b2' : (unlocked ? '#ff4d6d' : '#e0b354'); ctx.lineWidth = 2.2;
+    ctx.fillRect(x - 14, y + oy - 80, 28, 84); ctx.strokeRect(x - 14, y + oy - 80, 28, 84);
+    ctx.fillStyle = unlocked ? '#ff4d6d' : '#ffe08a';
+    ctx.beginPath(); ctx.arc(x, y + oy - 85, 6, 0, Math.PI * 2); ctx.fill();
+  });
+  ctx.fillStyle = '#2b0814'; ctx.fillRect(x - 46, y - 98, 92, 22);
+  ctx.strokeStyle = unlocked ? '#ff4d6d' : '#ffd97d'; ctx.lineWidth = 1.6; ctx.strokeRect(x - 46, y - 98, 92, 22);
+  ctx.fillStyle = unlocked ? '#ffb3c1' : '#ffe08a'; ctx.font = '700 9px Cinzel, serif'; ctx.textAlign = 'center';
+  ctx.fillText(unlocked ? 'TENDA UTAMA →' : 'TERKUNCI ⛓️', x, y - 84);
+  if (!unlocked) {
+    ctx.strokeStyle = '#ffd97d'; ctx.lineWidth = 2.4; ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.moveTo(x, y - 52); ctx.lineTo(x, y + 48);
+    ctx.moveTo(x - 10, y - 34); ctx.lineTo(x + 10, y + 34);
+    ctx.stroke(); ctx.setLineDash([]);
+    ctx.font = '18px serif'; ctx.fillText('🔒', x, y - 10);
+  }
+  ctx.fillStyle = unlocked ? '#ffb3c1' : '#ffe08a'; ctx.font = '700 11px Cinzel, serif';
+  ctx.fillText(unlocked ? '👑 Gerbang Agung (Terbuka!)' : '⛓️ Gerbang Agung', x - 8, y + 70);
+}
+
+function drawWorld3Courtyard(dt = 1) {
+  const W = mapCanvas.width, H = mapCanvas.height;
+  updateSmoothCam(W, H, dt);
+
+  mapCtx.fillStyle = '#050b10';
+  mapCtx.fillRect(0, 0, W, H);
+
+  mapCtx.save();
+  mapCtx.translate(mapOffX, mapOffY);
+  mapCtx.scale(mapScale, mapScale);
+
+  // 1) Ghostly Teal-Cyan Night Courtyard Sky & Theater Stone Floor
+  const skyGrad = mapCtx.createLinearGradient(0, 0, 0, WORLD.h);
+  skyGrad.addColorStop(0, '#07161e');
+  skyGrad.addColorStop(0.32, '#0e242e');
+  skyGrad.addColorStop(1, '#060c12');
+  mapCtx.fillStyle = skyGrad;
+  mapCtx.fillRect(0, 0, WORLD.w, WORLD.h);
+
+  // Pale Cyan Moon
+  mapCtx.fillStyle = 'rgba(158, 255, 235, 0.45)';
+  mapCtx.beginPath(); mapCtx.arc(885, 72, 26, 0, Math.PI * 2); mapCtx.fill();
+
+  // Courtyard Walkways & Stone Stage Circle
+  mapCtx.strokeStyle = 'rgba(72, 132, 146, 0.3)'; mapCtx.lineWidth = 48; mapCtx.lineCap = 'round';
+  [
+    [540, 695, 540, 275],
+    [195, 535, 985, 465],
+    [320, 425, 540, 465],
+    [760, 425, 540, 465]
+  ].forEach(([x1,y1,x2,y2]) => { mapCtx.beginPath(); mapCtx.moveTo(x1,y1); mapCtx.lineTo(x2,y2); mapCtx.stroke(); });
+
+  mapCtx.fillStyle = 'rgba(42, 92, 108, 0.2)';
+  mapCtx.strokeStyle = 'rgba(77, 226, 196, 0.26)'; mapCtx.lineWidth = 2;
+  mapCtx.beginPath(); mapCtx.ellipse(540, 465, 138, 72, 0, 0, Math.PI * 2); mapCtx.fill(); mapCtx.stroke();
+
+  // 2 Thick Crimson Seal Strings from Fragment #1 & #2 -> Echo & Shade's Stage (turn teal-gold when snapped!)
+  const fragCount = STATE.world3Fragments.filter(Boolean).length;
+  [
+    { active: STATE.world3Fragments[0], x1: 320, y1: 418, cx: 405, cy: 320, x2: 500, y2: 285 },
+    { active: STATE.world3Fragments[1], x1: 760, y1: 418, cx: 675, cy: 320, x2: 580, y2: 285 }
+  ].forEach(str => {
+    mapCtx.save();
+    mapCtx.strokeStyle = str.active ? 'rgba(77, 226, 196, 0.85)' : 'rgba(230, 45, 78, 0.85)';
+    mapCtx.lineWidth = str.active ? 3.5 : 4.5;
+    if (str.active) { mapCtx.setLineDash([10, 10]); mapCtx.lineDashOffset = -mapTick * 38; }
+    mapCtx.beginPath(); mapCtx.moveTo(str.x1, str.y1); mapCtx.quadraticCurveTo(str.cx, str.cy, str.x2, str.y2); mapCtx.stroke();
+    mapCtx.restore();
+  });
+
+  // Tap target & footstep dust
+  if (PLAYER.targetX !== null) {
+    const tr = Math.max(3, 12 + Math.sin(mapTick*5)*4);
+    mapCtx.strokeStyle = 'rgba(158,255,235,0.75)'; mapCtx.lineWidth = 2;
+    mapCtx.beginPath(); mapCtx.ellipse(PLAYER.targetX, PLAYER.targetY, tr, tr * 0.56, 0, 0, Math.PI*2); mapCtx.stroke();
+  }
+  PLAYER.dust.forEach(p => { p.life -= 0.04 * dt; });
+  PLAYER.dust = PLAYER.dust.filter(p => p.life > 0.03);
+  PLAYER.dust.forEach(p => {
+    const rad = Math.max(0.25, 4.2 * p.life);
+    mapCtx.fillStyle = `rgba(77,226,196,${Math.max(0, p.life * 0.34)})`;
+    mapCtx.beginPath(); mapCtx.ellipse(p.x, p.y, rad, rad * 0.6, 0, 0, Math.PI*2); mapCtx.fill();
+  });
+
+  const lanternX = PLAYER.x + Math.cos(PLAYER.facing) * 18;
+  const lanternY = PLAYER.y + Math.sin(PLAYER.facing) * 8;
+
+  // 2) TRUE 2.5D Y-DEPTH SORTED RENDER QUEUE FOR WORLD 3
+  const queue = [];
+  queue.push({ sortY: 285, draw: () => drawCurtainPillar25D(mapCtx, 425, 290, -1) });
+  queue.push({ sortY: 285, draw: () => drawCurtainPillar25D(mapCtx, 655, 290, 1) });
+
+  // Echo & Shade's Theater Stage
+  queue.push({
+    sortY: W3_ECHO_LM.y,
+    draw: () => {
+      const isNear = nearbyTarget && nearbyTarget.type === 'w3_echo';
+      drawTent25D(mapCtx, W3_ECHO_LM, STATE.keys[2], isNear, STATE.keys.filter(Boolean).length, lanternX, lanternY);
+      if (fragCount < 2 && !STATE.keys[2]) {
+        const rx = W3_ECHO_LM.x, ry = W3_ECHO_LM.y;
+        mapCtx.fillStyle = 'rgba(6, 14, 20, 0.72)';
+        mapCtx.beginPath(); mapCtx.ellipse(rx, ry + 26, 15, 18, 0, 0, Math.PI * 2); mapCtx.fill();
+        ctx_roundTag(mapCtx, rx, ry - 48, `🧵 Pecahan Tiket: ${fragCount}/2`);
+      }
+    }
+  });
+
+  // Hidden Relik Memori #3: Lentera Retak Lina (#013) beside Dry Fountain!
+  if (!STATE.relics[2]) {
+    queue.push({
+      sortY: 330,
+      draw: () => {
+        const rx = 102, ry = 330, bob = Math.sin(mapTick * 3.5) * 3.5;
+        const g = mapCtx.createRadialGradient(rx, ry - 12 + bob, 2, rx, ry - 12 + bob, 36);
+        g.addColorStop(0, 'rgba(255, 214, 118, 0.8)'); g.addColorStop(0.5, 'rgba(77, 226, 196, 0.42)'); g.addColorStop(1, 'transparent');
+        mapCtx.fillStyle = g; mapCtx.beginPath(); mapCtx.arc(rx, ry - 12 + bob, 36, 0, Math.PI * 2); mapCtx.fill();
+        mapCtx.fillStyle = '#ffe08a'; mapCtx.strokeStyle = '#8f521a'; ctx_drawMiniLantern(mapCtx, rx, ry - 12 + bob);
+        mapCtx.fillStyle = '#9effeb'; mapCtx.font = '700 9.5px Cinzel, serif'; ctx_alignText(mapCtx, '🏮 Lentera Lina?', rx, ry + 14);
+      }
+    });
+  }
+  queue.push({ sortY: 345, draw: () => drawDryFountain25D(mapCtx, 170, 345, lanternX, lanternY) });
+
+  // Sobekan Catatan #3 (Lina's final note before Big Top)
+  if (!STATE.loreFound[2]) {
+    queue.push({
+      sortY: 555,
+      draw: () => {
+        const lx2 = 635, ly2 = 555, bob = Math.sin(mapTick * 3.2) * 4;
+        const g = mapCtx.createRadialGradient(lx2, ly2 - 10 + bob, 2, lx2, ly2 - 10 + bob, 26);
+        g.addColorStop(0, 'rgba(77, 226, 196, 0.65)'); g.addColorStop(1, 'transparent');
+        mapCtx.fillStyle = g; mapCtx.beginPath(); mapCtx.arc(lx2, ly2 - 10 + bob, 26, 0, Math.PI * 2); mapCtx.fill();
+        mapCtx.fillStyle = '#f3e5c8'; mapCtx.fillRect(lx2 - 8, ly2 - 22 + bob, 16, 20);
+        mapCtx.strokeStyle = '#7d1522'; mapCtx.lineWidth = 1.5; mapCtx.strokeRect(lx2 - 8, ly2 - 22 + bob, 16, 20);
+      }
+    });
+  }
+
+  queue.push({ sortY: 535, draw: () => drawPuppetNPC25D(mapCtx, 195, 535, nearbyTarget && nearbyTarget.type === 'w3_puppet', lanternX, lanternY) });
+  queue.push({ sortY: 425, draw: () => drawVennMirror25D(mapCtx, 320, 425, STATE.world3Fragments[0], nearbyTarget && nearbyTarget.type === 'w3_vennmirror', lanternX, lanternY) });
+  queue.push({ sortY: 425, draw: () => drawStringLock25D(mapCtx, 760, 425, STATE.world3Fragments[1], nearbyTarget && nearbyTarget.type === 'w3_stringlock', lanternX, lanternY) });
+  queue.push({ sortY: 465, draw: () => drawGrandGate25D(mapCtx, 985, 465, STATE.keys[2], nearbyTarget && nearbyTarget.type === 'w3_grandgate', lanternX, lanternY) });
+  W3_LAMPS.forEach(lp => queue.push({ sortY: lp.y, draw: () => drawLampPost25D(mapCtx, lp, lanternX, lanternY) }));
+
+  let finalLantern = { lx: lanternX, ly: lanternY - 16 };
+  queue.push({ sortY: PLAYER.y, draw: () => { finalLantern = drawPlayer25D(mapCtx); } });
+  queue.push({ sortY: 702, draw: () => drawSouthGate25D(mapCtx) });
+
+  queue.sort((a, b) => a.sortY - b.sortY);
+  queue.forEach(item => item.draw());
+
+  // 3) OVERHEAD SWAYING CRIMSON PUPPET STRINGS DESCENDING FROM THE SKY + GHOSTLY MIST!
+  W3_STRINGS.forEach((sx, idx) => {
+    const sw = Math.sin(mapTick * 1.4 + idx * 0.9) * 14;
+    mapCtx.strokeStyle = STATE.keys[2] ? 'rgba(77, 226, 196, 0.16)' : 'rgba(225, 40, 74, 0.34)';
+    mapCtx.lineWidth = 1.3;
+    mapCtx.beginPath();
+    mapCtx.moveTo(sx, 0);
+    mapCtx.quadraticCurveTo(sx + sw, 140, sx + sw * 0.6, 265 + (idx % 3) * 55);
+    mapCtx.stroke();
+  });
+
+  MIST_CLOUDS.forEach(m => {
+    const mg = mapCtx.createRadialGradient(m.x, m.y, 10, m.x, m.y, m.rx);
+    mg.addColorStop(0, 'rgba(77, 226, 196, 0.09)'); mg.addColorStop(1, 'transparent');
+    mapCtx.fillStyle = mg; mapCtx.beginPath(); mapCtx.ellipse(m.x, m.y, m.rx, m.ry, 0, 0, Math.PI * 2); mapCtx.fill();
+  });
+
+  mapCtx.restore();
+
+  // 4) DYNAMIC GHOSTLY TEAL & WARM LANTERN LIGHTING
+  const pxS = mapOffX + finalLantern.lx * mapScale, pyS = mapOffY + finalLantern.ly * mapScale;
+  const flicker = 1 + Math.sin(mapTick * 7) * 0.035;
+  const lRad = Math.max(50, (205 + STATE.lives * 30) * mapScale * flicker);
+  const darkAlpha = Math.max(0.14, 0.74 - lightningFlash);
+  const darkGrad = mapCtx.createRadialGradient(pxS, pyS, lRad * 0.26, pxS, pyS, lRad * 1.78);
+  darkGrad.addColorStop(0, 'rgba(255, 214, 130, 0.11)');
+  darkGrad.addColorStop(0.45, `rgba(6, 20, 26, ${darkAlpha * 0.34})`);
+  darkGrad.addColorStop(1, `rgba(3, 8, 12, ${darkAlpha})`);
+  mapCtx.fillStyle = darkGrad; mapCtx.fillRect(0, 0, W, H);
+  if (lightningFlash > 0.02) {
+    mapCtx.fillStyle = `rgba(180, 255, 240, ${lightningFlash * 0.35})`;
+    mapCtx.fillRect(0, 0, W, H);
+  }
+}
+
+function ctx_drawMiniLantern(ctx, x, y) {
+  ctx.lineWidth = 1.6;
+  ctx.fillRect(x - 6, y - 8, 12, 15);
+  ctx.strokeRect(x - 6, y - 8, 12, 15);
+  ctx.beginPath(); ctx.arc(x, y - 10, 4, Math.PI, Math.PI * 2); ctx.stroke();
+}
+
+/* ---- WORLD 4 RENDERER: 2.5D SANCTUM TENDA UTAMA (05:15 -> LIVE 06:00 DAWN!) ---- */
+function drawMemoryPillar25D(ctx, pl, isNear, dawn, hasRelic, lx, ly) {
+  const { x, y, color, icon, name } = pl;
+  drawCastShadow(ctx, x, y, 26, 94, lx, ly);
+  const auraR = hasRelic || dawn ? 62 : 44;
+  const g = ctx.createRadialGradient(x, y - 50, 4, x, y - 50, auraR);
+  g.addColorStop(0, dawn ? 'rgba(255, 226, 138, 0.55)' : `${color}55`);
+  g.addColorStop(1, 'transparent');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y - 50, auraR, 0, Math.PI * 2); ctx.fill();
+
+  // Ornate Fluted Marble-Brass Pillar
+  ctx.fillStyle = dawn ? '#4b2d3b' : '#241428';
+  ctx.strokeStyle = isNear ? '#fff4c2' : (hasRelic ? '#ffe08a' : color);
+  ctx.lineWidth = isNear ? 2.6 : 1.8;
+  ctx.fillRect(x - 20, y - 12, 40, 16); ctx.strokeRect(x - 20, y - 12, 40, 16);
+  ctx.fillRect(x - 13, y - 78, 26, 66); ctx.strokeRect(x - 13, y - 78, 26, 66);
+  ctx.fillRect(x - 19, y - 88, 38, 11); ctx.strokeRect(x - 19, y - 88, 38, 11);
+
+  // Floating Guardian Emblem Orb above Pillar
+  const bob = Math.sin(mapTick * 2.8 + pl.idx * 1.7) * 4;
+  ctx.fillStyle = '#180c22'; ctx.strokeStyle = hasRelic ? '#ffe08a' : color; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(x, y - 104 + bob, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.font = '14px serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff';
+  ctx.fillText(icon, x, y - 99 + bob);
+
+  // Secret True Ending (3/3 Relics) Distinct Freed Guardian Spirit floating beside Pillar at Dawn!
+  if (dawn && STATE.relics.every(Boolean)) {
+    const sx = x + (x < 540 ? 48 : -48), sy = y - 16;
+    drawFreedGuardianSpirit25D(ctx, pl.idx, sx, sy);
+  }
+
+  ctx.fillStyle = hasRelic || dawn ? '#ffe08a' : '#d6c4dc';
+  ctx.font = '700 10.5px Cinzel, serif'; ctx.textAlign = 'center';
+  ctx.fillText(name, x, y + 19);
+}
+
+function drawHourglassCage25D(ctx, x, y, shattered, isNear, lx, ly) {
+  drawCastShadow(ctx, x, y, 36, 95, lx, ly);
+  if (shattered) {
+    // Shattered brass frame & sparkling glass shards on floor!
+    ctx.fillStyle = '#5c3c22'; ctx.strokeStyle = '#e0b354'; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.ellipse(x, y, 34, 14, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(158, 255, 235, 0.55)';
+    [[-18, -4], [14, 6], [-4, 10], [22, -6], [-24, 8]].forEach(([ox, oy]) => {
+      ctx.beginPath(); ctx.moveTo(x + ox, y + oy); ctx.lineTo(x + ox + 7, y + oy - 3); ctx.lineTo(x + ox + 3, y + oy + 5); ctx.closePath(); ctx.fill();
+    });
+    ctx.fillStyle = '#9effeb'; ctx.font = '700 10px Cinzel, serif'; ctx.textAlign = 'center';
+    ctx.fillText('✨ Sangkar Hancur!', x, y + 26);
+    return;
+  }
+
+  // Intact Giant Glass Hourglass Cage trapping Lina (#013)!
+  const g = ctx.createRadialGradient(x, y - 44, 6, x, y - 44, 64);
+  g.addColorStop(0, 'rgba(77, 226, 196, 0.44)'); g.addColorStop(1, 'transparent');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y - 44, 64, 0, Math.PI * 2); ctx.fill();
+
+  // Base & Top Brass Caps
+  ctx.fillStyle = '#3b1d1c'; ctx.strokeStyle = isNear ? '#fff4c2' : '#e0b354'; ctx.lineWidth = isNear ? 2.6 : 2;
+  ctx.beginPath(); ctx.ellipse(x, y, 32, 13, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(x, y - 92, 32, 11, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  // Glass Cylinder & Trickling Golden Sand
+  ctx.fillStyle = 'rgba(130, 230, 220, 0.16)'; ctx.strokeStyle = 'rgba(158, 255, 235, 0.72)'; ctx.lineWidth = 1.8;
+  ctx.fillRect(x - 26, y - 92, 52, 92); ctx.strokeRect(x - 26, y - 92, 52, 92);
+  ctx.fillStyle = 'rgba(255, 214, 118, 0.45)';
+  ctx.beginPath(); ctx.moveTo(x - 16, y - 90); ctx.lineTo(x + 16, y - 90); ctx.lineTo(x, y - 66); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(255, 224, 138, 0.8)'; ctx.lineWidth = 1.5; ctx.setLineDash([3, 3]); ctx.lineDashOffset = -mapTick * 24;
+  ctx.beginPath(); ctx.moveTo(x, y - 66); ctx.lineTo(x, y - 10); ctx.stroke(); ctx.setLineDash([]);
+
+  // Lina (#013) trapped inside!
+  drawLina25D(ctx, x, y - 6, { caged: true });
+
+  ctx.fillStyle = '#9effeb'; ctx.font = '700 11px Cinzel, serif'; ctx.textAlign = 'center';
+  ctx.fillText('⏳ Lina (#013) — Terkurung!', x, y + 24);
+}
+
+function drawWorld4Sanctum(dt = 1) {
+  const W = mapCanvas.width, H = mapCanvas.height;
+  const dawn = Boolean(STATE.bossDefeated);
+  updateSmoothCam(W, H, dt);
+
+  mapCtx.fillStyle = dawn ? '#2a1626' : '#09030b';
+  mapCtx.fillRect(0, 0, W, H);
+
+  mapCtx.save();
+  mapCtx.translate(mapOffX, mapOffY);
+  mapCtx.scale(mapScale, mapScale);
+
+  // 1) Cathedral-Circus Background: Pre-Boss Obsidian Crimson vs Post-Boss Golden-Rose Dawn!
+  const skyGrad = mapCtx.createLinearGradient(0, 0, 0, WORLD.h);
+  if (dawn) {
+    skyGrad.addColorStop(0, '#a64d47');
+    skyGrad.addColorStop(0.28, '#54263b');
+    skyGrad.addColorStop(0.68, '#261326');
+    skyGrad.addColorStop(1, '#140b18');
+  } else {
+    skyGrad.addColorStop(0, '#1e0614');
+    skyGrad.addColorStop(0.32, '#290a1b');
+    skyGrad.addColorStop(1, '#0d0510');
+  }
+  mapCtx.fillStyle = skyGrad;
+  mapCtx.fillRect(0, 0, WORLD.w, WORLD.h);
+
+  // Dawn Sunburst + Diagonal Volumetric God-Rays OR Pre-Boss Sweeping Stage Spotlights
+  if (dawn) {
+    const sun = mapCtx.createRadialGradient(540, 120, 12, 540, 120, 410);
+    sun.addColorStop(0, 'rgba(255, 240, 175, 0.78)');
+    sun.addColorStop(0.45, 'rgba(255, 165, 110, 0.3)');
+    sun.addColorStop(1, 'transparent');
+    mapCtx.fillStyle = sun; mapCtx.fillRect(0, 0, WORLD.w, WORLD.h);
+    // Volumetric Golden Dawn God-Rays streaming diagonally!
+    [-1.1, -0.45, 0.25, 0.95].forEach((off, rIdx) => {
+      const gx = 540 + off * 210 + Math.sin(mapTick * 0.6 + rIdx) * 18;
+      const ray = mapCtx.createLinearGradient(gx, 0, gx + 120, 620);
+      ray.addColorStop(0, 'rgba(255, 244, 194, 0.22)'); ray.addColorStop(1, 'transparent');
+      mapCtx.fillStyle = ray;
+      mapCtx.beginPath(); mapCtx.moveTo(gx - 28, 0); mapCtx.lineTo(gx + 28, 0); mapCtx.lineTo(gx + 160, 640); mapCtx.lineTo(gx + 55, 640); mapCtx.closePath();
+      mapCtx.fill();
+    });
+  } else {
+    [-1, 1].forEach(dir => {
+      const ang = Math.sin(mapTick * 0.7 + dir) * 0.22 + dir * 0.25;
+      mapCtx.save();
+      mapCtx.translate(540 + dir * 240, 0);
+      mapCtx.rotate(ang);
+      const beam = mapCtx.createLinearGradient(0, 0, 0, 520);
+      beam.addColorStop(0, 'rgba(255, 85, 115, 0.24)'); beam.addColorStop(1, 'transparent');
+      mapCtx.fillStyle = beam;
+      mapCtx.beginPath(); mapCtx.moveTo(-24, 0); mapCtx.lineTo(-95, 520); mapCtx.lineTo(95, 520); mapCtx.lineTo(24, 0); mapCtx.closePath();
+      mapCtx.fill();
+      mapCtx.restore();
+    });
+  }
+
+  // Grand Gilded Red Carpet stretching South -> North Stage!
+  mapCtx.fillStyle = dawn ? '#7d1b2c' : '#580d1d';
+  mapCtx.fillRect(465, 220, 150, 480);
+  mapCtx.strokeStyle = '#e0b354'; mapCtx.lineWidth = 3.5;
+  mapCtx.strokeRect(469, 222, 142, 476);
+
+  // Raised Circular Grand Stage at North
+  mapCtx.fillStyle = dawn ? '#3c2134' : '#260d1e';
+  mapCtx.strokeStyle = '#ffd97d'; mapCtx.lineWidth = 3;
+  mapCtx.beginPath(); mapCtx.ellipse(540, 235, 225, 88, 0, 0, Math.PI * 2); mapCtx.fill(); mapCtx.stroke();
+  mapCtx.strokeStyle = 'rgba(255, 224, 138, 0.35)'; mapCtx.lineWidth = 1.5;
+  mapCtx.beginPath(); mapCtx.ellipse(540, 235, 185, 68, 0, 0, Math.PI * 2); mapCtx.stroke();
+
+  // Tap target & footstep dust
+  if (PLAYER.targetX !== null) {
+    const tr = Math.max(3, 12 + Math.sin(mapTick*5)*4);
+    mapCtx.strokeStyle = 'rgba(255,224,138,0.8)'; mapCtx.lineWidth = 2;
+    mapCtx.beginPath(); mapCtx.ellipse(PLAYER.targetX, PLAYER.targetY, tr, tr * 0.56, 0, 0, Math.PI*2); mapCtx.stroke();
+  }
+  PLAYER.dust.forEach(p => { p.life -= 0.04 * dt; });
+  PLAYER.dust = PLAYER.dust.filter(p => p.life > 0.03);
+  PLAYER.dust.forEach(p => {
+    const rad = Math.max(0.25, 4.2 * p.life);
+    mapCtx.fillStyle = `rgba(255,214,118,${Math.max(0, p.life * 0.4)})`;
+    mapCtx.beginPath(); mapCtx.ellipse(p.x, p.y, rad, rad * 0.6, 0, 0, Math.PI*2); mapCtx.fill();
+  });
+
+  const lanternX = PLAYER.x + Math.cos(PLAYER.facing) * 18;
+  const lanternY = PLAYER.y + Math.sin(PLAYER.facing) * 8;
+
+  // 2) TRUE 2.5D Y-DEPTH SORTED RENDER QUEUE FOR WORLD 4
+  const queue = [];
+  W4_PILLARS.forEach(pl => {
+    const isNear = nearbyTarget && nearbyTarget.type === 'w4_pillar' && nearbyTarget.pillar.idx === pl.idx;
+    queue.push({ sortY: pl.y, draw: () => drawMemoryPillar25D(mapCtx, pl, isNear, dawn, STATE.relics[pl.idx], lanternX, lanternY) });
+  });
+  queue.push({
+    sortY: 255,
+    draw: () => drawHourglassCage25D(mapCtx, 695, 255, dawn, nearbyTarget && nearbyTarget.type === 'w4_lina_cage', lanternX, lanternY)
+  });
+
+  if (!dawn) {
+    // Viktor Moreau (#001) awaiting Center-Stage!
+    queue.push({
+      sortY: 235,
+      draw: () => drawViktor25D(mapCtx, 540, 235, '👑 Viktor Moreau (#001)', 1.15)
+    });
+  } else {
+    // Dawn Gate & Zoltar Fortune Cabinet at North Summit!
+    queue.push({
+      sortY: 185,
+      draw: () => {
+        const isNear = nearbyTarget && nearbyTarget.type === 'w4_zoltar';
+        drawZoltar25D(mapCtx, { x: 540, y: 185, label: 'Gerbang Fajar • Mesin Zoltar', sub: 'Refleksi & Kartu Bebas' }, isNear, lanternX, lanternY);
+      }
+    });
+    // Freed Lina (#013) waiting warmly on the sunlit Red Carpet!
+    queue.push({
+      sortY: 345,
+      draw: () => {
+        const lx2 = 540, ly2 = 345;
+        drawLina25D(mapCtx, lx2, ly2, { free: true });
+        if (!STATE.w4DawnEpilogueSeen) {
+          const qb = Math.sin(mapTick * 4) * 3;
+          mapCtx.fillStyle = '#ffe08a'; mapCtx.beginPath(); mapCtx.arc(lx2, ly2 - 54 + qb, 9, 0, Math.PI * 2); mapCtx.fill();
+          mapCtx.fillStyle = '#4a0b15'; mapCtx.font = '900 11px monospace'; mapCtx.textAlign = 'center'; mapCtx.fillText('!', lx2, ly2 - 50 + qb);
+        }
+        mapCtx.fillStyle = '#ffe08a'; mapCtx.font = '700 12px Cinzel, serif'; mapCtx.textAlign = 'center';
+        mapCtx.fillText('🌅 Lina (#013) — Bebas!', lx2, ly2 + 22);
+      }
+    });
+  }
+
+  let finalLantern = { lx: lanternX, ly: lanternY - 16 };
+  queue.push({ sortY: PLAYER.y, draw: () => { finalLantern = drawPlayer25D(mapCtx); } });
+  queue.push({ sortY: 702, draw: () => drawSouthGate25D(mapCtx) });
+
+  queue.sort((a, b) => a.sortY - b.sortY);
+  queue.forEach(item => item.draw());
+
+  // 3) FLOATING GOLDEN EMBERS / RISING DAWN PARTICLES
+  FIREFLIES.forEach(f => {
+    f.x += f.vx * dt;
+    f.y += (dawn ? -0.65 : f.vy) * dt;
+    f.p += 0.06 * dt;
+    if (f.x < 50 || f.x > WORLD.w - 50) f.vx *= -1;
+    if (f.y < 60) f.y = WORLD.h - 70;
+    if (f.y > WORLD.h - 60) f.y = 90;
+    const al = (dawn ? 0.45 : 0.25) + 0.5 * Math.abs(Math.sin(f.p));
+    mapCtx.fillStyle = dawn ? `rgba(255, 240, 175, ${al})` : `rgba(255, 198, 98, ${al})`;
+    mapCtx.beginPath(); mapCtx.arc(f.x, f.y - f.z + Math.sin(f.p)*4, dawn ? 2.6 : 2.1, 0, Math.PI * 2); mapCtx.fill();
+  });
+
+  mapCtx.restore();
+
+  // 4) PRE-BOSS DRAMATIC SPOTLIGHT DARKNESS (Clears completely at Dawn 06:00!)
+  if (!dawn) {
+    const pxS = mapOffX + finalLantern.lx * mapScale, pyS = mapOffY + finalLantern.ly * mapScale;
+    const lRad = Math.max(50, (220 + STATE.lives * 30) * mapScale);
+    const darkGrad = mapCtx.createRadialGradient(pxS, pyS, lRad * 0.28, pxS, pyS, lRad * 1.85);
+    darkGrad.addColorStop(0, 'rgba(255, 200, 110, 0.12)');
+    darkGrad.addColorStop(0.5, 'rgba(18, 4, 14, 0.26)');
+    darkGrad.addColorStop(1, 'rgba(6, 2, 10, 0.68)');
+    mapCtx.fillStyle = darkGrad; mapCtx.fillRect(0, 0, W, H);
+  }
+}
+
 /* ---- 2.5D Cast Shadow Helper (stretches dynamically away from player's lantern!) ---- */
 function drawCastShadow(ctx, ox, oy, radiusX, height, lx, ly) {
   const dx = ox - lx, dy = oy - ly;
@@ -4192,11 +6086,30 @@ function drawTent25D(ctx, lm, isCleared, isNear, keysCount, lx, ly) {
   ctx.beginPath(); ctx.ellipse(x, y + ry * 0.2, r * 1.4, ry * 1.4, 0, 0, Math.PI * 2); ctx.fill();
 
   if (isNear) {
-    ctx.strokeStyle = '#ffe08a'; ctx.lineWidth = 2.5;
-    ctx.setLineDash([6, 4]);
-    ctx.beginPath(); ctx.ellipse(x, y, r + 10, ry + 6, 0, 0, Math.PI * 2); ctx.stroke();
-    ctx.setLineDash([]);
+    // Rotating Ornate Golden Alchemy Interact Ring!
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.strokeStyle = '#ffe08a'; ctx.lineWidth = 2.4;
+    ctx.setLineDash([10, 6]); ctx.lineDashOffset = -mapTick * 24;
+    ctx.beginPath(); ctx.ellipse(0, 0, r + 12, ry + 7, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([4, 8]); ctx.lineDashOffset = mapTick * 18;
+    ctx.strokeStyle = 'rgba(255, 244, 194, 0.55)'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.ellipse(0, 0, r + 18, ry + 11, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
   }
+
+  // Warm Volumetric Doorway Light Cone spilling forward across the cobblestones!
+  const doorBaseY = y + ry * 0.96;
+  const cone = ctx.createLinearGradient(x, doorBaseY - 8, x, doorBaseY + 52);
+  cone.addColorStop(0, isCleared ? 'rgba(130, 255, 195, 0.36)' : 'rgba(255, 214, 122, 0.34)');
+  cone.addColorStop(1, 'transparent');
+  ctx.fillStyle = cone;
+  ctx.beginPath();
+  ctx.moveTo(x - 13, doorBaseY - 2);
+  ctx.lineTo(x + 13, doorBaseY - 2);
+  ctx.lineTo(x + 36, doorBaseY + 50);
+  ctx.lineTo(x - 36, doorBaseY + 50);
+  ctx.closePath(); ctx.fill();
 
   // Sweeping Sky Spotlights behind Big Top
   if (type === 'boss') {
@@ -4278,11 +6191,32 @@ function drawTent25D(ctx, lm, isCleared, isNear, keysCount, lx, ly) {
     ctx.strokeStyle = 'rgba(255,217,125,0.28)'; ctx.lineWidth = 0.9; ctx.stroke();
   });
 
-  // Gold Scalloped Eave Trim
-  ctx.strokeStyle = isNear ? '#fff2b2' : '#e0b354'; ctx.lineWidth = 2.4;
+  // Gold Scalloped Eave Trim + Swaying Fringe Tassels!
+  ctx.strokeStyle = isNear ? '#fff2b2' : '#e0b354'; ctx.lineWidth = 2.6;
   ctx.beginPath();
   ctx.ellipse(x, eaveY, r + 5, ry + 3, 0, 0, Math.PI);
   ctx.stroke();
+  const tasselCount = type === 'boss' ? 11 : 8;
+  for (let t = 0; t <= tasselCount; t++) {
+    const ta = (t / tasselCount) * Math.PI;
+    const tx = x + Math.cos(ta) * (r + 5);
+    const ty = eaveY + Math.sin(ta) * (ry + 3);
+    const sw = Math.sin(mapTick * 3.4 + t * 0.9) * 1.8;
+    ctx.strokeStyle = '#ffd97d'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(tx + sw, ty + 6); ctx.stroke();
+    ctx.fillStyle = t % 2 === 0 ? '#ffe8a3' : color;
+    ctx.beginPath(); ctx.arc(tx + sw, ty + 7, 1.9, 0, Math.PI * 2); ctx.fill();
+  }
+  // Rising Golden Victory Sparkles around Cleared Tents!
+  if (isCleared) {
+    for (let s = 0; s < 4; s++) {
+      const spA = mapTick * 1.2 + s * 1.57;
+      const spX = x + Math.cos(spA) * (r * 0.72);
+      const spY = eaveY - 12 - ((mapTick * 16 + s * 22) % 58);
+      ctx.fillStyle = 'rgba(135, 255, 198, 0.72)';
+      ctx.beginPath(); ctx.arc(spX, spY, 2.1, 0, Math.PI * 2); ctx.fill();
+    }
+  }
 
   // 4) Tent-Specific Animated 3D Props!
   if (id === 'booth0') {
@@ -4436,73 +6370,141 @@ function drawSouthGate25D(ctx) {
   ctx.strokeRect(gx + 66 - openW, gy - 50 - swingY, openW, 46);
 }
 
-/* ---- 2.5D Cloaked Player Character (Visitor #014) ---- */
+/* ---- 2.5D Cloaked Player Character (Upgraded Flowing Cloak, Scarf, Boots & Oil Lantern!) ---- */
 function drawPlayer25D(ctx) {
   const x = PLAYER.x, y = PLAYER.y;
-  const bob = Math.sin(PLAYER.walkPhase) * 2.8;
-  const stride = Math.sin(PLAYER.walkPhase) * 4;
+  const mv = PLAYER.moving;
+  const breath = Math.sin(mapTick * 2.4) * 1.0;
+  const bob = Math.abs(Math.sin(PLAYER.walkPhase)) * -3.4 * mv + breath;
+  const stride = Math.sin(PLAYER.walkPhase) * 5.2 * mv;
+  const liftL = Math.max(0, Math.cos(PLAYER.walkPhase)) * 3.2 * mv;
+  const liftR = Math.max(0, -Math.cos(PLAYER.walkPhase)) * 3.2 * mv;
   const dirX = Math.cos(PLAYER.facing), dirY = Math.sin(PLAYER.facing);
+  const clothLag = -PLAYER.vx * 2.2 + Math.sin(mapTick * 3.2) * 1.6;
 
-  // Compass pointer ring on ground
+  // Pulsing Golden Objective Compass Pointer on ground
   const targetObj = getNextObjectivePoint();
   if (targetObj && Math.hypot(targetObj.x - x, targetObj.y - y) > 105) {
     const ang = Math.atan2(targetObj.y - y, targetObj.x - x);
-    const cx = x + Math.cos(ang) * 32, cy = y + Math.sin(ang) * 18;
+    const pulse = 33 + Math.sin(mapTick * 4) * 2.5;
+    const cx = x + Math.cos(ang) * pulse, cy = y + Math.sin(ang) * (pulse * 0.56);
     ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang);
-    ctx.fillStyle = '#ffe08a';
-    ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(-4, -4.5); ctx.lineTo(-4, 4.5); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#ffe08a'; ctx.strokeStyle = '#5c2808'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(9, 0); ctx.lineTo(-4, -5); ctx.lineTo(-2, 0); ctx.lineTo(-4, 5); ctx.closePath();
+    ctx.fill(); ctx.stroke();
     ctx.restore();
   }
 
-  // Contact shadow
-  ctx.fillStyle = 'rgba(0,0,0,0.6)';
-  ctx.beginPath(); ctx.ellipse(x, y + 2, 14, 7, 0, 0, Math.PI*2); ctx.fill();
+  // Soft layered contact shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.58)';
+  ctx.beginPath(); ctx.ellipse(x, y + 2, 16, 7.5, 0, 0, Math.PI * 2); ctx.fill();
 
-  // Animated Legs
-  ctx.strokeStyle = '#1c0f24'; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(x - 4, y - 6); ctx.lineTo(x - 4 - stride*0.4, y + 1); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(x + 4, y - 6); ctx.lineTo(x + 4 + stride*0.4, y + 1); ctx.stroke();
+  // Animated Boots with Heel-Toe Arc!
+  ctx.strokeStyle = '#1b0f24'; ctx.lineWidth = 3.8; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x - 4.5, y - 9); ctx.lineTo(x - 5 - stride * 0.55, y + 1 - liftL); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x + 4.5, y - 9); ctx.lineTo(x + 5 + stride * 0.55, y + 1 - liftR); ctx.stroke();
+  ctx.fillStyle = '#3b241d';
+  ctx.beginPath(); ctx.ellipse(x - 5 - stride * 0.55, y + 1.5 - liftL, 4.2, 2.3, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(x + 5 + stride * 0.55, y + 1.5 - liftR, 4.2, 2.3, 0, 0, Math.PI * 2); ctx.fill();
 
-  // 2.5D Flowing Crimson Cloak Body (upright trapezoid/cone!)
-  ctx.fillStyle = '#8e1b2d'; ctx.strokeStyle = '#ffd97d'; ctx.lineWidth = 1.6;
+  // Fluttering Golden Scarf Tail behind shoulders!
+  const scX = x - dirX * 9 + clothLag * 1.35;
+  const scY = y - 16 + bob + Math.sin(mapTick * 5.2) * 2.4;
+  ctx.strokeStyle = '#e8b954'; ctx.lineWidth = 3.6; ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.moveTo(x - 12, y - 2 + bob * 0.4);
-  ctx.lineTo(x - 8, y - 24 + bob);
-  ctx.lineTo(x + 8, y - 24 + bob);
-  ctx.lineTo(x + 12, y - 2 + bob * 0.4);
+  ctx.moveTo(x - dirX * 2, y - 22 + bob);
+  ctx.quadraticCurveTo(x - dirX * 6 + clothLag * 0.7, y - 18 + bob, scX, scY);
+  ctx.stroke();
+
+  // Layered Crimson Cloak (Dark Inner Shadow + Shaded Outer Mantle + Gold Hem!)
+  ctx.fillStyle = '#470a18';
+  ctx.beginPath();
+  ctx.moveTo(x - 13 + clothLag * 0.65, y - 2);
+  ctx.lineTo(x - 9, y - 25 + bob);
+  ctx.lineTo(x + 9, y - 25 + bob);
+  ctx.lineTo(x + 13 + clothLag * 0.65, y - 2);
+  ctx.closePath(); ctx.fill();
+
+  const cloakGrad = ctx.createLinearGradient(x - 12, y - 25, x + 12, y);
+  cloakGrad.addColorStop(0, '#b3243b');
+  cloakGrad.addColorStop(0.55, '#821427');
+  cloakGrad.addColorStop(1, '#520a18');
+  ctx.fillStyle = cloakGrad;
+  ctx.strokeStyle = '#f2c86b'; ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(x - 12.5 + clothLag * 0.8, y - 3 + bob * 0.3);
+  ctx.quadraticCurveTo(x - 11 + clothLag * 0.35, y - 14 + bob * 0.6, x - 8.5, y - 25 + bob);
+  ctx.lineTo(x + 8.5, y - 25 + bob);
+  ctx.quadraticCurveTo(x + 11 + clothLag * 0.35, y - 14 + bob * 0.6, x + 12.5 + clothLag * 0.8, y - 3 + bob * 0.3);
+  ctx.quadraticCurveTo(x + clothLag * 0.75, y + 0.5, x - 12.5 + clothLag * 0.8, y - 3 + bob * 0.3);
   ctx.closePath(); ctx.fill(); ctx.stroke();
 
-  // Hood / Head
-  ctx.fillStyle = '#f3e5c8';
-  ctx.beginPath(); ctx.arc(x, y - 28 + bob, 7.5, 0, Math.PI*2); ctx.fill();
-  ctx.fillStyle = '#5c1020';
-  ctx.beginPath(); ctx.arc(x, y - 30 + bob, 8.2, Math.PI * 1.05, Math.PI * 1.95); ctx.fill();
+  // Golden Scarf Collar & Brass Clasp
+  ctx.fillStyle = '#e5b752';
+  ctx.beginPath(); ctx.ellipse(x, y - 24 + bob, 9.5, 3.6, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#fff3bf'; ctx.beginPath(); ctx.arc(x + dirX * 3, y - 23.5 + bob, 2, 0, Math.PI * 2); ctx.fill();
 
-  // Swinging Brass Oil Lantern held outward
-  const lx = x + dirX * 18;
-  const ly = y - 16 + dirY * 8 + bob + Math.cos(PLAYER.walkPhase) * 1.8;
-  ctx.strokeStyle = '#d4a359'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(x + dirX * 6, y - 18 + bob); ctx.lineTo(lx, ly - 4); ctx.stroke();
+  // Head + Warm Rim-Lit Face + Pointed Traveler Hood
+  ctx.fillStyle = '#f3e3c6';
+  ctx.beginPath(); ctx.arc(x, y - 30.5 + bob, 7.6, 0, Math.PI * 2); ctx.fill();
+  // Subtle directional eyes when facing forward/side
+  if (dirY > -0.45) {
+    const ex = dirX * 2.6;
+    ctx.fillStyle = '#201024';
+    ctx.beginPath();
+    ctx.arc(x - 2.3 + ex, y - 30 + bob, 1.15, 0, Math.PI * 2);
+    ctx.arc(x + 2.3 + ex, y - 30 + bob, 1.15, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // Hood mantle over top of head
+  ctx.fillStyle = '#681022'; ctx.strokeStyle = '#e5b752'; ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.arc(x, y - 31.5 + bob, 8.6, Math.PI * 0.92, Math.PI * 2.08);
+  ctx.lineTo(x + 4 - dirX * 4, y - 37.5 + bob);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
 
-  const lg = ctx.createRadialGradient(lx, ly, 1, lx, ly, 24);
-  lg.addColorStop(0, 'rgba(255,235,145,0.9)'); lg.addColorStop(1, 'transparent');
-  ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(lx, ly, 24, 0, Math.PI*2); ctx.fill();
-  ctx.fillStyle = '#fff5c2'; ctx.strokeStyle = '#9c7224'; ctx.lineWidth = 1.2;
-  ctx.fillRect(lx - 3.5, ly - 4, 7, 8); ctx.strokeRect(lx - 3.5, ly - 4, 7, 8);
+  // Pendulum-Swinging Brass Oil Lantern with Flickering Teardrop Flame!
+  const armX = x + dirX * 7, armY = y - 19 + bob;
+  const handX = x + dirX * 19, handY = y - 18 + dirY * 7 + bob;
+  ctx.strokeStyle = '#6e1124'; ctx.lineWidth = 3.2; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(armX, armY); ctx.lineTo(handX, handY); ctx.stroke();
+
+  const swX = Math.sin(PLAYER.lanternSwing) * 4.5;
+  const lx = handX + swX, ly = handY + 7;
+  // Lantern handle hook
+  ctx.strokeStyle = '#e0b354'; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(handX, handY); ctx.lineTo(lx, ly - 5); ctx.stroke();
+
+  // Multi-layer warm lantern halo
+  const flk = 1 + Math.sin(mapTick * 15) * 0.08;
+  const lg = ctx.createRadialGradient(lx, ly, 1, lx, ly, 30 * flk);
+  lg.addColorStop(0, 'rgba(255, 245, 185, 0.95)');
+  lg.addColorStop(0.45, 'rgba(255, 190, 82, 0.38)');
+  lg.addColorStop(1, 'transparent');
+  ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(lx, ly, 30 * flk, 0, Math.PI * 2); ctx.fill();
+
+  // Brass lantern body + glass cage + flickering teardrop flame
+  ctx.fillStyle = 'rgba(255, 232, 148, 0.92)'; ctx.strokeStyle = '#9c6e22'; ctx.lineWidth = 1.3;
+  ctx.fillRect(lx - 4, ly - 4.5, 8, 9.5); ctx.strokeRect(lx - 4, ly - 4.5, 8, 9.5);
+  ctx.fillStyle = '#5c3812'; ctx.fillRect(lx - 5, ly - 6, 10, 2); ctx.fillRect(lx - 5, ly + 4.5, 10, 2);
+  // Inner flame
+  ctx.fillStyle = '#ff922b';
+  ctx.beginPath(); ctx.ellipse(lx, ly + 0.5, 2.2, 3.3 * flk, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#fff9db';
+  ctx.beginPath(); ctx.arc(lx, ly + 1, 1.3, 0, Math.PI * 2); ctx.fill();
+
+  // Floating lantern ember sparks
+  PLAYER.sparks.forEach(s => {
+    ctx.fillStyle = `rgba(255, 224, 130, ${Math.max(0, s.life * 0.85)})`;
+    ctx.beginPath(); ctx.arc(s.x, s.y, Math.max(0.5, 1.7 * s.life), 0, Math.PI * 2); ctx.fill();
+  });
+
   return { lx, ly };
 }
 
 function drawOverworld25D(dt = 1) {
   const W = mapCanvas.width, H = mapCanvas.height;
-  const baseFit = Math.min(W / WORLD.w, H / WORLD.h);
-  mapScale = Math.max(baseFit, W < 740 ? 0.92 : baseFit * 1.04) * camZoom;
-  const focusX = camFocusX !== null ? camFocusX : PLAYER.x;
-  const focusY = camFocusY !== null ? camFocusY : (PLAYER.y - 25);
-  const camX = W / 2 - focusX * mapScale;
-  const camY = H / 2 - focusY * mapScale;
-  const minX = W - WORLD.w * mapScale, minY = H - WORLD.h * mapScale;
-  mapOffX = WORLD.w * mapScale <= W ? (W - WORLD.w * mapScale) / 2 : Math.min(0, Math.max(minX, camX));
-  mapOffY = WORLD.h * mapScale <= H ? (H - WORLD.h * mapScale) / 2 : Math.min(0, Math.max(minY, camY));
+  updateSmoothCam(W, H, dt);
 
   mapCtx.fillStyle = STATE.bossDefeated ? '#261428' : '#07040c';
   mapCtx.fillRect(0, 0, W, H);
@@ -4724,6 +6726,83 @@ function exitBoothToMap() {
       saveProgress();
       setTimeout(() => playBarnabyMemoryCutscene(), 280);
     }
+    // Phase 3: Madam Vespera removes her blindfold on first Key #2 victory in World 2!
+    if (STATE.currentWorld === 'world2' && exitedBoothId === 1 && STATE.keys[1] && !STATE.vesperaCutsceneSeen) {
+      STATE.vesperaCutsceneSeen = true;
+      saveProgress();
+      setTimeout(() => playVesperaMemoryCutscene(), 280);
+    }
+    // Phase 4: Echo & Shade's crimson strings snap on first Key #3 victory in World 3!
+    if (STATE.currentWorld === 'world3' && exitedBoothId === 2 && STATE.keys[2] && !STATE.echoCutsceneSeen) {
+      STATE.echoCutsceneSeen = true;
+      saveProgress();
+      setTimeout(() => playEchoShadeMemoryCutscene(), 280);
+    }
+  });
+}
+
+function playEchoShadeMemoryCutscene() {
+  const hasLantern = Boolean(STATE.relics[2]);
+  const allThreeRelics = STATE.relics.every(Boolean);
+  const nodes = {
+    em1: {
+      who: 'twins', speaker: 'Echo & Shade (#011 & #012) — Bebas dari Benang',
+      text: 'Krak… benang merahnya putus semua! Suara kami… kembali normal! Terima kasih, #014… kami tidak lagi dikendalikan oleh Viktor!',
+      next: hasLantern ? 'em_lantern' : 'em2'
+    },
+    em_lantern: {
+      who: 'twins', speaker: 'Echo & Shade (#011 & #012)',
+      text: allThreeRelics
+        ? 'Hei, itu Lentera Retak milik kakak berkacamata (#013)—dan kau juga membawa Jam Saku Barnaby serta Koin Vespera!! Ketiga Relik Memori sudah lengkap! Bawa semuanya ke Tenda Utama untuk memusnahkan kutukan 1928 selamanya!'
+        : 'Hei, itu Lentera Retak milik kakak berkacamata (#013)! Dia menjatuhkannya di air mancur saat Viktor menyeretnya ke Tenda Utama beberapa menit lalu. Bawa lentera itu supaya dia tahu kau datang menolongnya!',
+      choices: [{ label: '🏮 "Aku akan membebaskan Lina dan menghentikan Viktor!"', flag: 'showedLinaLantern', next: 'em3' }]
+    },
+    em2: {
+      who: 'twins', speaker: 'Echo & Shade (#011 & #012)',
+      text: 'Ini Kunci Kuningan #3 terakhir untukmu, #014. Ketiga rantai Gerbang Agung di Timur sudah hancur—Lina (#013) sedang menunggumu di Tenda Utama!',
+      choices: [{ label: '🗝️ "Terima kasih, Echo & Shade!"', next: 'em3' }]
+    },
+    em3: {
+      who: 'twins', speaker: 'Echo & Shade (#011 & #012)',
+      text: 'Ingat pesan terakhir Lina: Viktor adalah Pengunjung #001 yang kalah di 1928. Jangan gentar menghadapi 3 ilusi campurannya—kami semua mendukungmu!',
+      choices: [{ label: '👑 Menuju Gerbang Agung Timur →', next: null }]
+    }
+  };
+  startDialogue(nodes, 'em1', () => {
+    SFX.playKey();
+    spawnFloatText('👑 GERBANG AGUNG TERBUKA!', '#ff4d6d');
+    showToast('✨ Semua 3 Kunci terkumpul! Gerbang Agung menuju Tenda Utama telah terbuka!');
+  });
+}
+
+function playVesperaMemoryCutscene() {
+  const hasCoin = Boolean(STATE.relics[1]);
+  const nodes = {
+    vm1: {
+      who: 'vespera', speaker: 'Madam Vespera (#009) — Tanpa Penutup Mata',
+      text: 'Kain merah ini… akhirnya jatuh juga. Sudah hampir seabad aku tidak melihat cahaya bulan secara langsung. Perhitungan peluangmu benar-benar mematahkan roda curang Viktor…',
+      next: hasCoin ? 'vm_coin' : 'vm2'
+    },
+    vm_coin: {
+      who: 'vespera', speaker: 'Madam Vespera (#009)',
+      text: 'Tunggu—yang berkilau di sakumu itu… KOIN PERAK DUA SISIKU?! Aku menjatuhkannya malam itu sebelum Viktor menutup mataku! Simpanlah koin itu baik-baik sampai kau menemuinya di Tenda Utama—kenangan kami adalah kunci kehancurannya!',
+      choices: [{ label: '🪙 "Akan kubawa koin ini dan membebaskan kalian semua!"', flag: 'showedVesperaCoin', next: 'vm3' }]
+    },
+    vm2: {
+      who: 'vespera', speaker: 'Madam Vespera (#009)',
+      text: 'Ambillah Kunci Kuningan #2 ini, #014. Aku telah menurunkan Jembatan Kabut di sisi Timur gang ini agar kau bisa mengejar jejak Lina (#013).',
+      choices: [{ label: '🗝️ "Terima kasih, Madam Vespera!"', next: 'vm3' }]
+    },
+    vm3: {
+      who: 'vespera', speaker: 'Madam Vespera (#009)',
+      text: 'Waspadalah di wilayah si kembar Echo & Shade… mereka suka menukar peluang dengan pengambilan TANPA pengembalian. Semoga perhitunganmu selalu tajam!',
+      choices: [{ label: '🌉 Menuju Jembatan Kabut Timur →', next: null }]
+    }
+  };
+  startDialogue(nodes, 'vm1', () => {
+    SFX.playKey();
+    spawnFloatText('🌉 JEMBATAN KABUT TURUN!', '#4de2c4');
+    showToast('✨ Jembatan Kabut di Timur telah turun! Berjalanlah ke sisi Timur gang.');
   });
 }
 
@@ -4777,101 +6856,306 @@ function updateBoothHP() {
   document.getElementById('hpBarFill').style.width = `${(remaining / total) * 100}%`;
 }
 
-/* ---- Animated Guardian Canvas (With Reactive Hurt / Evil Grin / Boss Mask Cracks + Captive #013!) ---- */
+/* ---- High-DPI Animated Guardian Stage (560x400 Crisp HD + Particle Shatter Bursts!) ---- */
+let guardianParts = [];
+function spawnGuardianBurst(color = '#ffe08a', count = 24) {
+  for (let i = 0; i < count; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const sp = 2.2 + Math.random() * 6.5;
+    guardianParts.push({
+      x: 280 + (Math.random() - 0.5) * 40,
+      y: 200 + (Math.random() - 0.5) * 30,
+      vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.5,
+      r: 2.5 + Math.random() * 4.5, life: 1, color
+    });
+  }
+}
+
 (function animateGuardian() {
   const c = document.getElementById('guardianCanvas');
   const ctx = c.getContext('2d');
-  function loop() {
+  let lastGTime = performance.now();
+
+  function drawGearHalo(cx, cy, r, teeth, rot, col) {
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot);
+    ctx.strokeStyle = col; ctx.fillStyle = col + '22'; ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let i = 0; i < teeth * 2; i++) {
+      const a = (i / (teeth * 2)) * Math.PI * 2;
+      const rad = i % 2 === 0 ? r : r * 0.85;
+      if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+    }
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.52, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+
+  function loop(now) {
     requestAnimationFrame(loop);
+    const dt = Math.min(2.5, Math.max(0.2, ((now || performance.now()) - lastGTime) / 16.67));
+    lastGTime = now || performance.now();
     if (STATE.screen !== 'boothScreen' || !STATE.currentBooth) return;
-    guardianAnimTick += 0.04;
-    if (guardianHurtTimer > 0) guardianHurtTimer--;
-    if (guardianGrinTimer > 0) guardianGrinTimer--;
+    guardianAnimTick += 0.036 * dt;
+    if (guardianHurtTimer > 0) guardianHurtTimer = Math.max(0, guardianHurtTimer - dt);
+    if (guardianGrinTimer > 0) guardianGrinTimer = Math.max(0, guardianGrinTimer - dt);
+
     const b = STATE.currentBooth;
-    const w = c.width, h = c.height;
-    ctx.fillStyle = guardianHurtTimer > 0 ? '#3e0c18' : '#0c0612';
-    ctx.fillRect(0, 0, w, h);
+    const w = c.width, h = c.height; // 560 x 400 HD!
 
-    // Sweeping spotlights
-    const sx = w/2 + Math.sin(guardianAnimTick * (b.isBoss ? 1.5 : 0.9)) * 65;
-    const spot = ctx.createRadialGradient(sx, 0, 10, w/2, h/2, 165);
-    spot.addColorStop(0, `${b.color}48`); spot.addColorStop(1, 'transparent');
-    ctx.fillStyle = spot; ctx.fillRect(0, 0, w, h);
+    // Rich theatrical stage backdrop
+    const bg = ctx.createRadialGradient(w/2, h*0.42, 20, w/2, h/2, 340);
+    bg.addColorStop(0, guardianHurtTimer > 0 ? '#5c1022' : '#24102b');
+    bg.addColorStop(1, '#08040e');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
 
-    const shakeX = guardianHurtTimer > 0 ? (Math.random()-0.5)*15 : 0;
-    const bob = Math.sin(guardianAnimTick * 1.8) * 6;
-    ctx.save();
-    ctx.translate(w/2 + shakeX, h/2 + bob);
+    // Dual sweeping volumetric stage spotlights
+    [-1, 1].forEach(dir => {
+      const sx = w/2 + Math.sin(guardianAnimTick * (b.isBoss ? 1.3 : 0.8) + dir) * 140;
+      const beam = ctx.createLinearGradient(sx, 0, w/2 + dir * 40, h);
+      beam.addColorStop(0, `${b.color}55`); beam.addColorStop(1, 'transparent');
+      ctx.fillStyle = beam;
+      ctx.beginPath(); ctx.moveTo(sx - 24, 0); ctx.lineTo(sx + 24, 0); ctx.lineTo(w/2 + dir * 130, h); ctx.lineTo(w/2 - dir * 50, h); ctx.closePath();
+      ctx.fill();
+    });
 
+    // Floating atmospheric stage motes
+    for (let m = 0; m < 10; m++) {
+      const mx = (w * ((m * 0.13 + guardianAnimTick * 0.02) % 1));
+      const my = h - ((guardianAnimTick * 18 + m * 41) % h);
+      ctx.fillStyle = `${b.color}66`;
+      ctx.beginPath(); ctx.arc(mx, my, 2.2, 0, Math.PI * 2); ctx.fill();
+    }
+
+    const shakeX = guardianHurtTimer > 0 ? (Math.random() - 0.5) * 24 : 0;
+    const shakeY = guardianHurtTimer > 0 ? (Math.random() - 0.5) * 14 : 0;
+    const bob = Math.sin(guardianAnimTick * 1.9) * 9;
     const eyeCol = guardianGrinTimer > 0 ? '#ff1e42' : (b.id === 0 ? '#ff4d6d' : '#ffe08a');
 
+    ctx.save();
+    ctx.translate(w / 2 + shakeX, h / 2 + 12 + bob + shakeY);
+
     if (b.id === 0) {
-      ctx.save(); ctx.rotate(guardianAnimTick * (guardianHurtTimer > 0 ? -2.2 : 0.8));
-      ctx.strokeStyle = '#e0b35466'; ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.arc(0, 0, 62, 0, Math.PI*2); ctx.stroke();
-      for (let i=0;i<8;i++){ const a=i*Math.PI/4; ctx.fillStyle='#e0b354'; ctx.fillRect(Math.cos(a)*58-4, Math.sin(a)*58-4, 8, 8); }
-      ctx.restore();
-      ctx.fillStyle = '#efe0be'; ctx.strokeStyle = '#7d1522'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.ellipse(0, 0, 34, 42, 0, 0, Math.PI*2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#150818';
-      ctx.beginPath(); ctx.arc(-12, -8, 7, 0, Math.PI*2); ctx.arc(12, -8, 7, 0, Math.PI*2); ctx.fill();
-      ctx.fillStyle = eyeCol;
-      ctx.beginPath(); ctx.arc(-12, -8, guardianGrinTimer>0?4:2.5, 0, Math.PI*2); ctx.arc(12, -8, guardianGrinTimer>0?4:2.5, 0, Math.PI*2); ctx.fill();
-      ctx.strokeStyle = '#7d1522'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(0, 8, 18, 0.15*Math.PI, 0.85*Math.PI); ctx.stroke();
-    } else if (b.id === 1) {
-      ctx.save(); ctx.rotate(-guardianAnimTick * 0.75);
-      for (let i=0;i<8;i++){
-        ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0,0,66,i*Math.PI/4,(i+1)*Math.PI/4); ctx.closePath();
-        ctx.fillStyle = i%2===0 ? '#4c1a57' : '#210c2b'; ctx.fill();
-        ctx.strokeStyle='#e0b35455'; ctx.stroke();
+      // === BARNABY — CLOCKWORK CLOWN ===
+      drawGearHalo(0, -10, 140, 14, guardianAnimTick * (guardianHurtTimer > 0 ? -2.2 : 0.55), '#e0b354');
+      drawGearHalo(-105, -75, 58, 9, -guardianAnimTick * 1.1, '#c48332');
+      drawGearHalo(108, 65, 52, 8, -guardianAnimTick * 1.25, '#c48332');
+
+      // Articulated Ruffled Jester Collar
+      for (let p = -3; p <= 3; p++) {
+        ctx.fillStyle = p % 2 === 0 ? '#8c1628' : '#2a122e';
+        ctx.strokeStyle = '#ffd97d'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.ellipse(p * 22, 88 + Math.abs(p) * 3, 24, 18, p * 0.14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       }
-      ctx.restore();
-      ctx.fillStyle = '#190c22'; ctx.strokeStyle = '#c77dff'; ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.arc(0, -4, 30, 0, Math.PI*2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#a81c2e'; ctx.fillRect(-31, -14, 62, 13);
-      ctx.fillStyle = eyeCol; ctx.beginPath(); ctx.arc(0, -7, 4.5, 0, Math.PI*2); ctx.fill();
-    } else if (b.id === 2) {
-      [-40, 40].forEach((ox, idx) => {
-        const sw = Math.sin(guardianAnimTick * 2 + idx * Math.PI) * 5;
-        ctx.strokeStyle = '#e63946'; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.moveTo(ox, -100); ctx.lineTo(ox + sw, -20); ctx.stroke();
-        ctx.fillStyle = idx === 0 ? '#e8dcc4' : '#241430';
-        ctx.strokeStyle = '#4de2c4'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(ox + sw, 0, 24, 0, Math.PI*2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = guardianGrinTimer>0 ? '#ff1e42' : (idx === 0 ? '#14091b' : '#4de2c4');
-        ctx.beginPath(); ctx.arc(ox + sw - 8, -4, 3.5, 0, Math.PI*2); ctx.arc(ox + sw + 8, -4, 3.5, 0, Math.PI*2); ctx.fill();
-        ctx.beginPath(); ctx.arc(ox + sw, 6, 9, 0.1*Math.PI, 0.9*Math.PI); ctx.stroke();
+      // Twin Jester Hat Horns with Swinging Brass Bells!
+      [-1, 1].forEach(dir => {
+        const sw = Math.sin(guardianAnimTick * 3.2 + dir) * 10;
+        ctx.fillStyle = dir < 0 ? '#7c1222' : '#24102c'; ctx.strokeStyle = '#ffd97d'; ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(dir * 18, -72);
+        ctx.quadraticCurveTo(dir * 86, -124, dir * 106 + sw, -54);
+        ctx.quadraticCurveTo(dir * 66, -78, dir * 48, -42);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ffe08a'; ctx.beginPath(); ctx.arc(dir * 106 + sw, -50, 9, 0, Math.PI * 2); ctx.fill();
       });
-    } else {
-      // Viktor Moreau + Captive Lina (#013) Hourglass Cage on the right!
-      ctx.save(); ctx.translate(92, 22);
-      ctx.strokeStyle = '#4de2c4aa'; ctx.lineWidth = 1.5;
-      ctx.strokeRect(-18, -32, 36, 54);
-      ctx.fillStyle = '#4de2c444'; ctx.beginPath(); ctx.arc(0, -10, 8, 0, Math.PI*2); ctx.fill();
-      ctx.fillStyle = '#ffd97d'; ctx.font = '8px monospace'; ctx.textAlign = 'center'; ctx.fillText('#013', 0, 14);
+
+      // Shaded Porcelain Clown Mask
+      const maskG = ctx.createRadialGradient(-18, -22, 12, 0, 0, 95);
+      maskG.addColorStop(0, '#fff4dc'); maskG.addColorStop(0.75, '#e6d0a8'); maskG.addColorStop(1, '#9c7e5a');
+      ctx.fillStyle = maskG; ctx.strokeStyle = '#7d1522'; ctx.lineWidth = 4.5;
+      ctx.beginPath(); ctx.ellipse(0, 0, 68, 84, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      // Crimson Diamond Clown Markings + Clock-Hand Eyes!
+      [-26, 26].forEach(ex => {
+        ctx.fillStyle = '#a81c2e';
+        ctx.beginPath(); ctx.moveTo(ex, -42); ctx.lineTo(ex + 12, -16); ctx.lineTo(ex, 10); ctx.lineTo(ex - 12, -16); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#120616'; ctx.beginPath(); ctx.arc(ex, -16, 13, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = eyeCol; ctx.beginPath(); ctx.arc(ex, -16, guardianGrinTimer > 0 ? 7.5 : 5, 0, Math.PI * 2); ctx.fill();
+        // Tiny spinning clock-hand iris!
+        ctx.strokeStyle = '#ffe08a'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(ex, -16); ctx.lineTo(ex + Math.cos(guardianAnimTick * 4) * 9, -16 + Math.sin(guardianAnimTick * 4) * 9); ctx.stroke();
+      });
+      // Crimson Nose & Painted Grin
+      ctx.fillStyle = '#c92639'; ctx.beginPath(); ctx.arc(0, 4, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#7d1522'; ctx.lineWidth = 4.5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(0, 16, 36, 0.14 * Math.PI, 0.86 * Math.PI); ctx.stroke();
+      // Progressive Porcelain Cracks!
+      if (STATE.qIndex >= 1) {
+        ctx.strokeStyle = '#4de2c4'; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(22, -74); ctx.lineTo(12, -32); ctx.lineTo(28, -4); ctx.lineTo(10, 34); ctx.stroke();
+      }
+      if (STATE.qIndex >= 2) {
+        ctx.beginPath(); ctx.moveTo(-48, -28); ctx.lineTo(-22, 8); ctx.lineTo(-34, 48); ctx.stroke();
+      }
+    } else if (b.id === 1) {
+      // === MADAM VESPERA — BLINDFOLDED CROUPIER ===
+      // Spinning Ornate 8-Sector Fortune Wheel Halo
+      ctx.save(); ctx.rotate(-guardianAnimTick * 0.6);
+      for (let i = 0; i < 8; i++) {
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 142, i * Math.PI / 4, (i + 1) * Math.PI / 4); ctx.closePath();
+        ctx.fillStyle = i % 2 === 0 ? '#511863' : '#210a2e'; ctx.fill();
+        ctx.strokeStyle = '#e0b35488'; ctx.lineWidth = 2; ctx.stroke();
+      }
+      ctx.strokeStyle = '#ffd97d'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(0, 0, 142, 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
 
-      // Ringmaster Hat & Face (cracks visually per phase!)
-      ctx.fillStyle = '#180814'; ctx.strokeStyle = '#ffd97d'; ctx.lineWidth = 2.5;
-      ctx.fillRect(-30, -76, 60, 38); ctx.strokeRect(-30, -76, 60, 38);
-      ctx.fillStyle = '#a81c2e'; ctx.fillRect(-30, -46, 60, 8);
-      ctx.beginPath(); ctx.ellipse(0, -37, 48, 9, 0, 0, Math.PI*2); ctx.fillStyle = '#250a18'; ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#120714'; ctx.beginPath(); ctx.arc(0, 6, 32, 0, Math.PI*2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = eyeCol;
-      ctx.beginPath(); ctx.ellipse(-12, 0, 6, 3.5, 0, 0, Math.PI*2); ctx.ellipse(12, 0, 6, 3.5, 0, 0, Math.PI*2); ctx.fill();
-      if (STATE.qIndex < 1) {
-        ctx.strokeStyle = '#ffd97d'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(12, 0, 10, 0, Math.PI*2); ctx.stroke();
-      } else {
-        // Mask crack lines appear as Boss loses HP!
-        ctx.strokeStyle = '#4de2c4'; ctx.lineWidth = 1.8;
-        ctx.beginPath(); ctx.moveTo(8, -22); ctx.lineTo(14, -4); ctx.lineTo(4, 14); ctx.stroke();
-        if (STATE.qIndex >= 2) { ctx.beginPath(); ctx.moveTo(-20, -14); ctx.lineTo(-6, 6); ctx.lineTo(-16, 24); ctx.stroke(); }
+      // Flowing Midnight Hair + Shoulders
+      ctx.fillStyle = '#150822'; ctx.strokeStyle = '#c77dff'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(-72, 115); ctx.quadraticCurveTo(-78, -60, 0, -96); ctx.quadraticCurveTo(78, -60, 72, 115); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // Golden Crescent Moon Diadem
+      ctx.strokeStyle = '#ffe08a'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(0, -82, 22, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+      ctx.fillStyle = '#c77dff'; ctx.beginPath(); ctx.arc(0, -76, 6.5, 0, Math.PI * 2); ctx.fill();
+
+      // Sculpted Face + Silk Crimson Blindfold + Mystic Third-Eye Sigil
+      ctx.fillStyle = '#e8d2be'; ctx.strokeStyle = '#c77dff'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.ellipse(0, -6, 54, 66, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      const bfTilt = STATE.qIndex >= 2 ? 0.12 : 0;
+      ctx.save(); ctx.rotate(bfTilt);
+      ctx.fillStyle = '#9e172c'; ctx.strokeStyle = '#ffd97d'; ctx.lineWidth = 2.2;
+      ctx.fillRect(-58, -28, 116, 26); ctx.strokeRect(-58, -28, 116, 26);
+      // Glowing Eye Emblem on Blindfold
+      ctx.strokeStyle = eyeCol; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.ellipse(0, -15, 18, 9, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = eyeCol; ctx.beginPath(); ctx.arc(0, -15, guardianGrinTimer > 0 ? 7 : 5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      // Calm Enigmatic Smile
+      ctx.strokeStyle = '#7d1c38'; ctx.lineWidth = 3.2; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-18, 28); ctx.quadraticCurveTo(0, guardianGrinTimer > 0 ? 44 : 36, 18, 28); ctx.stroke();
+
+      // Twin Orbiting Bone Dice!
+      [-1, 1].forEach(dir => {
+        const dx = dir * 138, dy = Math.sin(guardianAnimTick * 2.6 + dir) * 24;
+        ctx.save(); ctx.translate(dx, dy); ctx.rotate(guardianAnimTick * dir);
+        ctx.fillStyle = '#f4ead8'; ctx.strokeStyle = '#e0b354'; ctx.lineWidth = 2.5;
+        ctx.fillRect(-16, -16, 32, 32); ctx.strokeRect(-16, -16, 32, 32);
+        ctx.fillStyle = '#a81c2e';
+        [[-6,-6],[6,6],[0,0]].forEach(([px,py]) => { ctx.beginPath(); ctx.arc(px, py, 3, 0, Math.PI*2); ctx.fill(); });
+        ctx.restore();
+      });
+    } else if (b.id === 2) {
+      // === ECHO & SHADE — TWIN MARIONETTES ===
+      // Overhead Wooden Cross-Controller Bar
+      const barTilt = Math.sin(guardianAnimTick * 1.8) * 0.08;
+      ctx.save(); ctx.translate(0, -152); ctx.rotate(barTilt);
+      ctx.fillStyle = '#5c361d'; ctx.strokeStyle = '#e0b354'; ctx.lineWidth = 2.5;
+      ctx.fillRect(-125, -8, 250, 14); ctx.strokeRect(-125, -8, 250, 14);
+      ctx.restore();
+
+      // Orbiting Glowing Tarot Cards between them!
+      for (let t = 0; t < 3; t++) {
+        const ta = guardianAnimTick * 1.1 + t * 2.09;
+        const tx = Math.cos(ta) * 145, ty = Math.sin(ta) * 44;
+        ctx.save(); ctx.translate(tx, ty); ctx.rotate(Math.sin(ta) * 0.25);
+        ctx.fillStyle = '#1b0d29'; ctx.strokeStyle = '#4de2c4'; ctx.lineWidth = 2;
+        ctx.fillRect(-12, -19, 24, 38); ctx.strokeRect(-12, -19, 24, 38);
+        ctx.fillStyle = '#ffe08a'; ctx.font = '14px serif'; ctx.textAlign = 'center'; ctx.fillText('★', 0, 5);
+        ctx.restore();
       }
-      ctx.strokeStyle = eyeCol; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(-14, 18); ctx.quadraticCurveTo(0, guardianGrinTimer>0 ? 34 : 28, 14, 18); ctx.stroke();
+
+      [-84, 84].forEach((ox, idx) => {
+        const sw = Math.sin(guardianAnimTick * 2.2 + idx * Math.PI) * 12;
+        const snapped = (idx === 0 && STATE.qIndex >= 1) || (idx === 1 && STATE.qIndex >= 2);
+        // Crimson Puppet Strings (snap visually per solved phase!)
+        if (!snapped) {
+          ctx.strokeStyle = '#ff3855'; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.moveTo(ox, -148); ctx.lineTo(ox + sw, -48); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(ox - 28, -148); ctx.lineTo(ox + sw - 26, 26); ctx.stroke();
+        }
+        // Marionette Bust & Articulated Doll Head
+        ctx.fillStyle = idx === 0 ? '#2e162e' : '#142a33'; ctx.strokeStyle = '#4de2c4'; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(ox + sw - 38, 112); ctx.lineTo(ox + sw - 24, 34); ctx.lineTo(ox + sw + 24, 34); ctx.lineTo(ox + sw + 38, 112); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = idx === 0 ? '#f0e2c8' : '#261436';
+        ctx.beginPath(); ctx.arc(ox + sw, -8, 46, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Doll Joint Jaw Lines + Glowing Eyes
+        ctx.strokeStyle = idx === 0 ? '#8c6f54' : '#4de2c466'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(ox + sw - 18, 10); ctx.lineTo(ox + sw - 18, 34); ctx.moveTo(ox + sw + 18, 10); ctx.lineTo(ox + sw + 18, 34); ctx.stroke();
+        ctx.fillStyle = guardianGrinTimer > 0 ? '#ff1e42' : (idx === 0 ? '#180a22' : '#4de2c4');
+        ctx.beginPath(); ctx.arc(ox + sw - 16, -14, 6.5, 0, Math.PI * 2); ctx.arc(ox + sw + 16, -14, 6.5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = idx === 0 ? '#7d1522' : '#ffe08a'; ctx.lineWidth = 2.8;
+        ctx.beginPath(); ctx.arc(ox + sw, 4, 18, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+      });
+    } else {
+      // === VIKTOR MOREAU (#001) — FINAL BOSS + ANIMATED CAPTIVE LINA (#013) ===
+      // Orbiting Golden Illusion Halo behind Viktor
+      ctx.save(); ctx.rotate(guardianAnimTick * 0.45);
+      ctx.strokeStyle = 'rgba(255, 214, 118, 0.35)'; ctx.lineWidth = 3; ctx.setLineDash([14, 10]);
+      ctx.beginPath(); ctx.arc(-20, -10, 148, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]); ctx.restore();
+
+      // Animated Captive Lina (#013) inside Glass Hourglass Cage on Right!
+      ctx.save(); ctx.translate(185, 32);
+      const lCheer = guardianHurtTimer > 0 ? Math.abs(Math.sin(guardianAnimTick * 14)) * -10 : Math.sin(guardianAnimTick * 2.5) * 3;
+      ctx.fillStyle = 'rgba(77, 226, 196, 0.14)'; ctx.strokeStyle = '#4de2c4'; ctx.lineWidth = 2.5;
+      ctx.fillRect(-38, -74, 76, 126); ctx.strokeRect(-38, -74, 76, 126);
+      ctx.fillStyle = '#4a2b1d'; ctx.fillRect(-44, -82, 88, 10); ctx.fillRect(-44, 52, 88, 10);
+      // Trickling sand
+      ctx.strokeStyle = '#ffe08a'; ctx.lineWidth = 2; ctx.setLineDash([4, 4]); ctx.lineDashOffset = -guardianAnimTick * 30;
+      ctx.beginPath(); ctx.moveTo(0, -68); ctx.lineTo(0, 44); ctx.stroke(); ctx.setLineDash([]);
+      // Lina bust inside cage
+      ctx.fillStyle = '#1b3048'; ctx.beginPath(); ctx.moveTo(-18, 44); ctx.lineTo(-12, 4 + lCheer); ctx.lineTo(12, 4 + lCheer); ctx.lineTo(18, 44); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#f3e5c8'; ctx.beginPath(); ctx.arc(0, -10 + lCheer, 14, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1a1226'; ctx.beginPath(); ctx.arc(0, -14 + lCheer, 15, Math.PI, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#e0b354'; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(-5, -9 + lCheer, 4, 0, Math.PI * 2); ctx.arc(5, -9 + lCheer, 4, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#ffe08a'; ctx.font = '700 13px monospace'; ctx.textAlign = 'center';
+      ctx.fillText(guardianHurtTimer > 0 ? '✨ #013!' : 'Lina #013', 0, 74);
+      ctx.restore();
+
+      // Viktor Velvet High-Collar Coat & Crimson Bowtie
+      ctx.save(); ctx.translate(-22, 0);
+      ctx.fillStyle = '#3d0614'; ctx.strokeStyle = '#ffd97d'; ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.moveTo(-88, 140); ctx.lineTo(-62, 54); ctx.lineTo(-26, 36); ctx.lineTo(26, 36); ctx.lineTo(62, 54); ctx.lineTo(88, 140); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      // Crimson Bowtie
+      ctx.fillStyle = '#c92639';
+      ctx.beginPath(); ctx.moveTo(0, 62); ctx.lineTo(-24, 50); ctx.lineTo(-24, 74); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(0, 62); ctx.lineTo(24, 50); ctx.lineTo(24, 74); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ffe08a'; ctx.beginPath(); ctx.arc(0, 62, 6, 0, Math.PI * 2); ctx.fill();
+
+      // Shadowy Porcelain Face + Gleaming Eyes + Monocle
+      ctx.fillStyle = '#140718'; ctx.strokeStyle = '#e0b354'; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.ellipse(0, 4, 58, 66, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = eyeCol;
+      ctx.beginPath(); ctx.ellipse(-22, -6, 12, 6.5, 0, 0, Math.PI * 2); ctx.ellipse(22, -6, 12, 6.5, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Progressive Mask Shatter Cracks + Bursting Teal-Gold Light!
+      if (STATE.qIndex < 1) {
+        ctx.strokeStyle = '#ffd97d'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(22, -6, 19, 0, Math.PI * 2); ctx.stroke();
+      } else {
+        ctx.strokeStyle = '#4de2c4'; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.moveTo(14, -52); ctx.lineTo(28, -10); ctx.lineTo(8, 28); ctx.lineTo(24, 62); ctx.stroke();
+        if (STATE.qIndex >= 2) {
+          ctx.strokeStyle = '#ffe08a'; ctx.lineWidth = 3.8;
+          ctx.beginPath(); ctx.moveTo(-42, -32); ctx.lineTo(-10, 10); ctx.lineTo(-32, 54); ctx.stroke();
+        }
+      }
+      ctx.strokeStyle = eyeCol; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-28, 30); ctx.quadraticCurveTo(0, guardianGrinTimer > 0 ? 58 : 46, 28, 30); ctx.stroke();
+
+      // Towering Tapered Ringmaster Top Hat + Gold Buckle
+      ctx.fillStyle = '#180814'; ctx.strokeStyle = '#ffd97d'; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(-58, -68); ctx.lineTo(-48, -150); ctx.lineTo(48, -150); ctx.lineTo(58, -68); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#b81d33'; ctx.fillRect(-55, -86, 110, 18);
+      ctx.fillStyle = '#ffe08a'; ctx.fillRect(-14, -88, 28, 22);
+      ctx.fillStyle = '#250a18'; ctx.beginPath(); ctx.ellipse(0, -66, 92, 16, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
     }
     ctx.restore();
+
+    // Update & Render Hit / Shatter Particle Bursts!
+    guardianParts.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 0.18 * dt; p.life -= 0.028 * dt; });
+    guardianParts = guardianParts.filter(p => p.life > 0.04);
+    guardianParts.forEach(p => {
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(0.8, p.r * p.life), 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
   }
   loop();
 })();
@@ -5304,6 +7588,8 @@ function selectAnswer(idx) {
     }
 
     guardianHurtTimer = 32;
+    spawnGuardianBurst('#ffe08a', 26);
+    spawnGuardianBurst('#4de2c4', 12);
     SFX.playCorrect();
     const gf = document.getElementById('goldFlash');
     gf.classList.add('active'); setTimeout(()=>gf.classList.remove('active'), 360);
@@ -5329,6 +7615,7 @@ function selectAnswer(idx) {
     STATE.combo = 0;
     if (!alreadySolved) STATE.lives = Math.max(0, STATE.lives - 1);
     guardianGrinTimer = 42;
+    spawnGuardianBurst('#ff3855', 18);
     SFX.playWrong();
     document.body.classList.add('shake');
     const gl = document.getElementById('glitchOverlay');
@@ -5384,7 +7671,7 @@ function nextQuestion() {
       }
       STATE.currentBooth = null;
       updateHUD();
-      openEndingScreen('true');
+      enterWorld4(540, 445);
     } else {
       const wasCleared = STATE.boothCleared[b.id];
       if (!wasCleared) {
@@ -5409,7 +7696,8 @@ function nextQuestion() {
    8. ENDING & ZOLTAR REFLECTION + ESCAPE PASS PNG
 ============================================================================ */
 function openEndingScreen(mode) {
-  if (mode === 'true' && !STATE.bossDefeated && !STATE.teacherDemo) mode = 'preview';
+  if ((mode === 'true' || mode === 'secret') && !STATE.bossDefeated && !STATE.teacherDemo) mode = 'preview';
+  if (mode === 'true' && STATE.bossDefeated && STATE.relics.every(Boolean)) mode = 'secret';
   transitionTo('endingScreen', () => {
     const scr = document.getElementById('endingScreen');
     const acc = STATE.totalAnswered ? Math.round((STATE.totalCorrect / STATE.totalAnswered) * 100) : 0;
@@ -5418,7 +7706,14 @@ function openEndingScreen(mode) {
     document.getElementById('endKeys').textContent = `${STATE.keys.filter(Boolean).length}/3`;
     document.getElementById('endCombo').textContent = STATE.maxCombo;
 
-    if (mode === 'true') {
+    if (mode === 'secret') {
+      scr.classList.add('dawn');
+      document.getElementById('endingTag').textContent = '🌟 FAJAR PUKUL 06:00 • AKHIR SEJATI RAHASIA (3/3 RELIK)';
+      document.getElementById('endingTitle').textContent = 'KUTUKAN 1928 MUSNAH SELAMANYA!';
+      document.getElementById('endingStory').textContent =
+        `Dengan kekuatan perhitungan peluang dan ketiga Relik Memori (Jam Saku Barnaby, Koin Perak Vespera, dan Lentera Lina), topeng Viktor Moreau (#001) luruh menjadi cahaya emas. Kamu (${STATE.playerName}), Lina (#013), sekaligus roh Barnaby, Vespera, Echo & Shade, dan Viktor akhirnya bebas dari kutukan 1928 menuju fajar yang tenang!`;
+      document.getElementById('badEndRetry').style.display = 'none';
+    } else if (mode === 'true') {
       scr.classList.add('dawn');
       document.getElementById('endingTag').textContent = '🌅 FAJAR PUKUL 06:00 • AKHIR SEJATI';
       document.getElementById('endingTitle').textContent = 'KUTUKAN MIDNIGHT MIDWAY PATAH!';
@@ -5480,7 +7775,10 @@ function generateEscapePass() {
   const acc = STATE.totalAnswered ? Math.round((STATE.totalCorrect / STATE.totalAnswered) * 100) : 0;
   const hardest = document.getElementById('hardestBoothSelect').value;
   const reflText = document.getElementById('reflectionText').value.trim() || 'Berhasil membongkar rahasia peluang & kombinatorika di Midnight Midway!';
-  const rank = STATE.bossDefeated && acc >= 80 ? 'PENAKLUK PELUANG SEJATI'
+  const allRelics = STATE.relics.every(Boolean);
+  const relicCount = STATE.relics.filter(Boolean).length;
+  const rank = STATE.bossDefeated && allRelics ? 'PENAKLUK KUTUKAN 1928 (3/3 RELIK)'
+             : STATE.bossDefeated && acc >= 80 ? 'PENAKLUK PELUANG SEJATI'
              : STATE.bossDefeated ? 'PENYINTAS TENGAH MALAM' : 'PENJELAJAH KARNAVAL';
 
   const g = ctx.createLinearGradient(0, 0, W, H);
@@ -5544,8 +7842,9 @@ function generateEscapePass() {
     }
     if (line.trim() && y <= 350) ctx.fillText(line.trim(), 66, y);
 
-    ctx.textAlign = 'center'; ctx.fillStyle = '#9b889f'; ctx.font = '12px "JetBrains Mono", monospace';
-    ctx.fillText(`Tiket #014 Disahkan oleh Mesin Zoltar • ${new Date().toLocaleDateString('id-ID')}`, W/2, 382);
+    ctx.textAlign = 'center'; ctx.fillStyle = allRelics && STATE.bossDefeated ? '#ffe08a' : '#9b889f';
+    ctx.font = '12px "JetBrains Mono", monospace';
+    ctx.fillText(`Tiket #014 • Relik Memori: ${relicCount}/3 (${STATE.relics[0]?'⌚':'·'} ${STATE.relics[1]?'🪙':'·'} ${STATE.relics[2]?'🏮':'·'}) • Disahkan Zoltar • ${new Date().toLocaleDateString('id-ID')}`, W/2, 382);
 
     document.getElementById('passResultBox').style.display = 'block';
     document.getElementById('passResultBox').scrollIntoView({ behavior: 'smooth' });
@@ -5587,7 +7886,21 @@ function quickJump(dest) {
   if (dest === 'world0') enterWorld0();
   else if (dest === 'contract') openContractScreen();
   else if (dest === 'world1') enterWorld1(540, 635);
-  else if (dest === 'map') { STATE.currentWorld = 'midway'; transitionTo('mapScreen', () => { updateHUD(); resizeMap(); }); }
+  else if (dest === 'world2') enterWorld2(540, 635);
+  else if (dest === 'world3') enterWorld3(540, 635);
+  else if (dest === 'world4') {
+    STATE.keys = [true, true, true];
+    STATE.bossDefeated = false;
+    enterWorld4(540, 645);
+  } else if (dest === 'secret_dawn') {
+    STATE.keys = [true, true, true];
+    STATE.relics = [true, true, true];
+    STATE.bossSolved = [true, true, true];
+    STATE.bossDefeated = true;
+    STATE.w4DawnEpilogueSeen = false;
+    SFX.playDawn();
+    enterWorld4(540, 445);
+  } else if (dest === 'map') { STATE.currentWorld = 'midway'; transitionTo('mapScreen', () => { updateHUD(); resizeMap(); }); }
   else if (dest === 'booth0') { STATE.currentWorld = 'midway'; enterBooth(0); }
   else if (dest === 'booth1') { STATE.currentWorld = 'midway'; enterBooth(1); }
   else if (dest === 'booth2') { STATE.currentWorld = 'midway'; enterBooth(2); }
