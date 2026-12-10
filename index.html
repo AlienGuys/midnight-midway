@@ -1350,6 +1350,14 @@
       </div>
     </div>
     <div class="setting-row">
+      <div><label for="voiceModeSelect">🗣️ Suara Karakter (Gaya Animal Crossing)</label><small>Vokal suku kata ekspresif unik untuk tiap karakter</small></div>
+      <select id="voiceModeSelect" class="sim-select" onchange="updateMiscSettings()">
+        <option value="animalese">Animalese Ekspresif (Rekomendasi)</option>
+        <option value="classic">Blip Klasik</option>
+        <option value="off">Senyap</option>
+      </select>
+    </div>
+    <div class="setting-row">
       <div><label for="textSpeedSelect">💬 Kecepatan Teks Dialog</label><small>Atur tempo mesin ketik dialog karakter</small></div>
       <select id="textSpeedSelect" class="sim-select" onchange="updateMiscSettings()">
         <option value="18">Normal</option>
@@ -1372,7 +1380,10 @@
       </select>
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:12px;">
-      <button class="btn btn-ghost btn-sm" onclick="testShatterFromSettings()">💥 Uji Efek Kaca Pecah</button>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn btn-ghost btn-sm" onclick="testVoiceFromSettings()">🗣️ Tes Suara</button>
+        <button class="btn btn-ghost btn-sm" onclick="testShatterFromSettings()">💥 Tes Kaca Pecah</button>
+      </div>
       <button class="btn btn-gold btn-sm" onclick="closeModal('settingsModal')">✓ Simpan &amp; Tutup</button>
     </div>
   </div>
@@ -1881,9 +1892,91 @@ function toggleAudio() {
 /* ============================================================================
    2. STATE, PERSISTENCE & 12 VERIFIED MATH QUESTIONS (PG A-E)
 ============================================================================ */
+/* ============================================================================
+   1B. ANIMAL CROSSING ("ANIMALESE") FORMANT SYLLABLE VOICE SYNTHESIZER
+       Procedural vocal-tract formants (A/I/U/E/O) with unique character voices!
+============================================================================ */
+const VOICE = {
+  VOWELS: {
+    a: [760, 1220], i: [340, 2150], u: [360, 780], e: [520, 1820], o: [490, 920]
+  },
+  PROFILES: {
+    viktor:    { base: 132, wave: 'sawtooth', q: 3.4, dur: 0.088, vol: 0.085, bend: -0.07, jitter: 0.08 },
+    lina:      { base: 375, wave: 'triangle', q: 2.6, dur: 0.068, vol: 0.095, bend: 0.09,  jitter: 0.11 },
+    barnaby:   { base: 238, wave: 'square',   q: 4.0, dur: 0.064, vol: 0.055, bend: 0.16,  jitter: 0.18 },
+    vespera:   { base: 288, wave: 'triangle', q: 2.2, dur: 0.092, vol: 0.088, bend: -0.04, jitter: 0.07 },
+    twins:     { base: 330, wave: 'triangle', q: 3.0, dur: 0.072, vol: 0.068, bend: 0.11,  jitter: 0.14, duet: 1.24 },
+    ticketman: { base: 154, wave: 'sawtooth', q: 3.6, dur: 0.084, vol: 0.072, bend: -0.05, jitter: 0.09 },
+    gambler:   { base: 170, wave: 'sawtooth', q: 3.0, dur: 0.086, vol: 0.070, bend: -0.10, jitter: 0.06 },
+    puppet:    { base: 256, wave: 'square',   q: 4.8, dur: 0.058, vol: 0.052, bend: 0.05,  jitter: 0.15 },
+    player:    { base: 310, wave: 'triangle', q: 2.8, dur: 0.066, vol: 0.085, bend: 0.06,  jitter: 0.10 }
+  },
+  _playSyllable(p, freq, f1, f2, dur, vol, delaySec = 0, endMult = 1) {
+    try {
+      SFX.init();
+      const c = SFX.ctx;
+      if (!c || c.state !== 'running') return;
+      const t0 = c.currentTime + delaySec;
+      const osc = c.createOscillator();
+      const filt1 = c.createBiquadFilter();
+      const filt2 = c.createBiquadFilter();
+      const gain = c.createGain();
+
+      osc.type = p.wave;
+      osc.frequency.setValueAtTime(freq, t0);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(55, freq * (1 + p.bend) * endMult), t0 + dur);
+
+      // Dual vocal-tract formant filters create recognizable Animal Crossing vowel chatter!
+      filt1.type = 'bandpass'; filt1.frequency.setValueAtTime(f1, t0); filt1.Q.value = p.q;
+      filt2.type = 'peaking';  filt2.frequency.setValueAtTime(f2, t0); filt2.Q.value = 2.4; filt2.gain.value = 6;
+
+      const peak = Math.max(0.002, vol * SFX.sfxVol);
+      gain.gain.setValueAtTime(0.0008, t0);
+      gain.gain.linearRampToValueAtTime(peak, t0 + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
+
+      osc.connect(filt1); filt1.connect(filt2); filt2.connect(gain); gain.connect(c.destination);
+      osc.start(t0); osc.stop(t0 + dur + 0.02);
+    } catch (e) {}
+  },
+  speakChar(who, ch, nextCh = '') {
+    if (!SFX.enabled || SFX.sfxVol <= 0.005 || SETTINGS.voiceMode === 'off') return;
+    const lc = (ch || '').toLowerCase();
+    if (!/[a-z0-9]/.test(lc)) return;
+    if (SETTINGS.voiceMode === 'classic') {
+      const base = (this.PROFILES[who] || this.PROFILES.player).base;
+      SFX.tone(base + Math.random() * 45, 0.04, 'triangle', 0.028);
+      return;
+    }
+    const p = this.PROFILES[who] || this.PROFILES.player;
+    const vKeys = ['a', 'i', 'u', 'e', 'o'];
+    const vowel = this.VOWELS[lc] ? lc : vKeys[lc.charCodeAt(0) % 5];
+    const [f1, f2] = this.VOWELS[vowel];
+    const letterOffset = ((lc.charCodeAt(0) - 97) % 9 - 4) * 0.032;
+    const randPitch = 1 + letterOffset + (Math.random() - 0.5) * p.jitter;
+    let endMult = 1;
+    let volBoost = 1;
+    if (nextCh === '?') endMult = 1.24;
+    else if (nextCh === '!') { endMult = 1.14; volBoost = 1.22; }
+    const f = p.base * randPitch;
+    this._playSyllable(p, f, f1, f2, p.dur, p.vol * volBoost, 0, endMult);
+    if (p.duet) {
+      // Echo & Shade twin harmonized puppet duet!
+      this._playSyllable(p, f * p.duet, f1 * 1.12, f2 * 1.08, p.dur * 0.95, p.vol * 0.72 * volBoost, 0.022, endMult);
+    }
+  },
+  speakGreeting(who, sampleText) {
+    if (!SFX.enabled || SFX.sfxVol <= 0.005 || SETTINGS.voiceMode === 'off') return;
+    const chars = (sampleText || 'selamat datang').replace(/[^a-zA-Z?!]/g, '').slice(0, 10);
+    for (let k = 0; k < chars.length; k++) {
+      setTimeout(() => this.speakChar(who, chars[k], chars[k + 1] || ''), k * 62);
+    }
+  }
+};
+
 const SAVE_KEY = 'midnight_midway_save_v3';
 const SETTINGS_KEY = 'midnight_midway_settings_v1';
-const SETTINGS = { bgmVol: 90, sfxVol: 100, textSpeed: 18, gfxQuality: 'high', minimap: 'on' };
+const SETTINGS = { bgmVol: 90, sfxVol: 100, voiceMode: 'animalese', textSpeed: 18, gfxQuality: 'high', minimap: 'on' };
 const VALID_WORLDS = ['world0', 'world1', 'world2', 'world3', 'world4', 'midway'];
 const STATE = {
   playerName: 'Pengunjung #014',
@@ -3091,18 +3184,12 @@ function renderDialogueNode(nodeId) {
   }
   DIALOGUE.timer = setInterval(() => {
     const ch = DIALOGUE.fullText[i++] || '';
+    const nextCh = DIALOGUE.fullText[i] || '';
     txtEl.textContent += ch;
-    // Character-specific Undertale-style dialogue voice blips!
-    if (i % 3 === 0 && ch.trim()) {
-      if (n.who === 'viktor') SFX.tone(148 + Math.random()*28, 0.045, 'triangle', 0.032);
-      else if (n.who === 'lina') SFX.tone(465 + Math.random()*45, 0.04, 'sine', 0.025);
-      else if (n.who === 'ticketman') SFX.tone(182 + Math.random()*24, 0.042, 'triangle', 0.028);
-      else if (n.who === 'barnaby') SFX.tone(245 + Math.random()*60, 0.038, 'square', 0.02);
-      else if (n.who === 'gambler') SFX.tone(162 + Math.random()*22, 0.044, 'sawtooth', 0.02);
-      else if (n.who === 'vespera') SFX.tone(390 + Math.random()*42, 0.045, 'sine', 0.026);
-      else if (n.who === 'puppet') SFX.tone(215 + Math.random()*35, 0.04, 'square', 0.018);
-      else if (n.who === 'twins') SFX.tone(440 + Math.random()*80, 0.038, 'triangle', 0.026);
-      else SFX.tone(310 + Math.random()*38, 0.038, 'sine', 0.024);
+    // Expressive Animal Crossing ("Animalese") formant voice synthesis per character!
+    const stepStride = SETTINGS.textSpeed <= 8 ? 3 : 2;
+    if (i % stepStride === 0 && ch.trim()) {
+      VOICE.speakChar(n.who || 'player', ch, nextCh);
     }
     if (i >= DIALOGUE.fullText.length) {
       clearInterval(DIALOGUE.timer);
@@ -3427,7 +3514,9 @@ function openContractScreen() {
     let i = 0;
     clearInterval(openContractScreen._tid);
     openContractScreen._tid = setInterval(() => {
-      el.textContent += text[i++] || '';
+      const ch = text[i++] || '';
+      el.textContent += ch;
+      if (i % 3 === 0 && ch.trim()) VOICE.speakChar('viktor', ch, text[i] || '');
       if (i >= text.length) clearInterval(openContractScreen._tid);
     }, 16);
   });
@@ -8278,9 +8367,12 @@ function enterBooth(boothId, startQIndex = 0) {
     document.getElementById('boothTitle').textContent = isReplay ? `${b.name} (Latihan Ulang)` : b.name;
     document.getElementById('boothSubtitle').textContent = isReplay ? `✓ Sudah Ditaklukkan — ${b.subtitle}` : b.subtitle;
     document.getElementById('guardianName').textContent = b.guardian;
-    document.getElementById('guardianSpeech').textContent = isReplay
+    const gSpeech = isReplay
       ? `"Kau kembali lagi, ${STATE.playerName}? Silakan berlatih lagi di Lab Maya atau soalnya—kunci & skor pertama sudah menjadi milikmu."`
       : b.introSpeech;
+    document.getElementById('guardianSpeech').textContent = gSpeech;
+    const gWho = ['barnaby', 'vespera', 'twins', 'viktor'][b.id] || 'viktor';
+    VOICE.speakGreeting(gWho, gSpeech);
     document.getElementById('scratchpadDrawer').classList.remove('open');
     const fp = document.getElementById('formulaPeekDrawer');
     if (fp) fp.classList.remove('open');
@@ -9647,6 +9739,7 @@ function loadSettings() {
       const s = JSON.parse(raw);
       if (Number.isFinite(s.bgmVol)) SETTINGS.bgmVol = Math.max(0, Math.min(100, s.bgmVol));
       if (Number.isFinite(s.sfxVol)) SETTINGS.sfxVol = Math.max(0, Math.min(100, s.sfxVol));
+      if (['animalese', 'classic', 'off'].includes(s.voiceMode)) SETTINGS.voiceMode = s.voiceMode;
       if ([0, 8, 18].includes(+s.textSpeed)) SETTINGS.textSpeed = +s.textSpeed;
       if (s.gfxQuality === 'high' || s.gfxQuality === 'low') SETTINGS.gfxQuality = s.gfxQuality;
       if (s.minimap === 'on' || s.minimap === 'off') SETTINGS.minimap = s.minimap;
@@ -9665,6 +9758,7 @@ function openSettingsModal() {
   document.getElementById('bgmVolText').textContent = `${SETTINGS.bgmVol}%`;
   document.getElementById('sfxVolSlider').value = SETTINGS.sfxVol;
   document.getElementById('sfxVolText').textContent = `${SETTINGS.sfxVol}%`;
+  document.getElementById('voiceModeSelect').value = SETTINGS.voiceMode;
   document.getElementById('textSpeedSelect').value = String(SETTINGS.textSpeed);
   document.getElementById('gfxQualitySelect').value = SETTINGS.gfxQuality;
   document.getElementById('minimapToggle').value = SETTINGS.minimap;
@@ -9682,12 +9776,20 @@ function updateAudioSettings() {
 }
 
 function updateMiscSettings() {
+  SETTINGS.voiceMode = document.getElementById('voiceModeSelect').value;
   SETTINGS.textSpeed = +document.getElementById('textSpeedSelect').value;
   SETTINGS.gfxQuality = document.getElementById('gfxQualitySelect').value;
   SETTINGS.minimap = document.getElementById('minimapToggle').value;
   SFX.playClick();
   saveSettings();
   drawMinimapRadar();
+}
+
+function testVoiceFromSettings() {
+  SFX.init();
+  VOICE.speakGreeting('viktor', 'Selamat datang di Midnight Midway!');
+  setTimeout(() => VOICE.speakGreeting('lina', 'Hati-hati ya, hitung peluangnya!'), 760);
+  showToast('🗣️ Memutar contoh suara Animalese Viktor & Lina!');
 }
 
 function testShatterFromSettings() {
