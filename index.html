@@ -906,40 +906,8 @@ const SFX = {
       osc.start(now); osc.stop(now + safeDur + 0.02);
     } catch (e) {}
   },
-  setMusicMode(m) {
-    if (this.mode === m) return;
-    this.mode = m;
-    if (this.bgmTimer) { clearInterval(this.bgmTimer); this.bgmTimer = null; this.startMusic(); }
-  },
-  startMusic() {
-    if (this.bgmTimer) return;
-    const midwayNotes = [
-      293.66, 349.23, 440.00, 466.16, 440.00, 349.23,
-      277.18, 329.63, 440.00, 554.37, 440.00, 329.63,
-      293.66, 349.23, 587.33, 554.37, 466.16, 440.00,
-      349.23, 329.63, 277.18, 293.66, 0, 0
-    ];
-    const bossNotes = [
-      293.66, 440, 466.16, 440, 293.66, 554.37, 587.33, 440,
-      277.18, 440, 466.16, 349.23, 329.63, 440, 554.37, 587.33
-    ];
-    const dawnNotes = [293.66, 369.99, 440, 587.33, 659.25, 587.33, 440, 369.99];
-    const tempo = this.mode === 'boss' ? 240 : (this.mode === 'dawn' ? 480 : 380);
-
-    this.bgmTimer = setInterval(() => {
-      if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return;
-      const arr = this.mode === 'boss' ? bossNotes : (this.mode === 'dawn' ? dawnNotes : midwayNotes);
-      const note = arr[this.bgmStep % arr.length];
-      if (note > 0) {
-        const detune = this.mode === 'dawn' ? 0 : (Math.random() - 0.5) * 3.2;
-        const wave = this.mode === 'boss' ? 'sawtooth' : (this.mode === 'dawn' ? 'sine' : 'triangle');
-        const vol = this.mode === 'boss' ? 0.022 : 0.03;
-        this.tone(note + detune, this.mode === 'boss' ? 0.22 : 0.36, wave, vol);
-        if (this.bgmStep % 3 === 0) this.tone(note / 2, 0.42, 'sine', 0.024);
-      }
-      this.bgmStep++;
-    }, tempo);
-  },
+  setMusicMode() {},
+  startMusic() { MUSIC.start(); },
   playClick() { this.tone(640, 0.07, 'triangle', 0.085, 440); },
   playStamp() { this.tone(110, 0.28, 'sawtooth', 0.15, 42); setTimeout(()=>this.tone(520,0.22,'triangle',0.09), 90); },
   playStep() { this.tone(125 + Math.random()*30, 0.05, 'sine', 0.032, 70); },
@@ -957,6 +925,265 @@ const SFX = {
   playLore() { this.tone(440, 0.2, 'sine', 0.09, 660); setTimeout(()=>this.tone(660, 0.3, 'triangle', 0.1), 120); },
   playThunder() { this.tone(75, 0.65, 'sawtooth', 0.08, 34); },
   playDawn() { [293.66, 369.99, 440, 587.33, 739.99, 880].forEach((f,i)=>setTimeout(()=>this.tone(f, 0.7, 'sine', 0.11), i*120)); }
+};
+
+/* ============================================================================
+   MIDNIGHT MIDWAY — HAUNTED CARNIVAL SCORE (drop-in music engine)
+   Procedural Web Audio. No audio files needed.
+
+   Layers : detuned music-box lead (with tape "wow"), oom-pah-pah waltz bass &
+            harmonium stabs, slow string-like pad, sparkling bells, ghostly
+            glissandi, midnight toll, wind, and a calliope + heartbeat for boss.
+   Moods  : switches automatically from STATE.screen
+            title/prologue -> map -> booth -> boss -> dawn (major key!) / calm
+   ============================================================================ */
+const MUSIC = {
+  ctx: null, master: null, dry: null, send: null, windGain: null,
+  timer: null, nextTime: 0, step: 0, pass: 0, ready: false, melMap: {},
+
+  MOODS: {
+    title: { bpm: 76,  minor: 1, lead: .060, bass: .050, chord: .020, pad: .035, bell: 1, wind: .020, ghost: .12, toll: 1 },
+    map:   { bpm: 92,  minor: 1, lead: .065, bass: .085, chord: .030, pad: .030, bell: 1, wind: .012, ghost: .08 },
+    booth: { bpm: 84,  minor: 1, lead: .055, bass: .065, chord: .022, pad: .040, bell: 0, wind: .010, ghost: .05 },
+    boss:  { bpm: 116, minor: 1, lead: .070, bass: .120, chord: .050, pad: .045, bell: 1, wind: .020, ghost: .15, organ: .040, heart: .16 },
+    dawn:  { bpm: 72,  minor: 0, lead: .070, bass: .060, chord: .030, pad: .050, bell: 1, wind: .006, ghost: 0,   toll: 1 },
+    calm:  { bpm: 66,  minor: 1, lead: .050, bass: .035, chord: 0,    pad: .050, bell: 1, wind: .020, ghost: .12 }
+  },
+
+  // 8-bar waltz in D harmonic minor:  Dm | Bb | Gm | A | Dm | Gm | A | Dm
+  MIN: { roots: [38, 46, 43, 45, 38, 43, 45, 38],
+         tri: [[62,65,69],[62,65,70],[62,67,70],[61,64,69],[62,65,69],[62,67,70],[61,64,69],[62,65,69]] },
+  // Dawn version in D major:  D | G | G | A | D | G | A | D
+  MAJ: { roots: [38, 43, 43, 45, 38, 43, 45, 38],
+         tri: [[62,66,69],[62,67,71],[62,67,71],[61,64,69],[62,66,69],[62,67,71],[61,64,69],[62,66,69]] },
+
+  // [bar, eighth-note offset (0-5), MIDI note]
+  MEL_RAW: [
+    [0,0,74],[0,2,77],[0,4,81],
+    [1,0,82],[1,3,81],[1,4,77],
+    [2,0,79],[2,2,82],[2,4,79],
+    [3,0,81],[3,2,73],[3,3,76],[3,4,81],
+    [4,0,86],[4,3,81],[4,4,77],
+    [5,0,79],[5,2,77],[5,4,75],
+    [6,0,73],[6,2,76],[6,4,79],
+    [7,0,74]
+  ],
+
+  f(m) { return 440 * Math.pow(2, (m - 69) / 12); },
+  maj(m) { const pc = m % 12; return (pc === 5 || pc === 10 || pc === 3) ? m + 1 : m; },
+
+  start() {
+    try {
+      SFX.init();
+      const c = SFX.ctx;
+      if (!c || this.ready) return;
+      this.ctx = c;
+
+      // Output chain: voices -> dry/send -> master -> compressor -> speakers
+      this.master = c.createGain(); this.master.gain.value = 0.9;
+      const comp = c.createDynamicsCompressor();
+      comp.threshold.value = -18; comp.ratio.value = 3;
+      this.master.connect(comp); comp.connect(c.destination);
+      this.dry = c.createGain(); this.dry.connect(this.master);
+      this.send = c.createGain();
+      const verb = c.createConvolver(); verb.buffer = this._impulse(3.2);
+      const verbOut = c.createGain(); verbOut.gain.value = 0.85;
+      this.send.connect(verb); verb.connect(verbOut); verbOut.connect(this.master);
+
+      // Wind: looped noise through a slowly sweeping band-pass
+      const nb = c.createBuffer(1, c.sampleRate * 2, c.sampleRate);
+      const nd = nb.getChannelData(0);
+      for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+      const ns = c.createBufferSource(); ns.buffer = nb; ns.loop = true;
+      const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 500; bp.Q.value = 0.8;
+      const lfo = c.createOscillator(); lfo.frequency.value = 0.07;
+      const lfoG = c.createGain(); lfoG.gain.value = 260;
+      lfo.connect(lfoG); lfoG.connect(bp.frequency);
+      this.windGain = c.createGain(); this.windGain.gain.value = 0;
+      ns.connect(bp); bp.connect(this.windGain); this._route(this.windGain, 0.3, 0);
+      ns.start(); lfo.start();
+
+      // Melody lookup with note lengths
+      const flat = this.MEL_RAW.map(([b, o, m]) => [b * 6 + o, m]).sort((a, b) => a[0] - b[0]);
+      flat.forEach(([k, m], i) => {
+        const nk = i < flat.length - 1 ? flat[i + 1][0] : 48;
+        this.melMap[k] = { m, len: nk - k };
+      });
+
+      this.nextTime = c.currentTime + 0.1;
+      this.timer = setInterval(() => this._tick(), 50);
+      this.ready = true;
+
+      document.addEventListener('visibilitychange', () => {
+        const cx = SFX.ctx; if (!cx) return;
+        if (document.hidden) cx.suspend(); else cx.resume();
+      });
+    } catch (e) {}
+  },
+
+  _impulse(sec) {
+    const c = this.ctx, n = (c.sampleRate * sec) | 0, b = c.createBuffer(2, n, c.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = b.getChannelData(ch);
+      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.6);
+    }
+    return b;
+  },
+
+  _route(node, wet, pan) {
+    const c = this.ctx; let out = node;
+    if (pan && c.createStereoPanner) {
+      const p = c.createStereoPanner(); p.pan.value = pan; node.connect(p); out = p;
+    }
+    out.connect(this.dry);
+    if (wet > 0) { const s = c.createGain(); s.gain.value = wet; out.connect(s); s.connect(this.send); }
+  },
+
+  // Generic voice
+  _note(o) {
+    const c = this.ctx;
+    const osc = c.createOscillator(), g = c.createGain();
+    osc.type = o.type || 'sine';
+    osc.frequency.value = o.f;
+    osc.detune.value = (o.det || 0) + Math.sin(o.t * 0.8) * (o.wow || 0) + (Math.random() - 0.5) * (o.jit || 0);
+    let node = osc;
+    if (o.lp) {
+      const fl = c.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = o.lp; fl.Q.value = o.q || 0.7;
+      osc.connect(fl); node = fl;
+    }
+    node.connect(g);
+    const end = o.t + o.dur, a = o.atk || 0.008;
+    g.gain.setValueAtTime(0.0001, o.t);
+    g.gain.linearRampToValueAtTime(Math.max(0.0002, o.vol), o.t + a);
+    if (o.hold) {
+      const rel = Math.min(0.5, o.dur * 0.4);
+      g.gain.setValueAtTime(o.vol, Math.max(o.t + a + 0.001, end - rel));
+      g.gain.linearRampToValueAtTime(0.0001, end);
+    } else {
+      g.gain.exponentialRampToValueAtTime(0.0001, end);
+    }
+    if (o.vib) {
+      const v = c.createOscillator(), vg = c.createGain();
+      v.frequency.value = 5.5; vg.gain.value = o.vib;
+      v.connect(vg); vg.connect(osc.detune);
+      v.start(o.t); v.stop(end + 0.05);
+    }
+    this._route(g, o.wet || 0, o.pan || 0);
+    osc.start(o.t); osc.stop(end + 0.05);
+  },
+
+  _musicBox(m, t, dur, vol, wet, pan) {
+    [[1, 1, 1], [2.0, 0.38, 0.6], [4.1, 0.14, 0.3]].forEach(([r, gn, dm]) =>
+      this._note({ f: this.f(m) * r, t, dur: dur * dm, vol: vol * gn, wow: 14, jit: 10, wet, pan }));
+  },
+
+  _bell(m, t, dur, vol, wet, pan) {
+    [[1, 1, 1], [2.76, 0.35, 0.7], [5.4, 0.12, 0.4]].forEach(([r, gn, dm]) =>
+      this._note({ f: this.f(m) * r, t, dur: dur * dm, vol: vol * gn, wow: 8, jit: 6, wet, pan }));
+  },
+
+  _kick(t, vol) {
+    const c = this.ctx, o = c.createOscillator(), g = c.createGain();
+    o.frequency.setValueAtTime(115, t);
+    o.frequency.exponentialRampToValueAtTime(38, t + 0.18);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+    o.connect(g); this._route(g, 0.05, 0);
+    o.start(t); o.stop(t + 0.3);
+  },
+
+  _ghost(t) {
+    const c = this.ctx, o = c.createOscillator(), g = c.createGain();
+    const f0 = 500 + Math.random() * 500;
+    o.type = 'sine';
+    o.frequency.setValueAtTime(f0, t);
+    o.frequency.exponentialRampToValueAtTime(f0 * 0.55, t + 2.8);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.022, t + 0.9);
+    g.gain.linearRampToValueAtTime(0.0001, t + 2.8);
+    o.connect(g); this._route(g, 0.95, (Math.random() - 0.5) * 1.6);
+    o.start(t); o.stop(t + 3);
+  },
+
+  _mood() {
+    const s = STATE.screen;
+    if (s === 'endingScreen') return STATE.bossDefeated ? 'dawn' : 'calm';
+    if (s === 'boothScreen') return (STATE.currentBooth && STATE.currentBooth.isBoss) ? 'boss' : 'booth';
+    if (s === 'mapScreen') return 'map';
+    return 'title';
+  },
+
+  _tick() {
+    try {
+      const c = this.ctx; if (!c) return;
+      this.master.gain.setTargetAtTime(SFX.enabled ? 0.9 : 0, c.currentTime, 0.15);
+      if (!SFX.enabled || c.state !== 'running') { this.nextTime = c.currentTime + 0.1; return; }
+      if (this.nextTime < c.currentTime - 0.2) this.nextTime = c.currentTime + 0.05;
+      while (this.nextTime < c.currentTime + 0.3) {
+        const P = this.MOODS[this._mood()];
+        this._step(this.step, this.nextTime, P);
+        this.nextTime += 30 / P.bpm;   // one eighth note
+        this.step++;
+      }
+    } catch (e) {}
+  },
+
+  _step(s, t, P) {
+    const e = 30 / P.bpm, bar = Math.floor(s / 6) % 8, p = s % 6, k = s % 48;
+    const ch = P.minor ? this.MIN : this.MAJ;
+    const tri = ch.tri[bar];
+
+    if (p === 0) this.windGain.gain.setTargetAtTime(P.wind, t, 0.8);
+
+    // Pad: slow detuned saws under each bar
+    if (p === 0 && P.pad > 0) {
+      tri.forEach(n => [-9, 9].forEach(det =>
+        this._note({ type: 'sawtooth', f: this.f(n - 12), t, dur: e * 6 + 1.2, vol: P.pad * 0.35,
+                     atk: 1.1, lp: 520, det, hold: true, wet: 0.5 })));
+    }
+
+    // Waltz: OOM (bass) - pah - pah (harmonium stabs)
+    if (p === 0 && P.bass > 0) {
+      const bf = this.f(ch.roots[bar]);
+      this._note({ type: 'triangle', f: bf, t, dur: e * 1.7, vol: P.bass, lp: 420, wet: 0.1 });
+      this._note({ type: 'sine', f: bf, t, dur: e * 1.7, vol: P.bass * 0.8 });
+    }
+    if ((p === 2 || p === 4) && P.chord > 0) {
+      tri.forEach((n, i) =>
+        this._note({ type: 'sawtooth', f: this.f(n), t, dur: e * 1.1, vol: P.chord * 0.6,
+                     atk: 0.012, lp: 1500, det: (i - 1) * 6, wet: 0.25, jit: 6 }));
+    }
+
+    // Boss heartbeat
+    if (P.heart && (p === 0 || p === 3)) this._kick(t, p === 0 ? P.heart : P.heart * 0.6);
+
+    // Melody: detuned music box (+ calliope organ in boss fight)
+    const mel = this.melMap[k];
+    if (mel) {
+      const m = P.minor ? mel.m : this.maj(mel.m);
+      this._musicBox(m, t, 1.1, P.lead, 0.45, (Math.random() - 0.5) * 0.4);
+      if (P.organ) {
+        this._note({ type: 'square', f: this.f(m), t, dur: mel.len * e, vol: P.organ, atk: 0.03,
+                     lp: 1800, vib: 18, hold: true, wet: 0.3 });
+      }
+    }
+
+    // Sparkling bell arpeggios on alternate passes
+    if (P.bell && this.pass % 2 === 1 && (p === 0 || p === 3)) {
+      const n = tri[((s / 3) | 0) % 3] + 24;
+      this._bell(n, t, 1.6, 0.03, 0.65, (Math.random() - 0.5) * 1.4);
+    }
+
+    // Midnight toll on the first bar of every other pass
+    if (P.toll && bar === 0 && p === 0 && this.pass % 2 === 0) {
+      this._bell(50, t, 4.2, 0.06, 0.75, 0);
+    }
+
+    // Random ghostly glissando
+    if (P.ghost && p === 0 && bar % 2 === 1 && Math.random() < P.ghost * 3) this._ghost(t + e * 2);
+
+    if (k === 47) this.pass++;
+  }
 };
 
 function toggleAudio() {
