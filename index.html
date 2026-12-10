@@ -800,6 +800,89 @@
   }
   .hud-avatar img { width: 100%; height: 100%; object-fit: cover; }
 
+  /* ========== MINIMAP, SHATTER FX, CLOCK OVERLAY, ACHIEVEMENTS, SETTINGS & ENDLESS ========== */
+  #shatterCanvas, #clockOverlayCanvas {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    pointer-events: none;
+  }
+  #shatterCanvas { z-index: 8800; }
+  #clockOverlayCanvas { z-index: 7600; }
+
+  #minimapWrap {
+    position: fixed; top: 58px; right: 12px; z-index: 38;
+    background: rgba(12, 7, 20, 0.86); border: 1.5px solid rgba(224,179,84,0.55);
+    border-radius: 10px; padding: 4px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.68), inset 0 0 12px rgba(224,179,84,0.12);
+    pointer-events: none; transition: opacity 0.25s;
+  }
+  #minimapCanvas { display: block; width: 132px; height: 92px; border-radius: 6px; }
+  .minimap-label {
+    font-family: var(--font-mono); font-size: 0.6rem; color: var(--gold);
+    text-align: center; letter-spacing: 0.08em; margin-top: 2px;
+  }
+  @media (max-width: 768px) {
+    #minimapWrap { top: auto; bottom: 152px; right: 12px; }
+    #minimapCanvas { width: 104px; height: 72px; }
+  }
+
+  #achToast {
+    position: fixed; top: 16px; right: 16px; z-index: 8700; pointer-events: none;
+    background: linear-gradient(135deg, #2d142e 0%, #4b1420 55%, #1a0c20 100%);
+    border: 2px solid var(--gold-bright); border-radius: 12px;
+    padding: 10px 15px; display: flex; align-items: center; gap: 11px;
+    box-shadow: 0 14px 38px rgba(0,0,0,0.85), 0 0 24px rgba(255,224,138,0.35);
+    transform: translateX(130%); opacity: 0; transition: transform 0.45s cubic-bezier(.16,1,.3,1), opacity 0.35s;
+    max-width: 310px;
+  }
+  #achToast.show { transform: translateX(0); opacity: 1; }
+  .ach-icon-box {
+    width: 40px; height: 40px; border-radius: 9px; flex-shrink: 0;
+    background: rgba(255,224,138,0.16); border: 1.5px solid var(--gold-bright);
+    display: flex; align-items: center; justify-content: center; font-size: 1.35rem;
+  }
+
+  .badge-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); gap: 10px; }
+  .badge-card {
+    display: flex; gap: 10px; align-items: flex-start;
+    background: rgba(255,255,255,0.03); border: 1.5px solid rgba(224,179,84,0.22);
+    border-radius: 10px; padding: 10px 12px; opacity: 0.52; transition: 0.2s;
+  }
+  .badge-card.unlocked {
+    opacity: 1; border-color: var(--gold-bright);
+    background: linear-gradient(145deg, rgba(64,26,44,0.52), rgba(22,12,32,0.85));
+    box-shadow: 0 6px 18px rgba(224,179,84,0.16);
+  }
+  .badge-card .b-ico { font-size: 1.55rem; flex-shrink: 0; line-height: 1.1; }
+  .badge-card strong { display: block; font-family: var(--font-title); color: var(--gold-bright); font-size: 0.85rem; }
+  .badge-card span { font-size: 0.82rem; color: var(--text-muted); line-height: 1.35; display: block; margin-top: 2px; }
+
+  .codex-card {
+    display: flex; gap: 12px; align-items: center;
+    background: rgba(255,255,255,0.04); border: 1.5px solid rgba(224,179,84,0.28);
+    border-radius: 10px; padding: 10px 12px;
+  }
+  .codex-card.locked { opacity: 0.5; filter: grayscale(0.7); }
+  .codex-port {
+    width: 62px; height: 62px; flex-shrink: 0; border-radius: 10px;
+    border: 1.5px solid var(--gold); background: #120819;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  .journal-tabs { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 12px; }
+  .jtab-btn {
+    flex: 1; min-width: 110px; padding: 7px 10px; border-radius: 8px;
+    border: 1.5px solid rgba(224,179,84,0.34); background: rgba(20,12,28,0.85);
+    color: var(--text-muted); font-family: var(--font-title); font-size: 0.76rem; font-weight: 700; cursor: pointer;
+  }
+  .jtab-btn.active { background: #5a1324; color: var(--gold-bright); border-color: var(--gold); }
+
+  .setting-row {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(224,179,84,0.26);
+    border-radius: 9px; padding: 10px 13px; margin-bottom: 9px;
+  }
+  .setting-row label { font-family: var(--font-title); font-size: 0.84rem; color: var(--gold-bright); }
+  .setting-row small { display: block; font-size: 0.8rem; color: var(--text-muted); font-family: var(--font-body); }
+
   ::-webkit-scrollbar { width: 7px; height: 7px; }
   ::-webkit-scrollbar-track { background: #0d0713; }
   ::-webkit-scrollbar-thumb { background: #5a3c28; border-radius: 4px; }
@@ -809,6 +892,16 @@
 
 <div id="glitchOverlay"></div>
 <div id="goldFlash"></div>
+<canvas id="shatterCanvas"></canvas>
+<canvas id="clockOverlayCanvas"></canvas>
+<div id="achToast">
+  <div class="ach-icon-box" id="achToastIcon">🏆</div>
+  <div>
+    <div style="font-family:var(--font-mono); font-size:0.65rem; letter-spacing:0.14em; color:var(--teal-ghost);">LENCANA TERBUKA!</div>
+    <div id="achToastTitle" style="font-family:var(--font-title); font-weight:800; font-size:0.86rem; color:var(--gold-bright);">Pembongkar Pertama</div>
+    <div id="achToastDesc" style="font-size:0.78rem; color:var(--parchment);">Rebut Kunci Kuningan pertama.</div>
+  </div>
+</div>
 <div id="toast"></div>
 <div id="chapterBanner">
   <div class="chap-kicker" id="chapKicker">PROLOG • 23:55</div>
@@ -846,8 +939,11 @@
       <button class="btn btn-gold" onclick="startPrologue()">🎪 Masuk Gerbang Karnaval</button>
       <button class="btn btn-teal" id="continueSaveBtn" style="display:none;" onclick="resumeSavedGame()">🕯️ Lanjutkan Progres</button>
       <button class="btn btn-ghost" onclick="openModal('teacherModal')">📋 Mode Guru / Peta 4 Unsur</button>
-      <button class="btn btn-ghost" onclick="openModal('aboutHelpModal')">❓ Cara Main &amp; Info Tugas</button>
-      <button class="btn btn-ghost" onclick="toggleFullscreen()" title="Layar Penuh (F)">⛶ Layar Penuh</button>
+      <button class="btn btn-ghost" onclick="openEndlessArena()">♾️ Latihan Soal Acak</button>
+      <button class="btn btn-ghost" onclick="openBadgesModal()">🏆 Lencana</button>
+      <button class="btn btn-ghost" onclick="openModal('aboutHelpModal')">❓ Cara Main &amp; Info</button>
+      <button class="btn btn-ghost" onclick="openSettingsModal()" title="Pengaturan Audio &amp; Grafis">⚙️ Pengaturan</button>
+      <button class="btn btn-ghost" onclick="toggleFullscreen()" title="Layar Penuh (F)">⛶</button>
     </div>
     <div class="credit-pill">✍️ Karya Aditya Pratama • Kelas XII-5 • Tugas Remedial Matematika Wajib</div>
     <div class="title-footer">Ponsel &amp; Komputer • 6 Lab Maya Interaktif • 15 Soal PG A–E • 4 Unsur Wajib</div>
@@ -980,11 +1076,19 @@
     </div>
     <div class="hud-group">
       <button class="hud-btn" onclick="openJournal()">📖 Jurnal #013</button>
+      <button class="hud-btn" onclick="openBadgesModal()" title="Galeri 8 Lencana Pencapaian">🏆 <span id="hudBadges">0/8</span></button>
+      <button class="hud-btn" onclick="openEndlessArena()" title="Arena Latihan Soal Acak Tak Terbatas">♾️</button>
       <button class="hud-btn" onclick="openModal('teacherModal')">🧭 Peta Cepat</button>
+      <button class="hud-btn" onclick="openSettingsModal()" title="Pengaturan Audio &amp; Grafis">⚙️</button>
       <button class="hud-btn" onclick="openModal('aboutHelpModal')" title="Cara Main &amp; Info Tugas">❓</button>
       <button class="hud-btn" id="audioToggleBtn" onclick="toggleAudio()">🔊 Suara</button>
       <button class="hud-btn" id="fullscreenBtn" onclick="toggleFullscreen()" title="Layar Penuh (F)">⛶</button>
     </div>
+  </div>
+
+  <div id="minimapWrap">
+    <canvas id="minimapCanvas" width="132" height="92"></canvas>
+    <div class="minimap-label" id="minimapTitle">RADAR LENTERA</div>
   </div>
 
   <div id="mapObjective">Misi: Ikuti panah kompas emas di sekitar lenteramu untuk menaklukkan 3 Wahana!</div>
@@ -1153,6 +1257,7 @@
       <canvas id="passCanvas" width="760" height="410"></canvas>
       <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:14px;">
         <button class="btn btn-gold" onclick="downloadEscapePass()">⬇️ Unduh Kartu Bebas (PNG)</button>
+        <button class="btn btn-teal" onclick="openEndlessArena()">♾️ Latihan Soal Acak</button>
         <button class="btn btn-ghost" onclick="resetAndReload()">🔄 Main Ulang dari Awal</button>
       </div>
     </div>
@@ -1161,12 +1266,115 @@
 
 <!-- ==================== MODALS ==================== -->
 <div id="journalModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('journalModal')">
-  <div class="modal-card">
+  <div class="modal-card" style="max-width:690px;">
     <div class="modal-head">
-      <h3>📖 Jurnal #013 &amp; Relik Memori</h3>
+      <h3>📖 Jurnal #013, Relik &amp; Arsip 1928</h3>
       <button class="btn btn-ghost btn-sm" onclick="closeModal('journalModal')">✕ Tutup</button>
     </div>
+    <div class="journal-tabs">
+      <button type="button" class="jtab-btn active" id="jtabNotes" onclick="renderJournalTab('notes')">📜 Catatan Lina</button>
+      <button type="button" class="jtab-btn" id="jtabRelics" onclick="renderJournalTab('relics')">✨ Relik Memori</button>
+      <button type="button" class="jtab-btn" id="jtabCodex" onclick="renderJournalTab('codex')">🎭 Arsip Karakter 1928</button>
+    </div>
     <div id="journalEntries" style="display:flex; flex-direction:column; gap:10px;"></div>
+  </div>
+</div>
+
+<!-- MODAL: ARENA LATIHAN TAK TERBATAS (GENERATOR SOAL PELUANG ACAK PG A-E) -->
+<div id="endlessModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('endlessModal')">
+  <div class="modal-card" style="max-width:780px;">
+    <div class="modal-head">
+      <div>
+        <h3>♾️ Arena Latihan Tak Terbatas (Generator Soal Acak)</h3>
+        <div style="font-family:var(--font-mono); font-size:0.74rem; color:var(--teal-ghost); margin-top:2px;">
+          Soal PG A–E Prosedural • Pembahasan Langkah-demi-Langkah Otomatis
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('endlessModal')">✕ Tutup</button>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+      <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+        <select id="endlessTopicSelect" class="sim-select" onchange="nextEndlessQuestion()">
+          <option value="all">🎲 Campuran Semua Topik (1–3)</option>
+          <option value="1">⚙️ Peluang No. 1 (Pengisian Tempat, Permutasi, Kombinasi)</option>
+          <option value="2">🎲 Peluang No. 2 (Ruang Sampel, Peluang, Frek. Harapan)</option>
+          <option value="3">🃏 Peluang No. 3 (Lepas, Bebas &amp; Tanpa Pengembalian)</option>
+        </select>
+        <button class="btn btn-ghost btn-sm" onclick="nextEndlessQuestion()">🔀 Soal Baru</button>
+      </div>
+      <div style="display:flex; gap:7px; flex-wrap:wrap;">
+        <span class="hud-pill" style="font-size:0.74rem;">🔥 Beruntun: <strong id="endlessStreak">0</strong></span>
+        <span class="hud-pill clock" style="font-size:0.74rem;">🏆 Rekor: <strong id="endlessBest">0</strong></span>
+      </div>
+    </div>
+    <div style="margin-bottom:8px;"><span class="q-badge" id="endlessTopicBadge">GENERATOR ACAK • PG A–E</span></div>
+    <div class="q-text" id="endlessPrompt"></div>
+    <div class="tarot-grid" id="endlessOptions"></div>
+    <div id="endlessFeedback" class="feedback-box"></div>
+  </div>
+</div>
+
+<!-- MODAL: GALERI 8 LENCANA PENCAPAIAN -->
+<div id="badgesModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('badgesModal')">
+  <div class="modal-card" style="max-width:720px;">
+    <div class="modal-head">
+      <h3>🏆 Galeri Lencana Karnaval (<span id="badgeCountTitle">0/8</span>)</h3>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('badgesModal')">✕ Tutup</button>
+    </div>
+    <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:12px;">
+      Kumpulkan lencana emas dengan menaklukkan wahana, mencoba Lab Maya, menjaga rekor beruntun, dan membongkar rahasia 1928!
+    </p>
+    <div id="badgesGrid" class="badge-grid"></div>
+  </div>
+</div>
+
+<!-- MODAL: PENGATURAN AUDIO, DIALOG & PERFORMA -->
+<div id="settingsModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('settingsModal')">
+  <div class="modal-card" style="max-width:560px;">
+    <div class="modal-head">
+      <h3>⚙️ Pengaturan Audio &amp; Tampilan</h3>
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('settingsModal')">✕ Tutup</button>
+    </div>
+    <div class="setting-row">
+      <div><label for="bgmVolSlider">🎵 Volume Musik Karnaval (BGM)</label><small>Musik waltz prosedural latar belakang</small></div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <input id="bgmVolSlider" type="range" min="0" max="100" value="90" class="sim-range" oninput="updateAudioSettings()">
+        <span id="bgmVolText" style="font-family:var(--font-mono); font-size:0.78rem; width:38px;">90%</span>
+      </div>
+    </div>
+    <div class="setting-row">
+      <div><label for="sfxVolSlider">🔔 Volume Efek Suara (SFX)</label><small>Klik, langkah, suara dialog, kaca pecah &amp; jawaban</small></div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <input id="sfxVolSlider" type="range" min="0" max="100" value="100" class="sim-range" oninput="updateAudioSettings()">
+        <span id="sfxVolText" style="font-family:var(--font-mono); font-size:0.78rem; width:38px;">100%</span>
+      </div>
+    </div>
+    <div class="setting-row">
+      <div><label for="textSpeedSelect">💬 Kecepatan Teks Dialog</label><small>Atur tempo mesin ketik dialog karakter</small></div>
+      <select id="textSpeedSelect" class="sim-select" onchange="updateMiscSettings()">
+        <option value="18">Normal</option>
+        <option value="8">Cepat</option>
+        <option value="0">Instan</option>
+      </select>
+    </div>
+    <div class="setting-row">
+      <div><label for="gfxQualitySelect">✨ Kualitas Efek Cahaya &amp; Grafis</label><small>Pilih Hemat Baterai jika dimainkan di HP lawas</small></div>
+      <select id="gfxQualitySelect" class="sim-select" onchange="updateMiscSettings()">
+        <option value="high">Tinggi (Multi-Cahaya + Bloom)</option>
+        <option value="low">Hemat Baterai (Ringan)</option>
+      </select>
+    </div>
+    <div class="setting-row">
+      <div><label for="minimapToggle">🗺️ Tampilkan Radar Minimap</label><small>Menampilkan radar lentera di sudut peta</small></div>
+      <select id="minimapToggle" class="sim-select" onchange="updateMiscSettings()">
+        <option value="on">Aktif</option>
+        <option value="off">Sembunyikan</option>
+      </select>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:12px;">
+      <button class="btn btn-ghost btn-sm" onclick="testShatterFromSettings()">💥 Uji Efek Kaca Pecah</button>
+      <button class="btn btn-gold btn-sm" onclick="closeModal('settingsModal')">✓ Simpan &amp; Tutup</button>
+    </div>
   </div>
 </div>
 
@@ -1313,6 +1521,10 @@
         <strong>4. Refleksi Pembelajaran</strong>
         <span>Mesin Peramal Zoltar &amp; Unduh Kartu Bebas PNG</span>
       </button>
+      <button class="nav-tile" onclick="closeModal('teacherModal'); openEndlessArena()">
+        <strong>♾️ Generator Soal Acak Tak Terbatas</strong>
+        <span>Latihan soal PG A–E prosedural tanpa batas untuk 3 materi</span>
+      </button>
     </div>
   </div>
 </div>
@@ -1322,7 +1534,7 @@
    1. DYNAMIC WEB AUDIO API HAUNTED CARNIVAL ENGINE (ADAPTIVE BGM + SFX)
 ============================================================================ */
 const SFX = {
-  ctx: null, enabled: true, bgmTimer: null, bgmStep: 0, mode: 'midway',
+  ctx: null, enabled: true, sfxVol: 1.0, bgmTimer: null, bgmStep: 0, mode: 'midway',
   init() {
     try {
       if (!this.ctx) {
@@ -1333,19 +1545,20 @@ const SFX = {
     } catch (e) {}
   },
   tone(freq, dur = 0.18, type = 'sine', vol = 0.12, slide = null) {
-    if (!this.enabled || !freq || freq <= 0) return;
+    if (!this.enabled || this.sfxVol <= 0.005 || !freq || freq <= 0) return;
     try {
       this.init();
       if (!this.ctx || this.ctx.state !== 'running') return;
       const now = this.ctx.currentTime;
       const safeDur = Math.max(0.03, dur);
+      const scaledVol = vol * this.sfxVol;
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
       osc.type = type;
       osc.frequency.setValueAtTime(freq, now);
       if (slide && slide > 0) osc.frequency.exponentialRampToValueAtTime(slide, now + safeDur);
       gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(Math.max(0.002, vol), now + 0.015);
+      gain.gain.linearRampToValueAtTime(Math.max(0.002, scaledVol), now + 0.015);
       gain.gain.exponentialRampToValueAtTime(0.0008, now + safeDur);
       osc.connect(gain); gain.connect(this.ctx.destination);
       osc.start(now); osc.stop(now + safeDur + 0.02);
@@ -1369,6 +1582,30 @@ const SFX = {
   playSpin() { this.tone(380 + Math.random()*280, 0.04, 'square', 0.042); },
   playLore() { this.tone(440, 0.2, 'sine', 0.09, 660); setTimeout(()=>this.tone(660, 0.3, 'triangle', 0.1), 120); },
   playThunder() { this.tone(75, 0.65, 'sawtooth', 0.08, 34); },
+  playGlassShatter() {
+    if (!this.enabled || this.sfxVol <= 0.005) return;
+    try {
+      this.init();
+      const c = this.ctx; if (!c || c.state !== 'running') return;
+      const now = c.currentTime;
+      const len = Math.floor(c.sampleRate * 0.42);
+      const buf = c.createBuffer(1, len, c.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.8);
+      const src = c.createBufferSource(); src.buffer = buf;
+      const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1850;
+      const g = c.createGain(); g.gain.setValueAtTime(0.24 * this.sfxVol, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+      src.connect(hp); hp.connect(g); g.connect(c.destination);
+      src.start(now);
+      [1480, 2120, 2940, 3420, 1790].forEach((f, i) => setTimeout(() => this.tone(f, 0.09, 'triangle', 0.075, f * 0.65), i * 32));
+    } catch (e) {}
+  },
+  playClockChime() {
+    this.tone(440, 0.45, 'sine', 0.1);
+    setTimeout(() => this.tone(554.37, 0.45, 'sine', 0.09), 140);
+    setTimeout(() => this.tone(659.25, 0.65, 'triangle', 0.11), 280);
+  },
   playDawn() { [293.66, 369.99, 440, 587.33, 739.99, 880].forEach((f,i)=>setTimeout(()=>this.tone(f, 0.7, 'sine', 0.11), i*120)); }
 };
 
@@ -1383,7 +1620,7 @@ const SFX = {
             title/prologue -> map -> booth -> boss -> dawn (major key!) / calm
    ============================================================================ */
 const MUSIC = {
-  ctx: null, master: null, dry: null, send: null, windGain: null,
+  ctx: null, master: null, dry: null, send: null, windGain: null, bgmVol: 0.9,
   timer: null, nextTime: 0, step: 0, pass: 0, ready: false, melMap: {},
 
   MOODS: {
@@ -1565,7 +1802,7 @@ const MUSIC = {
   _tick() {
     try {
       const c = this.ctx; if (!c) return;
-      this.master.gain.setTargetAtTime(SFX.enabled ? 0.9 : 0, c.currentTime, 0.15);
+      this.master.gain.setTargetAtTime(SFX.enabled ? this.bgmVol : 0, c.currentTime, 0.15);
       if (!SFX.enabled || c.state !== 'running') { this.nextTime = c.currentTime + 0.1; return; }
       if (this.nextTime < c.currentTime - 0.2) this.nextTime = c.currentTime + 0.05;
       while (this.nextTime < c.currentTime + 0.3) {
@@ -1645,6 +1882,8 @@ function toggleAudio() {
    2. STATE, PERSISTENCE & 12 VERIFIED MATH QUESTIONS (PG A-E)
 ============================================================================ */
 const SAVE_KEY = 'midnight_midway_save_v3';
+const SETTINGS_KEY = 'midnight_midway_settings_v1';
+const SETTINGS = { bgmVol: 90, sfxVol: 100, textSpeed: 18, gfxQuality: 'high', minimap: 'on' };
 const VALID_WORLDS = ['world0', 'world1', 'world2', 'world3', 'world4', 'midway'];
 const STATE = {
   playerName: 'Pengunjung #014',
@@ -1672,6 +1911,7 @@ const STATE = {
   keys: [false, false, false],
   boothCleared: [false, false, false],
   solvedQuestions: {},
+  achievements: {},
   bossSolved: [false, false, false],
   bossDefeated: false,
   loreFound: [false, false, false],
@@ -1698,7 +1938,7 @@ function saveProgress() {
       lives: STATE.lives, hints: STATE.hints, score: STATE.score, combo: STATE.combo, maxCombo: STATE.maxCombo,
       totalAnswered: STATE.totalAnswered, totalCorrect: STATE.totalCorrect,
       keys: STATE.keys, boothCleared: STATE.boothCleared,
-      solvedQuestions: STATE.solvedQuestions, bossSolved: STATE.bossSolved,
+      solvedQuestions: STATE.solvedQuestions, achievements: STATE.achievements, bossSolved: STATE.bossSolved,
       bossDefeated: STATE.bossDefeated, loreFound: STATE.loreFound, stars: STATE.stars,
       playerX: typeof PLAYER !== 'undefined' ? PLAYER.x : 540,
       playerY: typeof PLAYER !== 'undefined' ? PLAYER.y : 635,
@@ -1740,6 +1980,7 @@ function resumeSavedGame() {
   if (typeof saved.playerName === 'string') STATE.playerName = saved.playerName;
   if (typeof saved.playerClass === 'string') STATE.playerClass = saved.playerClass;
   STATE.playerPhoto = typeof saved.playerPhoto === 'string' ? saved.playerPhoto : null;
+  syncPlayerPhotoCache();
   STATE.playerAvatar = typeof saved.playerAvatar === 'string' ? saved.playerAvatar : '🕯️';
   STATE.currentWorld = VALID_WORLDS.includes(saved.currentWorld) ? saved.currentWorld : 'world1';
   STATE.world0Stage = Number.isInteger(saved.world0Stage) ? saved.world0Stage : 0;
@@ -1769,6 +2010,7 @@ function resumeSavedGame() {
   if (Array.isArray(saved.loreFound) && saved.loreFound.length === 3) STATE.loreFound = saved.loreFound.map(Boolean);
   if (Array.isArray(saved.stars) && saved.stars.length === 3) STATE.stars = saved.stars.map(n => Math.max(1, Math.min(5, +n || 4)));
   STATE.solvedQuestions = (saved.solvedQuestions && typeof saved.solvedQuestions === 'object') ? saved.solvedQuestions : {};
+  STATE.achievements = (saved.achievements && typeof saved.achievements === 'object') ? saved.achievements : {};
   STATE.bossDefeated = Boolean(saved.bossDefeated && STATE.keys.every(Boolean) && STATE.bossSolved.every(Boolean));
 
   if (Number.isFinite(saved.playerX) && Number.isFinite(saved.playerY)) {
@@ -2220,6 +2462,10 @@ function updateHUD() {
   const demoPill = document.getElementById('hudDemoPill');
   if (demoPill) demoPill.style.display = STATE.teacherDemo ? 'inline-flex' : 'none';
 
+  // Achievements Counter Pill in HUD
+  const hudB = document.getElementById('hudBadges');
+  if (hudB) hudB.textContent = `${Object.keys(STATE.achievements || {}).filter(k => STATE.achievements[k]).length}/8`;
+
   const obj = document.getElementById('mapObjective');
   if (STATE.currentWorld === 'world0') {
     obj.textContent = STATE.world0Stage === 0
@@ -2288,13 +2534,45 @@ function updateHUD() {
     vx: (Math.random()-0.5)*0.0005, a: Math.random()
   }));
   const mouseSparks = [];
+  const brokenBulbs = {};
+  let titleFlash = 0, brokenCount = 0;
 
   window.addEventListener('pointermove', e => {
     if (STATE.screen !== 'titleScreen') return;
     mxNorm = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
     myNorm = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
-    if (mouseSparks.length < 24 && Math.random() < 0.45) {
+    if (mouseSparks.length < 28 && Math.random() < 0.45) {
       mouseSparks.push({ x: e.clientX, y: e.clientY, vx: (Math.random()-0.5)*1.2, vy: -0.6 - Math.random()*1.1, life: 1 });
+    }
+  });
+
+  // Interactive Title Screen: Click top carnival bulbs to shatter them, or click Blood Moon for thunder!
+  document.getElementById('titleScreen').addEventListener('pointerdown', e => {
+    if (e.target && e.target.closest && e.target.closest('button, a, input')) return;
+    const cx = e.clientX, cy = e.clientY;
+    const sx0 = -mxSmooth * 10;
+    const bulbCount = Math.max(10, Math.floor(w / 70));
+    for (let i = 1; i < bulbCount; i++) {
+      if (brokenBulbs[i]) continue;
+      const u = i / bulbCount, bx = u * w + sx0 * (4 * u * (1 - u));
+      const by = 34 + 4 * u * (1 - u) * (58 + Math.sin(t * 1.2) * 8) + 4;
+      if (Math.hypot(cx - bx, cy - by) < 28) {
+        brokenBulbs[i] = true;
+        brokenCount++;
+        SFX.init(); SFX.tone(1850 + Math.random() * 500, 0.08, 'triangle', 0.1, 620);
+        setTimeout(() => SFX.tone(920, 0.06, 'square', 0.05, 320), 30);
+        for (let k = 0; k < 16; k++) {
+          const ang = Math.random() * Math.PI * 2, sp = 1.4 + Math.random() * 3.8;
+          mouseSparks.push({ x: bx, y: by, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 1, life: 1.2 });
+        }
+        if (brokenCount === 3) showToast('🎩 Viktor Moreau: "Hei! Jangan pecahkan lampu karnavalku, #014..."');
+        return;
+      }
+    }
+    const moonX = w * 0.78 - mxSmooth * 14, moonY = h * 0.22 - mySmooth * 9;
+    if (Math.hypot(cx - moonX, cy - moonY) < 48) {
+      titleFlash = 0.65;
+      SFX.init(); SFX.playThunder();
     }
   });
 
@@ -2330,6 +2608,45 @@ function updateHUD() {
     ctx.fillStyle = '#f5dfb2'; ctx.globalAlpha = 0.82;
     ctx.beginPath(); ctx.arc(mx, my, 33, 0, Math.PI*2); ctx.fill();
     ctx.globalAlpha = 1;
+
+    // Giant Spectral Viktor Moreau Silhouette Watching from the Mist (Live Eye-Tracking!)
+    const vx = w * 0.5 - mxSmooth * 16, vy = h * 0.31 - mySmooth * 8;
+    const vFade = 0.22 + Math.sin(t * 0.9) * 0.05;
+    ctx.save();
+    ctx.translate(vx, vy);
+    ctx.globalAlpha = vFade;
+    // Giant Top Hat Silhouette
+    ctx.fillStyle = '#09030f'; ctx.strokeStyle = 'rgba(224,179,84,0.45)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-64, -36); ctx.lineTo(-52, -135); ctx.lineTo(52, -135); ctx.lineTo(64, -36); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(168,28,46,0.75)'; ctx.fillRect(-60, -54, 120, 16);
+    ctx.fillStyle = '#0f0517'; ctx.beginPath(); ctx.ellipse(0, -34, 108, 16, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // Shadowy Face Halo
+    ctx.fillStyle = '#09030e'; ctx.beginPath(); ctx.ellipse(0, 14, 56, 58, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = Math.min(0.92, vFade * 3.1);
+    // Glowing Eye Sockets + Cursor-Tracking Pupils + Gleaming Brass Monocle!
+    const lookX = mxSmooth * 6.5, lookY = mySmooth * 3.5;
+    [-24, 24].forEach((ex, eIdx) => {
+      const eg = ctx.createRadialGradient(ex, 6, 2, ex, 6, 22);
+      eg.addColorStop(0, 'rgba(255,214,110,0.42)'); eg.addColorStop(1, 'transparent');
+      ctx.fillStyle = eg; ctx.beginPath(); ctx.arc(ex, 6, 22, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffe08a';
+      ctx.beginPath(); ctx.ellipse(ex, 6, 13, 6.5, 0, 0, Math.PI * 2); ctx.fill();
+      // Tracking dark pupil + bright pinpoint specular!
+      ctx.fillStyle = '#220612';
+      ctx.beginPath(); ctx.arc(ex + lookX, 6 + lookY, 4.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff9db';
+      ctx.beginPath(); ctx.arc(ex + lookX - 1.3, 4.7 + lookY, 1.4, 0, Math.PI * 2); ctx.fill();
+      if (eIdx === 1) {
+        ctx.strokeStyle = '#ffd97d'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.arc(ex, 6, 18, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(ex + 16, 14); ctx.quadraticCurveTo(ex + 28, 42, ex + 22, 68); ctx.stroke();
+      }
+    });
+    // Subtle Cheshire Smirk
+    ctx.strokeStyle = 'rgba(255,214,118,0.55)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-26, 36); ctx.quadraticCurveTo(0, 50, 26, 36); ctx.stroke();
+    ctx.restore();
 
     // Distant Carnival Skyline Silhouette Hills
     ctx.fillStyle = '#0d0614';
@@ -2392,11 +2709,17 @@ function updateHUD() {
       const blink = (i === 4 && Math.sin(t*14) > 0.7) ? 0.15 : 0.94;
       ctx.fillStyle = i % 2 === 0 ? 'rgba(168,28,46,0.72)' : 'rgba(224,179,84,0.68)';
       ctx.beginPath(); ctx.moveTo(bx - 7, by + 2); ctx.lineTo(bx + 7, by + 2); ctx.lineTo(bx + Math.sin(t*3 + i)*2, by + 16); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = `rgba(255, 212, 115, ${blink})`;
-      ctx.beginPath(); ctx.arc(bx, by + 4, 4, 0, Math.PI*2); ctx.fill();
-      const glow = ctx.createRadialGradient(bx, by+4, 1, bx, by+4, 26);
-      glow.addColorStop(0, `rgba(255, 195, 85, ${0.42*blink})`); glow.addColorStop(1, 'transparent');
-      ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(bx, by+4, 26, 0, Math.PI*2); ctx.fill();
+      if (brokenBulbs[i]) {
+        // Broken dangling socket with occasional tiny electric spark!
+        ctx.fillStyle = '#3c303e'; ctx.fillRect(bx - 2, by + 1, 4, 4);
+        if (Math.random() < 0.015) mouseSparks.push({ x: bx, y: by + 5, vx: (Math.random()-0.5)*1.4, vy: 1 + Math.random()*1.5, life: 0.7 });
+      } else {
+        ctx.fillStyle = `rgba(255, 212, 115, ${blink})`;
+        ctx.beginPath(); ctx.arc(bx, by + 4, 4, 0, Math.PI*2); ctx.fill();
+        const glow = ctx.createRadialGradient(bx, by+4, 1, bx, by+4, 26);
+        glow.addColorStop(0, `rgba(255, 195, 85, ${0.42*blink})`); glow.addColorStop(1, 'transparent');
+        ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(bx, by+4, 26, 0, Math.PI*2); ctx.fill();
+      }
     }
 
     // Floating amber embers + interactive cursor gold sparks
@@ -2409,13 +2732,218 @@ function updateHUD() {
     });
     for (let i = mouseSparks.length - 1; i >= 0; i--) {
       const sp = mouseSparks[i];
-      sp.x += sp.vx; sp.y += sp.vy; sp.life -= 0.032;
+      sp.x += sp.vx; sp.y += sp.vy; sp.vy += 0.04; sp.life -= 0.03;
       if (sp.life <= 0.02) { mouseSparks.splice(i, 1); continue; }
-      ctx.fillStyle = `rgba(255, 232, 150, ${sp.life})`;
-      ctx.beginPath(); ctx.arc(sp.x, sp.y, Math.max(0.6, 2.6 * sp.life), 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = `rgba(255, 232, 150, ${Math.min(1, sp.life)})`;
+      ctx.beginPath(); ctx.arc(sp.x, sp.y, Math.max(0.6, 2.6 * Math.min(1, sp.life)), 0, Math.PI * 2); ctx.fill();
+    }
+    if (titleFlash > 0.01) {
+      ctx.fillStyle = `rgba(225, 235, 255, ${titleFlash * 0.5})`;
+      ctx.fillRect(0, 0, w, h);
+      titleFlash = Math.max(0, titleFlash - 0.035);
     }
   }
   draw();
+})();
+
+/* ============================================================================
+   4B. CINEMATIC FX: PROCEDURAL SCREEN GLASS-SHATTER & 1928 BRASS POCKET WATCH
+============================================================================ */
+const SHATTER_FX = { active: false, shards: [], flash: 0, tint: '#ffe08a' };
+function triggerGlassShatter(tint = '#ffe08a') {
+  const c = document.getElementById('shatterCanvas');
+  if (!c) return;
+  const W = c.width = window.innerWidth, H = c.height = window.innerHeight;
+  const cx = W / 2, cy = H / 2;
+  SHATTER_FX.active = true;
+  SHATTER_FX.flash = 1;
+  SHATTER_FX.tint = tint;
+  SHATTER_FX.shards = [];
+
+  // Build 26 radial Voronoi-like crystalline polygonal glass shards from center!
+  const rings = [0.22, 0.56, 1.15];
+  const spokes = 12;
+  const angles = Array.from({length: spokes}, (_, i) => (i / spokes) * Math.PI * 2 + (Math.random() - 0.5) * 0.22);
+  const maxR = Math.hypot(cx, cy);
+  for (let rIdx = 0; rIdx < rings.length - 1; rIdx++) {
+    for (let s = 0; s < spokes; s++) {
+      const a1 = angles[s], a2 = angles[(s + 1) % spokes];
+      const rIn = rings[rIdx] * maxR * (0.85 + Math.random() * 0.25);
+      const rOut = rings[rIdx + 1] * maxR * (0.88 + Math.random() * 0.22);
+      const pts = [
+        [cx + Math.cos(a1) * rIn, cy + Math.sin(a1) * rIn],
+        [cx + Math.cos(a1) * rOut, cy + Math.sin(a1) * rOut],
+        [cx + Math.cos(a2) * rOut, cy + Math.sin(a2) * rOut],
+        [cx + Math.cos(a2) * rIn, cy + Math.sin(a2) * rIn]
+      ];
+      const mx = (pts[0][0] + pts[1][0] + pts[2][0] + pts[3][0]) / 4;
+      const my = (pts[0][1] + pts[1][1] + pts[2][1] + pts[3][1]) / 4;
+      const relPts = pts.map(([px, py]) => [px - mx, py - my]);
+      const dirA = Math.atan2(my - cy, mx - cx);
+      const speed = 3.5 + rIdx * 4.2 + Math.random() * 5;
+      SHATTER_FX.shards.push({
+        x: mx, y: my, relPts,
+        vx: Math.cos(dirA) * speed, vy: Math.sin(dirA) * speed - 2.5,
+        rot: 0, vr: (Math.random() - 0.5) * 0.14,
+        flip: 0, vflip: 0.05 + Math.random() * 0.08,
+        alpha: 0.92, delay: 7 + rIdx * 2
+      });
+    }
+  }
+  SFX.playGlassShatter();
+}
+
+(function runShatterLoop() {
+  const c = document.getElementById('shatterCanvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  function loop() {
+    requestAnimationFrame(loop);
+    if (!SHATTER_FX.active) return;
+    const W = c.width, H = c.height;
+    ctx.clearRect(0, 0, W, H);
+    if (SHATTER_FX.flash > 0.02) {
+      ctx.fillStyle = `rgba(255, 245, 225, ${SHATTER_FX.flash * 0.42})`;
+      ctx.fillRect(0, 0, W, H);
+      SHATTER_FX.flash *= 0.82;
+    }
+    let alive = 0;
+    SHATTER_FX.shards.forEach(sh => {
+      if (sh.alpha <= 0.02) return;
+      alive++;
+      if (sh.delay > 0) {
+        sh.delay--;
+      } else {
+        sh.x += sh.vx; sh.y += sh.vy; sh.vy += 0.42;
+        sh.rot += sh.vr; sh.flip += sh.vflip;
+        sh.alpha *= 0.962;
+      }
+      ctx.save();
+      ctx.translate(sh.x, sh.y);
+      ctx.rotate(sh.rot);
+      ctx.scale(1, Math.max(0.18, Math.abs(Math.cos(sh.flip))));
+      ctx.globalAlpha = sh.alpha;
+      ctx.beginPath();
+      sh.relPts.forEach(([px, py], i) => { if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); });
+      ctx.closePath();
+      ctx.fillStyle = sh.delay > 0 ? 'rgba(255,255,255,0.16)' : 'rgba(220,235,255,0.22)';
+      ctx.fill();
+      ctx.strokeStyle = SHATTER_FX.tint;
+      ctx.lineWidth = sh.delay > 0 ? 2.4 : 1.6;
+      ctx.stroke();
+      ctx.restore();
+    });
+    if (alive === 0 && SHATTER_FX.flash <= 0.02) {
+      ctx.clearRect(0, 0, W, H);
+      SHATTER_FX.active = false;
+    }
+  }
+  loop();
+})();
+
+/* ---- Giant 1928 Mechanical Brass Pocket Watch Time-Skip Transition ---- */
+const CLOCK_FX = { active: false, progress: 0, fromMin: 0, toMin: 15, label: '', sub: '' };
+function playClockTransition(fromTimeStr, toTimeStr, label = '', sub = '') {
+  const c = document.getElementById('clockOverlayCanvas');
+  if (!c) return;
+  c.width = window.innerWidth; c.height = window.innerHeight;
+  const parseMins = s => {
+    const [hh, mm] = s.split(':').map(Number);
+    return ((hh === 23 ? -1 : hh) * 60) + (mm || 0);
+  };
+  CLOCK_FX.active = true;
+  CLOCK_FX.progress = 0;
+  CLOCK_FX.fromMin = parseMins(fromTimeStr);
+  CLOCK_FX.toMin = parseMins(toTimeStr);
+  CLOCK_FX.label = label;
+  CLOCK_FX.sub = sub;
+  SFX.playClockChime();
+}
+
+(function runClockLoop() {
+  const c = document.getElementById('clockOverlayCanvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  function loop() {
+    requestAnimationFrame(loop);
+    if (!CLOCK_FX.active) return;
+    const W = c.width, H = c.height;
+    ctx.clearRect(0, 0, W, H);
+    CLOCK_FX.progress += 0.0115;
+    if (CLOCK_FX.progress >= 1) { CLOCK_FX.active = false; return; }
+
+    const p = CLOCK_FX.progress;
+    const alpha = p < 0.18 ? p / 0.18 : (p > 0.78 ? (1 - p) / 0.22 : 1);
+    const ease = 1 - Math.pow(1 - Math.min(1, p * 1.25), 3);
+    const curMin = CLOCK_FX.fromMin + (CLOCK_FX.toMin - CLOCK_FX.fromMin) * ease;
+    const cx = W / 2, cy = H / 2 - 14;
+    const R = Math.min(W, H) * 0.21;
+
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    // Soft dark radial backdrop
+    const bg = ctx.createRadialGradient(cx, cy, R * 0.4, cx, cy, R * 2.5);
+    bg.addColorStop(0, 'rgba(18, 9, 26, 0.86)'); bg.addColorStop(1, 'rgba(6, 3, 10, 0)');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+    // Interlocking Spinning Brass Gears Inside Watch!
+    [[cx - R * 0.34, cy + R * 0.2, R * 0.42, 10, 1], [cx + R * 0.3, cy - R * 0.16, R * 0.34, 8, -1.4]].forEach(([gx, gy, gr, teeth, dir]) => {
+      ctx.save(); ctx.translate(gx, gy); ctx.rotate(ease * Math.PI * 3.5 * dir);
+      ctx.strokeStyle = 'rgba(224,179,84,0.42)'; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let i = 0; i < teeth * 2; i++) {
+        const a = (i / (teeth * 2)) * Math.PI * 2;
+        const rad = i % 2 === 0 ? gr : gr * 0.84;
+        if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad); else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      }
+      ctx.closePath(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, gr * 0.4, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    });
+
+    // Ornate Outer Pocket Watch Brass Bezel + Top Crown Loop
+    ctx.strokeStyle = '#ffd97d'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(cx, cy - R - 18, 16, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = 'rgba(20, 10, 26, 0.72)';
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,224,138,0.45)'; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.arc(cx, cy, R * 0.88, 0, Math.PI * 2); ctx.stroke();
+
+    // Roman Numerals & Tick Marks
+    const romans = ['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];
+    ctx.fillStyle = '#ffe8a3'; ctx.font = `700 ${Math.max(11, Math.round(R * 0.15))}px Cinzel, serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    romans.forEach((rm, i) => {
+      const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
+      ctx.fillText(rm, cx + Math.cos(a) * R * 0.74, cy + Math.sin(a) * R * 0.74);
+    });
+
+    // Whipping Hour & Minute Hands!
+    const hrAng = ((curMin / 60) / 12) * Math.PI * 2 - Math.PI / 2;
+    const minAng = ((curMin % 60) / 60) * Math.PI * 2 - Math.PI / 2;
+    ctx.strokeStyle = '#ffe08a'; ctx.lineCap = 'round';
+    ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(hrAng) * R * 0.48, cy + Math.sin(hrAng) * R * 0.48); ctx.stroke();
+    ctx.strokeStyle = '#ff4d6d';
+    ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(minAng) * R * 0.72, cy + Math.sin(minAng) * R * 0.72); ctx.stroke();
+    ctx.fillStyle = '#fff5cc'; ctx.beginPath(); ctx.arc(cx, cy, 6, 0, Math.PI * 2); ctx.fill();
+
+    // Digital Readout + Chapter Title beneath Pocket Watch
+    const normMin = ((Math.round(curMin) % 1440) + 1440) % 1440;
+    const dispH = String(Math.floor(normMin / 60)).padStart(2, '0');
+    const dispM = String(normMin % 60).padStart(2, '0');
+    ctx.fillStyle = '#4de2c4'; ctx.font = '700 18px "JetBrains Mono", monospace';
+    ctx.fillText(`${dispH}:${dispM}`, cx, cy + R + 32);
+    if (CLOCK_FX.label) {
+      ctx.fillStyle = '#ffe08a'; ctx.font = '900 22px Cinzel, serif';
+      ctx.fillText(CLOCK_FX.label, cx, cy + R + 60);
+    }
+    if (CLOCK_FX.sub) {
+      ctx.fillStyle = '#f4ead8'; ctx.font = 'italic 14px Georgia, serif';
+      ctx.fillText(CLOCK_FX.sub, cx, cy + R + 82);
+    }
+    ctx.restore();
+  }
+  loop();
 })();
 
 /* ============================================================================
@@ -2555,6 +3083,12 @@ function renderDialogueNode(nodeId) {
 
   let i = 0;
   clearInterval(DIALOGUE.timer);
+  const spd = SETTINGS.textSpeed;
+  if (spd === 0) {
+    txtEl.textContent = DIALOGUE.fullText;
+    renderDialogueChoices(n);
+    return;
+  }
   DIALOGUE.timer = setInterval(() => {
     const ch = DIALOGUE.fullText[i++] || '';
     txtEl.textContent += ch;
@@ -2574,7 +3108,7 @@ function renderDialogueNode(nodeId) {
       clearInterval(DIALOGUE.timer);
       renderDialogueChoices(n);
     }
-  }, 18);
+  }, spd);
 }
 
 function skipDialogueTyping() {
@@ -2727,6 +3261,7 @@ function applyVintagePhoto(source, mirror = false) {
   ctx.strokeStyle = 'rgba(224,179,84,0.68)'; ctx.lineWidth = 4; ctx.strokeRect(4, 4, cw-8, ch-8);
 
   STATE.playerPhoto = c.toDataURL('image/jpeg', 0.75);
+  syncPlayerPhotoCache();
   c.style.display = 'block';
   c.classList.remove('photo-developing'); void c.offsetWidth; c.classList.add('photo-developing');
   document.getElementById('selfiePlaceholder').style.display = 'none';
@@ -2768,6 +3303,7 @@ function pickFallbackAvatar(icon, btn) {
   SFX.playClick();
   stopSelfieCamera();
   STATE.playerPhoto = null;
+  syncPlayerPhotoCache();
   STATE.playerAvatar = icon;
   document.getElementById('selfieCanvas').style.display = 'none';
   const ph = document.getElementById('selfiePlaceholder');
@@ -2903,7 +3439,7 @@ function enterWorld1(spawnX = 540, spawnY = 635) {
   gateOpenAmt = 0;
   transitionTo('mapScreen', () => {
     updateHUD(); resizeMap();
-    showChapterCard('BABAK I • 00:15', 'LORONG RODA GIGI', 'Roda gigi kuningan berderak di balik uap emas…', 2500);
+    playClockTransition('23:55', '00:15', 'BABAK I • LORONG RODA GIGI', 'Roda gigi kuningan berderak di balik uap emas…');
   });
 }
 
@@ -2915,7 +3451,7 @@ function enterWorld2(spawnX = 540, spawnY = 635) {
   w2LinaAnim = { active: false, x: 300, y: 315, alpha: 0 };
   transitionTo('mapScreen', () => {
     updateHUD(); resizeMap();
-    showChapterCard('BABAK II • 01:45', 'GANG KASINO BELUDRU', 'Gerimis ungu turun di bawah papan neon yang berkedip…', 2600);
+    playClockTransition('00:15', '01:45', 'BABAK II • GANG KASINO BELUDRU', 'Gerimis ungu turun di bawah papan neon yang berkedip…');
   });
 }
 
@@ -2925,7 +3461,7 @@ function enterWorld3(spawnX = 540, spawnY = 635) {
   gateOpenAmt = 0;
   transitionTo('mapScreen', () => {
     updateHUD(); resizeMap();
-    showChapterCard('BABAK III • 03:30', 'HALAMAN BONEKA', 'Benang merah menjuntai dari langit teater yang sunyi…', 2600);
+    playClockTransition('01:45', '03:30', 'BABAK III • HALAMAN BONEKA', 'Benang merah menjuntai dari langit teater yang sunyi…');
   });
 }
 
@@ -2937,14 +3473,9 @@ function enterWorld4(spawnX = 540, spawnY = 645) {
     updateHUD(); resizeMap();
     if (STATE.bossDefeated) {
       const secret = STATE.relics.every(Boolean);
-      showChapterCard(
-        secret ? 'FAJAR 06:00 • 3/3 RELIK' : 'FAJAR • 06:00',
-        secret ? 'KUTUKAN 1928 MUSNAH!' : 'CAHAYA PAGI SANCTUM',
-        secret ? 'Roh para penjaga bersinar keemasan — bicara dengan Lina dan menuju Mesin Zoltar!' : 'Sangkar jam pasir hancur — Lina (#013) bebas!',
-        3000
-      );
+      playClockTransition('05:15', '06:00', secret ? 'FAJAR • KUTUKAN 1928 MUSNAH!' : 'FAJAR 06:00 • SANCTUM', secret ? 'Roh para penjaga bersinar keemasan — 3/3 Relik Rahasia!' : 'Sangkar jam pasir hancur — Lina (#013) bebas!');
     } else {
-      showChapterCard('BABAK IV • 05:15', 'SANCTUM TENDA UTAMA', 'Tiga pilar kenangan menyambut langkahmu menuju panggung Viktor Moreau…', 2700);
+      playClockTransition('03:30', '05:15', 'BABAK IV • SANCTUM TENDA UTAMA', 'Tiga pilar kenangan menyambut langkahmu menuju panggung Viktor…');
     }
   });
 }
@@ -3116,6 +3647,18 @@ window.addEventListener('keydown', e => {
     return;
   }
 
+  // Endless Practice Modal Keyboard Shortcuts (A-E, Enter, Escape)
+  const endlessModal = document.getElementById('endlessModal');
+  if (endlessModal && endlessModal.classList.contains('open')) {
+    if (e.key === 'Escape') { closeModal('endlessModal'); return; }
+    const optIdx = ['a','b','c','d','e'].indexOf(key);
+    if (optIdx !== -1 && !ENDLESS.answered) {
+      e.preventDefault(); selectEndlessAnswer(optIdx); return;
+    }
+    if (e.key === 'Enter' && ENDLESS.answered) { e.preventDefault(); nextEndlessQuestion(); return; }
+    return;
+  }
+
   const modalOpen = !!document.querySelector('.modal-backdrop.open');
   if (modalOpen) {
     if (e.key === 'Escape') document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
@@ -3242,12 +3785,13 @@ function triggerNearbyInteract() {
     }, 'p1');
   } else if (nearbyTarget.type === 'w0_ticket') {
     if (w0WarpActive) return;
-    // Trigger Live Reality-Warp Transformation!
+    // Trigger Live Reality-Warp Transformation + Screen Glass Shatter!
     w0WarpActive = true; w0Warp = 0; w0ViktorY = 205;
     w0Sparks = Array.from({length: 26}, () => ({
       x: 435, y: 295, vx: (Math.random()-0.5)*5.5, vy: -1 - Math.random()*3.5, life: 1
     }));
     lightningFlash = 0.8;
+    triggerGlassShatter('#c77dff');
     SFX.playWrong();
     setTimeout(() => SFX.playThunder(), 220);
     document.body.classList.add('shake');
@@ -3633,43 +4177,138 @@ function collectLore(lore) {
   else if (lore.reward === 'life') { STATE.lives = Math.min(STATE.maxLives, STATE.lives + 1); bonusTxt = ' (+1 Tiket Jiwa!)'; }
   STATE.score += 50;
   spawnFloatText('+50 CATATAN DITEMUKAN!', '#4de2c4');
+  if (STATE.loreFound.every(Boolean)) unlockAchievement('lore_hunter');
   updateHUD();
   showToast(`📜 Menemukan ${lore.title}${bonusTxt}`);
   openJournal();
 }
 
-function openJournal() {
+const CHARACTER_CODEX = [
+  {
+    id: 'viktor', num: '#001', who: 'viktor', name: 'Viktor Moreau — Tuan Karnaval',
+    role: 'Penguasa Tenda Utama (1928)',
+    check: () => STATE.world0Stage >= 1 || STATE.bossDefeated || STATE.storyFlags.exposedViktor001,
+    status: () => STATE.bossDefeated ? '✨ Bebas di Fajar 06:00' : '👑 Menunggu di Tenda Utama',
+    bio: 'Mantan Pengunjung #001 yang paling pertama gagal menaklukkan teka-teki peluang pada tahun 1928. Sejak itu ia memaksa setiap pengunjung baru untuk merasakan jebakan probabilitas yang sama.'
+  },
+  {
+    id: 'ticketman', num: '#002', who: 'ticketman', name: 'Penjaga Tiket Tua',
+    role: 'Penjaga Loket Lorong Roda Gigi',
+    check: () => Boolean(STATE.storyFlags.metTicketman || STATE.currentWorld !== 'world0'),
+    status: () => STATE.bossDefeated ? '✨ Terbebas' : '🎫 Bertugas di Babak I',
+    bio: 'Pengunjung kedua yang terjebak di tahun 1928. Meski sudah lupa nama aslinya, ia diam-diam membantu pengunjung muda memahami rahasia sekring Barnaby.'
+  },
+  {
+    id: 'barnaby', num: '#004', who: 'barnaby', name: 'Barnaby — Badut Roda Gigi',
+    role: 'Penjaga Tenda 1 (Peluang No. 1)',
+    check: () => Boolean(STATE.keys[0] || STATE.relics[0] || STATE.storyFlags.askedBarnabyPast),
+    status: () => STATE.keys[0] ? '🗝️ Topeng Retak (Kunci #1)' : '⚙️ Menjaga Komidi Putar',
+    bio: 'Dulunya pembuat jam ramah yang terobsesi memperbaiki jam sakunya di pukul 23:55. Keahlian mencacah Permutasi & Kombinasi menjadi satu-satunya cara mematahkan putaran mesinnya.'
+  },
+  {
+    id: 'puppet', num: '#005', who: 'puppet', name: 'Boneka Tanpa Tali',
+    role: 'Saksi Halaman Boneka',
+    check: () => Boolean(STATE.storyFlags.metPuppet || STATE.currentWorld === 'world3' || STATE.currentWorld === 'world4'),
+    status: () => STATE.bossDefeated ? '✨ Terbebas' : '🪵 Duduk di Babak III',
+    bio: 'Marionette kayu yang talinya telah lama terputus. Ia menyaksikan Viktor menyeret Lina (#013) ke Tenda Utama hingga lentera kuningannya jatuh di tepi air mancur.'
+  },
+  {
+    id: 'gambler', num: '#007', who: 'gambler', name: 'Sang Penjudi',
+    role: 'Penghuni Bangku Gang Kasino',
+    check: () => Boolean(STATE.storyFlags.metGambler || STATE.currentWorld === 'world2' || STATE.keys[1]),
+    status: () => STATE.bossDefeated ? '✨ Terbebas' : '🎩 Berteduh di Babak II',
+    bio: 'Tersesat di Gang Kasino Beludru karena hanya mengandalkan "firasat" tanpa pernah menghitung Ruang Sampel dan Frekuensi Harapan.'
+  },
+  {
+    id: 'vespera', num: '#009', who: 'vespera', name: 'Madam Vespera',
+    role: 'Penjaga Tenda 2 (Peluang No. 2)',
+    check: () => Boolean(STATE.keys[1] || STATE.relics[1] || STATE.storyFlags.askedVesperaPast),
+    status: () => STATE.keys[1] ? '🗝️ Tanpa Penutup Mata (Kunci #2)' : '🎲 Menjaga Roda Nasib',
+    bio: 'Mantan pesulap jalanan jujur yang matanya ditutup kain merah oleh Viktor karena menolak menipu pengunjung muda. Koin perak dua sisinya menyimpan kenangan terakhirnya.'
+  },
+  {
+    id: 'twins', num: '#011 & #012', who: 'twins', name: 'Echo & Shade',
+    role: 'Penjaga Tenda 3 (Peluang No. 3)',
+    check: () => Boolean(STATE.keys[2] || STATE.storyFlags.askedTwinsPast),
+    status: () => STATE.keys[2] ? '🗝️ Benang Terputus (Kunci #3)' : '🎭 Menjaga Ruang Tarot',
+    bio: 'Dua saudara kembar yang diikat benang merah panggung oleh Viktor. Mereka menguji pengunjung dengan kejadian majemuk dan pengambilan bola tanpa pengembalian.'
+  },
+  {
+    id: 'lina', num: '#013', who: 'lina', name: 'Lina — Penulis Jurnal #013',
+    role: 'Siswa Pengunjung Sebelum Dirimu',
+    check: () => Boolean(STATE.storyFlags.sawPoster || STATE.loreFound.some(Boolean) || STATE.w2LinaSeen || STATE.bossDefeated),
+    status: () => STATE.bossDefeated ? '🌅 Bebas di Fajar 06:00!' : '⏳ Terkurung di Sangkar Jam',
+    bio: 'Siswa SMA cerdas yang memecahkan hampir seluruh rahasia karnaval dengan buku Matematika Wajib-nya dan meninggalkan catatan, rekaman gramofon, serta kaca pembesar untuk membantumu.'
+  }
+];
+
+let activeJournalTab = 'notes';
+function openJournal(tab = 'notes') {
+  activeJournalTab = tab;
+  renderJournalTab(tab);
+  openModal('journalModal');
+}
+
+function renderJournalTab(tab) {
+  activeJournalTab = tab;
+  ['notes', 'relics', 'codex'].forEach(t => {
+    const btn = document.getElementById(t === 'notes' ? 'jtabNotes' : (t === 'relics' ? 'jtabRelics' : 'jtabCodex'));
+    if (btn) btn.classList.toggle('active', t === tab);
+  });
   const wrap = document.getElementById('journalEntries');
   wrap.innerHTML = '';
-  LORE_NOTES.forEach((n, idx) => {
-    const found = STATE.loreFound[idx];
-    const div = document.createElement('div');
-    div.className = 'formula-card';
-    div.style.borderLeftColor = found ? 'var(--gold-bright)' : '#55445a';
-    div.innerHTML = found
-      ? `<strong>📜 ${n.title}</strong><p style="margin-top:5px; font-style:italic;">${n.text}</p>`
-      : `<strong style="color:#8c7c92;">🔒 Sobekan Catatan #${idx+1} (Belum Ditemukan)</strong><p style="color:#77677e;">Jelajahi sudut gelap peta karnaval dengan lenteramu untuk menemukan halaman yang hilang.</p>`;
-    wrap.appendChild(div);
-  });
 
-  // Memory Relics Section (Secret True Ending Tracker!)
-  const relicCount = STATE.relics.filter(Boolean).length;
-  const relHead = document.createElement('div');
-  relHead.style.cssText = 'margin-top:8px; padding-top:10px; border-top:1px dashed rgba(224,179,84,0.35); font-family:var(--font-title); color:var(--teal-ghost); font-size:0.9rem;';
-  relHead.textContent = `✨ Relik Memori Rahasia (${relicCount}/3 — Kumpulkan semua untuk Rahasia Akhir!)`;
-  wrap.appendChild(relHead);
-
-  MEMORY_RELICS.forEach((r, idx) => {
-    const found = STATE.relics[idx];
-    const div = document.createElement('div');
-    div.className = 'formula-card';
-    div.style.borderLeftColor = found ? 'var(--teal-ghost)' : '#44354c';
-    div.innerHTML = found
-      ? `<strong>${r.icon} ${r.title}</strong><span class="formula-math">${r.owner}</span><p>${r.desc}</p>`
-      : `<strong style="color:#8c7c92;">🔒 Relik Memori #${idx+1} (Tersembunyi)</strong><p style="color:#77677e;">Tersembunyi di sudut rahasia distrik karnaval.</p>`;
-    wrap.appendChild(div);
-  });
-  openModal('journalModal');
+  if (tab === 'notes') {
+    LORE_NOTES.forEach((n, idx) => {
+      const found = STATE.loreFound[idx];
+      const div = document.createElement('div');
+      div.className = 'formula-card';
+      div.style.borderLeftColor = found ? 'var(--gold-bright)' : '#55445a';
+      div.innerHTML = found
+        ? `<strong>📜 ${n.title}</strong><p style="margin-top:5px; font-style:italic;">${n.text}</p>`
+        : `<strong style="color:#8c7c92;">🔒 Sobekan Catatan #${idx+1} (Belum Ditemukan)</strong><p style="color:#77677e;">Jelajahi sudut gelap peta karnaval dengan lenteramu untuk menemukan halaman yang hilang.</p>`;
+      wrap.appendChild(div);
+    });
+  } else if (tab === 'relics') {
+    const relicCount = STATE.relics.filter(Boolean).length;
+    const relHead = document.createElement('div');
+    relHead.style.cssText = 'font-family:var(--font-title); color:var(--teal-ghost); font-size:0.9rem; margin-bottom:4px;';
+    relHead.textContent = `✨ Relik Memori Rahasia (${relicCount}/3 — Kumpulkan semua untuk Akhir Sejati Rahasia!)`;
+    wrap.appendChild(relHead);
+    MEMORY_RELICS.forEach((r, idx) => {
+      const found = STATE.relics[idx];
+      const div = document.createElement('div');
+      div.className = 'formula-card';
+      div.style.borderLeftColor = found ? 'var(--teal-ghost)' : '#44354c';
+      div.innerHTML = found
+        ? `<strong>${r.icon} ${r.title}</strong><span class="formula-math">${r.owner}</span><p>${r.desc}</p>`
+        : `<strong style="color:#8c7c92;">🔒 Relik Memori #${idx+1} (Tersembunyi)</strong><p style="color:#77677e;">Tersembunyi di sudut barat laut distrik karnaval Babak ${idx + 1}.</p>`;
+      wrap.appendChild(div);
+    });
+  } else {
+    const unlockedCount = CHARACTER_CODEX.filter(c => c.check()).length;
+    const head = document.createElement('div');
+    head.style.cssText = 'font-family:var(--font-title); color:var(--gold); font-size:0.88rem; margin-bottom:4px;';
+    head.textContent = `🎭 Arsip Penghuni Midnight Midway 1928 (${unlockedCount}/${CHARACTER_CODEX.length} Terbuka)`;
+    wrap.appendChild(head);
+    CHARACTER_CODEX.forEach(c => {
+      const known = c.check();
+      const div = document.createElement('div');
+      div.className = 'codex-card' + (known ? '' : ' locked');
+      div.innerHTML = `
+        <div class="codex-port">${known ? getPortraitHTML(c.who) : '<span style="font-size:1.8rem;">❓</span>'}</div>
+        <div style="flex:1; min-width:0;">
+          <div style="display:flex; justify-content:space-between; gap:6px; flex-wrap:wrap; align-items:center;">
+            <strong style="font-family:var(--font-title); color:var(--gold-bright); font-size:0.86rem;">${known ? c.name : `Pengunjung ${c.num} (Misterius)`}</strong>
+            <span style="font-family:var(--font-mono); font-size:0.68rem; color:var(--teal-ghost);">${known ? c.status() : '🔒 Belum Ditemui'}</span>
+          </div>
+          <div style="font-family:var(--font-mono); font-size:0.7rem; color:#b89ec4; margin:2px 0 4px;">${known ? c.role : 'Jelajahi distrik karnaval untuk membuka arsip ini.'}</div>
+          ${known ? `<p style="font-size:0.86rem; color:var(--parchment); line-height:1.4;">${c.bio}</p>` : ''}
+        </div>
+      `;
+      wrap.appendChild(div);
+    });
+  }
 }
 
 /* ---- PHASE 2: WORLD 1 WORKBENCH (FUSE #1), MEMORY RELICS & REUSABLE GATEKEEPER PUZZLE ENGINE ---- */
@@ -3692,6 +4331,7 @@ function collectMemoryRelic(relicIdx) {
   setTimeout(() => SFX.playKey(), 140);
   const totalRelics = STATE.relics.filter(Boolean).length;
   spawnFloatText(`✨ RELIK #${relicIdx + 1} DITEMUKAN! +75`, '#4de2c4');
+  if (totalRelics === 3) unlockAchievement('relic_master');
   updateHUD();
   startDialogue({
     r1: {
@@ -3805,6 +4445,7 @@ function accuseWorld2Dice(choice) {
     STATE.world2Tokens[0] = true;
     STATE.score += 50;
     SFX.playKey();
+    unlockAchievement('rigged_buster');
     spawnFloatText('🎲 DADU CURANG TERBONGKAR! +50', '#e6c2ff');
     showToast('✓ Tepat! Dadu B melenceng jauh dari Frekuensi Harapan — Token Pengamatan #1 aktif!');
     checkWorld2FullTokens();
@@ -4011,6 +4652,7 @@ function activateWorld1Fuse1() {
     STATE.world1Fuses[0] = true;
     STATE.score += 50;
     SFX.playKey();
+    unlockAchievement('lab_scientist');
     spawnFloatText('⚡ SEKRING #1 AKTIF! +50', '#ffe08a');
     showToast('⚡ Sekring Daya #1 aktif! Kabel kiri menyala menuju Komidi Putar!');
     checkWorld1FullPower();
@@ -4113,6 +4755,7 @@ function selectGateAnswer(idx) {
       STATE.totalCorrect++;
       STATE.combo++;
       STATE.maxCombo = Math.max(STATE.maxCombo, STATE.combo);
+      if (STATE.combo >= 5) unlockAchievement('combo_5');
       bonus = (STATE.combo >= 2 ? (STATE.combo - 1) * 25 : 0);
       gained = 100 + bonus;
       STATE.score += gained;
@@ -4637,6 +5280,7 @@ function mapLoop(now) {
     else if (STATE.currentWorld === 'world3') drawWorld3Courtyard(dt);
     else if (STATE.currentWorld === 'world4') drawWorld4Sanctum(dt);
     else drawOverworld25D(dt);
+    drawMinimapRadar();
   } catch (err) {
     console.error('2.5D Overworld error:', err);
   }
@@ -5159,6 +5803,146 @@ function drawForegroundParallax(ctx, worldKey, dawn, W, H) {
   ctx.restore();
 }
 
+/* ---- LIVE 1928 SELFIE WANTED POSTERS, REAL-TIME PUDDLE REFLECTIONS & MINIMAP RADAR ---- */
+let PLAYER_PHOTO_IMG = null;
+function syncPlayerPhotoCache() {
+  if (!STATE.playerPhoto) { PLAYER_PHOTO_IMG = null; return; }
+  const img = new Image();
+  img.onload = () => { PLAYER_PHOTO_IMG = img; };
+  img.src = STATE.playerPhoto;
+}
+
+function drawWantedPoster25D(ctx, x, y, lx, ly) {
+  drawCastShadow(ctx, x, y, 22, 62, lx, ly);
+  // Weathered Wooden Post & Notice Frame
+  ctx.fillStyle = '#331d19'; ctx.strokeStyle = '#8f6234'; ctx.lineWidth = 1.6;
+  ctx.fillRect(x - 4, y - 56, 8, 58); ctx.strokeRect(x - 4, y - 56, 8, 58);
+  ctx.fillStyle = '#2a1516'; ctx.fillRect(x - 22, y - 70, 44, 48); ctx.strokeRect(x - 22, y - 70, 44, 48);
+
+  // Fluttering Parchment Poster Stamped with Player's REAL 1928 Selfie!
+  const fl = Math.sin(mapTick * 3.6 + x) * 1.4;
+  ctx.fillStyle = '#efe0be'; ctx.strokeStyle = '#7d1522'; ctx.lineWidth = 1.2;
+  ctx.fillRect(x - 18, y - 66, 36, 40 + fl * 0.25); ctx.strokeRect(x - 18, y - 66, 36, 40 + fl * 0.25);
+  ctx.fillStyle = '#7d1522'; ctx.font = '900 5.5px monospace'; ctx.textAlign = 'center';
+  ctx.fillText('DIAWASI #014', x, y - 59);
+
+  if (PLAYER_PHOTO_IMG && PLAYER_PHOTO_IMG.complete) {
+    ctx.save();
+    ctx.beginPath(); ctx.rect(x - 13, y - 56, 26, 22); ctx.clip();
+    ctx.drawImage(PLAYER_PHOTO_IMG, x - 13, y - 56, 26, 22);
+    ctx.restore();
+    ctx.strokeStyle = '#6b4317'; ctx.lineWidth = 1; ctx.strokeRect(x - 13, y - 56, 26, 22);
+  } else {
+    ctx.fillStyle = '#281524'; ctx.fillRect(x - 13, y - 56, 26, 22);
+    ctx.font = '14px serif'; ctx.fillText(STATE.playerAvatar || '🕯️', x, y - 40);
+  }
+  const shortN = (STATE.playerName || '#014').slice(0, 10).toUpperCase();
+  ctx.fillStyle = '#3b150e'; ctx.font = '700 5px monospace';
+  ctx.fillText(shortN, x, y - 28);
+  // Tiny red thumbtack pin at top
+  ctx.fillStyle = '#d92638'; ctx.beginPath(); ctx.arc(x, y - 64, 2, 0, Math.PI * 2); ctx.fill();
+}
+
+function drawPuddleReflection25D(ctx, px, py, rx, ry) {
+  // Real-time vertically mirrored, rippling water reflection of Player's Cloak & Glowing Lantern!
+  const dx = PLAYER.x - px, dy = PLAYER.y - py;
+  if (Math.hypot(dx / (rx + 70), dy / (ry + 75)) > 1.35) return;
+  ctx.save();
+  ctx.beginPath(); ctx.ellipse(px, py, rx - 2, ry - 2, 0, 0, Math.PI * 2); ctx.clip();
+  const wave = Math.sin(mapTick * 6 + PLAYER.x * 0.08) * 2.4;
+  const rxPos = PLAYER.x + wave;
+  const ryPos = py + (py - PLAYER.y) * 0.25 + 6;
+  ctx.globalAlpha = 0.34;
+  // Inverted Crimson Cloak Silhouette
+  ctx.fillStyle = '#9e1c34';
+  ctx.beginPath();
+  ctx.moveTo(rxPos - 10, ryPos - 2); ctx.lineTo(rxPos - 7, ryPos + 20);
+  ctx.lineTo(rxPos + 7, ryPos + 20); ctx.lineTo(rxPos + 10, ryPos - 2);
+  ctx.closePath(); ctx.fill();
+  // Inverted Glowing Lantern Halo shimmering on water!
+  const lx = rxPos + Math.cos(PLAYER.facing) * 16;
+  const ly = ryPos + 11;
+  const lg = ctx.createRadialGradient(lx, ly, 1, lx, ly, 22);
+  lg.addColorStop(0, 'rgba(255, 232, 145, 0.85)'); lg.addColorStop(1, 'transparent');
+  ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(lx, ly, 22, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+function drawMinimapRadar() {
+  const wrap = document.getElementById('minimapWrap');
+  const mc = document.getElementById('minimapCanvas');
+  if (!wrap || !mc) return;
+  if (SETTINGS.minimap !== 'on' || STATE.screen !== 'mapScreen') {
+    wrap.style.display = 'none';
+    return;
+  }
+  wrap.style.display = 'block';
+  const ctx = mc.getContext('2d');
+  const mw = mc.width, mh = mc.height;
+  const sx = mw / WORLD.w, sy = mh / WORLD.h;
+
+  // Radar Background + Subtle Crosshair Grid
+  ctx.fillStyle = '#0d0716'; ctx.fillRect(0, 0, mw, mh);
+  ctx.strokeStyle = 'rgba(224,179,84,0.14)'; ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(mw / 2, 0); ctx.lineTo(mw / 2, mh);
+  ctx.moveTo(0, mh / 2); ctx.lineTo(mw, mh / 2);
+  ctx.stroke();
+
+  const dot = (x, y, r, col, pulse = false) => {
+    const px = x * sx, py = y * sy;
+    if (pulse) {
+      const pr = r + 3 + Math.sin(mapTick * 5) * 2;
+      ctx.strokeStyle = col; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.fillStyle = col; ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2); ctx.fill();
+  };
+
+  // World-Specific Landmarks on Radar
+  const w = STATE.currentWorld;
+  if (w === 'world0') {
+    if (STATE.world0Stage === 0) { dot(290, 380, 2.5, '#8fa6cc'); dot(735, 485, 3.5, '#ffe08a', true); }
+    else dot(540, 270, 4, '#ff4d6d', true);
+  } else if (w === 'world1') {
+    dot(205, 535, 2.5, '#e0b354');
+    dot(345, 425, 3, STATE.world1Fuses[0] ? '#52e59f' : '#ffae42', !STATE.world1Fuses[0]);
+    dot(745, 425, 3, STATE.world1Fuses[1] ? '#52e59f' : '#ffae42', !STATE.world1Fuses[1]);
+    dot(540, 265, 4.2, STATE.keys[0] ? '#52e59f' : '#ffe08a', STATE.world1Fuses.every(Boolean) && !STATE.keys[0]);
+    dot(985, 465, 3.2, STATE.keys[0] ? '#c77dff' : '#6b5a72', STATE.keys[0]);
+    if (!STATE.relics[0] && Math.hypot(PLAYER.x - 112, PLAYER.y - 345) < 280) dot(112, 345, 2.6, '#4de2c4', true);
+  } else if (w === 'world2') {
+    dot(195, 535, 2.5, '#c77dff');
+    dot(320, 425, 3, STATE.world2Tokens[0] ? '#52e59f' : '#c77dff', !STATE.world2Tokens[0]);
+    dot(760, 425, 3, STATE.world2Tokens[1] ? '#52e59f' : '#ffae42', !STATE.world2Tokens[1]);
+    dot(540, 265, 4.2, STATE.keys[1] ? '#52e59f' : '#e6c2ff', STATE.world2Tokens.every(Boolean) && !STATE.keys[1]);
+    dot(985, 465, 3.2, STATE.keys[1] ? '#4de2c4' : '#6b5a72', STATE.keys[1]);
+    if (!STATE.relics[1] && Math.hypot(PLAYER.x - 102, PLAYER.y - 330) < 280) dot(102, 330, 2.6, '#4de2c4', true);
+  } else if (w === 'world3') {
+    dot(195, 535, 2.5, '#4de2c4');
+    dot(320, 425, 3, STATE.world3Fragments[0] ? '#52e59f' : '#4de2c4', !STATE.world3Fragments[0]);
+    dot(760, 425, 3, STATE.world3Fragments[1] ? '#52e59f' : '#ff4d6d', !STATE.world3Fragments[1]);
+    dot(540, 265, 4.2, STATE.keys[2] ? '#52e59f' : '#9effeb', STATE.world3Fragments.every(Boolean) && !STATE.keys[2]);
+    dot(985, 465, 3.2, STATE.keys[2] ? '#ff4d6d' : '#6b5a72', STATE.keys[2]);
+    if (!STATE.relics[2] && Math.hypot(PLAYER.x - 102, PLAYER.y - 330) < 280) dot(102, 330, 2.6, '#ffe08a', true);
+  } else if (w === 'world4') {
+    W4_PILLARS.forEach(pl => dot(pl.x, pl.y, 2.6, STATE.relics[pl.idx] ? '#ffe08a' : pl.color));
+    if (!STATE.bossDefeated) { dot(695, 255, 3, '#4de2c4'); dot(540, 235, 4.5, '#ff4d6d', true); }
+    else { dot(540, 345, 3.5, '#ffe08a', !STATE.w4DawnEpilogueSeen); dot(540, 185, 4, '#4de2c4', STATE.w4DawnEpilogueSeen); }
+  } else {
+    LANDMARKS.forEach(lm => dot(lm.x, lm.y, lm.type === 'boss' ? 4.2 : 3.2, lm.color));
+  }
+
+  // Player Dot + Facing Lantern Cone
+  const plX = PLAYER.x * sx, plY = PLAYER.y * sy;
+  ctx.fillStyle = 'rgba(255,224,138,0.25)';
+  ctx.beginPath(); ctx.moveTo(plX, plY);
+  ctx.arc(plX, plY, 13, PLAYER.facing - 0.55, PLAYER.facing + 0.55);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#fff5cc'; ctx.strokeStyle = '#ff4d6d'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.arc(plX, plY, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+}
+
 /* ---- Multi-Source Offscreen Dynamic Lightmap + Additive Warm Bloom Engine ---- */
 const LIGHTMAP = { c: null, ctx: null, w: 360, h: 202 };
 function ensureLightmap() {
@@ -5171,6 +5955,18 @@ function ensureLightmap() {
 }
 
 function renderMultiSourceLighting(ctx, W, H, ambientRgba, lights, flashRgba = null) {
+  // Low-power battery-saver mode for older phones: fast single radial lantern vignette!
+  if (SETTINGS.gfxQuality === 'low') {
+    const main = lights[0] || { x: PLAYER.x, y: PLAYER.y, r: 220 };
+    const px = mapOffX + main.x * mapScale, py = mapOffY + main.y * mapScale;
+    const rad = Math.max(48, main.r * mapScale);
+    const g = ctx.createRadialGradient(px, py, rad * 0.25, px, py, rad * 1.85);
+    g.addColorStop(0, 'rgba(255,205,115,0.08)');
+    g.addColorStop(1, ambientRgba);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    if (flashRgba && lightningFlash > 0.02) { ctx.fillStyle = flashRgba; ctx.fillRect(0, 0, W, H); }
+    return;
+  }
   ensureLightmap();
   const lctx = LIGHTMAP.ctx, lw = LIGHTMAP.w, lh = LIGHTMAP.h;
   const sx = lw / Math.max(1, W), sy = lh / Math.max(1, H);
@@ -5251,10 +6047,11 @@ function drawWorld0BusStop(dt = 1) {
   mapCtx.beginPath(); mapCtx.moveTo(0, 565); mapCtx.lineTo(WORLD.w, 565); mapCtx.stroke();
   mapCtx.setLineDash([]);
 
-  // Shimmering wet puddles + Expanding Raindrop Ripples + Haunted Ferris Wheel Reflection!
+  // Shimmering wet puddles + Real-Time Player Water Reflections + Raindrop Ripples!
   W0_PUDDLES.forEach(([px, py, rx, ry], pIdx) => {
     mapCtx.fillStyle = STATE.world0Stage === 1 ? 'rgba(185,55,110,0.22)' : 'rgba(120,165,220,0.16)';
     mapCtx.beginPath(); mapCtx.ellipse(px, py, rx, ry, 0, 0, Math.PI*2); mapCtx.fill();
+    drawPuddleReflection25D(mapCtx, px, py, rx, ry);
     // Eerie Ferris Wheel reflection inside the puddle next to Ticket #014 (even before the carnival appears!)
     if (pIdx === 1) {
       mapCtx.save();
@@ -5792,6 +6589,7 @@ function drawWorld1Promenade(dt = 1) {
   }
 
   queue.push({ sortY: 535, draw: () => drawTicketBooth25D(mapCtx, 205, 535, nearbyTarget && nearbyTarget.type === 'w1_ticketman', lanternX, lanternY) });
+  queue.push({ sortY: 590, draw: () => drawWantedPoster25D(mapCtx, 865, 590, lanternX, lanternY) });
   queue.push({ sortY: 425, draw: () => drawWorkbench25D(mapCtx, 345, 425, STATE.world1Fuses[0], nearbyTarget && nearbyTarget.type === 'w1_workbench', lanternX, lanternY) });
   queue.push({ sortY: 425, draw: () => drawFuseBox25D(mapCtx, 745, 425, STATE.world1Fuses[1], nearbyTarget && nearbyTarget.type === 'w1_fusebox', lanternX, lanternY) });
   queue.push({ sortY: 465, draw: () => drawEastGate25D(mapCtx, 985, 465, STATE.keys[0], nearbyTarget && nearbyTarget.type === 'w1_eastgate', lanternX, lanternY) });
@@ -6032,11 +6830,12 @@ function drawWorld2Casino(dt = 1) {
   ].forEach(([x1,y1,x2,y2]) => { mapCtx.beginPath(); mapCtx.moveTo(x1,y1); mapCtx.lineTo(x2,y2); mapCtx.stroke(); });
   drawGroundDressing(mapCtx, 'world2');
 
-  // Wet Neon Puddles & Expanding Raindrop Ripples
+  // Wet Neon Puddles + Real-Time Player Reflections & Raindrop Ripples
   const neonPulse = Math.sin(mapTick * 11) > 0.88 ? 0.32 : 0.92;
   W2_PUDDLES.forEach(([px, py, rx, ry], idx) => {
     mapCtx.fillStyle = idx % 2 === 0 ? `rgba(199, 125, 255, ${0.18 * neonPulse})` : `rgba(255, 200, 95, ${0.15 * neonPulse})`;
     mapCtx.beginPath(); mapCtx.ellipse(px, py, rx, ry, 0, 0, Math.PI * 2); mapCtx.fill();
+    drawPuddleReflection25D(mapCtx, px, py, rx, ry);
   });
   W0_RIPPLES.forEach((rp, i) => {
     rp.r += 0.34 * dt;
@@ -6141,6 +6940,7 @@ function drawWorld2Casino(dt = 1) {
   }
 
   queue.push({ sortY: 535, draw: () => drawGamblerBench25D(mapCtx, 195, 535, nearbyTarget && nearbyTarget.type === 'w2_gambler', lanternX, lanternY) });
+  queue.push({ sortY: 590, draw: () => drawWantedPoster25D(mapCtx, 865, 590, lanternX, lanternY) });
   queue.push({ sortY: 425, draw: () => drawDiceTable25D(mapCtx, 320, 425, STATE.world2Tokens[0], nearbyTarget && nearbyTarget.type === 'w2_dicetable', lanternX, lanternY) });
   queue.push({ sortY: 425, draw: () => drawCroupierMachine25D(mapCtx, 760, 425, STATE.world2Tokens[1], nearbyTarget && nearbyTarget.type === 'w2_croupier', lanternX, lanternY) });
   queue.push({ sortY: 465, draw: () => drawMistBridge25D(mapCtx, 985, 465, STATE.keys[1], nearbyTarget && nearbyTarget.type === 'w2_bridge', lanternX, lanternY) });
@@ -6443,6 +7243,7 @@ function drawWorld3Courtyard(dt = 1) {
   }
 
   queue.push({ sortY: 535, draw: () => drawPuppetNPC25D(mapCtx, 195, 535, nearbyTarget && nearbyTarget.type === 'w3_puppet', lanternX, lanternY) });
+  queue.push({ sortY: 590, draw: () => drawWantedPoster25D(mapCtx, 865, 590, lanternX, lanternY) });
   queue.push({ sortY: 425, draw: () => drawVennMirror25D(mapCtx, 320, 425, STATE.world3Fragments[0], nearbyTarget && nearbyTarget.type === 'w3_vennmirror', lanternX, lanternY) });
   queue.push({ sortY: 425, draw: () => drawStringLock25D(mapCtx, 760, 425, STATE.world3Fragments[1], nearbyTarget && nearbyTarget.type === 'w3_stringlock', lanternX, lanternY) });
   queue.push({ sortY: 465, draw: () => drawGrandGate25D(mapCtx, 985, 465, STATE.keys[2], nearbyTarget && nearbyTarget.type === 'w3_grandgate', lanternX, lanternY) });
@@ -8427,6 +9228,7 @@ function selectAnswer(idx) {
       STATE.totalCorrect++;
       STATE.combo++;
       STATE.maxCombo = Math.max(STATE.maxCombo, STATE.combo);
+      if (STATE.combo >= 5) unlockAchievement('combo_5');
       bonus = (STATE.combo >= 2 ? (STATE.combo - 1) * 25 : 0);
       gained = (b.isBoss ? 150 : 100) + bonus;
       STATE.score += gained;
@@ -8513,6 +9315,8 @@ function nextQuestion() {
       if (!STATE.bossDefeated) {
         STATE.bossDefeated = true;
         SFX.setMusicMode('dawn'); SFX.playDawn();
+        triggerGlassShatter('#ffe08a');
+        unlockAchievement('curse_breaker');
       }
       STATE.currentBooth = null;
       updateHUD();
@@ -8523,6 +9327,7 @@ function nextQuestion() {
         STATE.keys[b.keyIndex] = true;
         STATE.boothCleared[b.id] = true;
         SFX.playKey();
+        unlockAchievement('first_key');
         document.getElementById('guardianSpeech').textContent = b.winSpeech;
         spawnFloatText(`🗝️ KUNCI #${b.keyIndex + 1} DIREBUT!`, '#ffe08a');
         showToast(`🗝️ Kunci Kuningan #${b.keyIndex + 1} berhasil direbut!`);
@@ -8832,6 +9637,385 @@ function quickJump(dest) {
   else if (dest === 'zoltar') openEndingScreen(STATE.bossDefeated ? 'true' : 'preview');
 }
 
+/* ============================================================================
+   10. SETTINGS MANAGER, 8-BADGE ACHIEVEMENTS & ENDLESS PROBABILITY GENERATOR
+============================================================================ */
+function loadSettings() {
+  try {
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    if (raw) {
+      const s = JSON.parse(raw);
+      if (Number.isFinite(s.bgmVol)) SETTINGS.bgmVol = Math.max(0, Math.min(100, s.bgmVol));
+      if (Number.isFinite(s.sfxVol)) SETTINGS.sfxVol = Math.max(0, Math.min(100, s.sfxVol));
+      if ([0, 8, 18].includes(+s.textSpeed)) SETTINGS.textSpeed = +s.textSpeed;
+      if (s.gfxQuality === 'high' || s.gfxQuality === 'low') SETTINGS.gfxQuality = s.gfxQuality;
+      if (s.minimap === 'on' || s.minimap === 'off') SETTINGS.minimap = s.minimap;
+    }
+  } catch (e) {}
+  MUSIC.bgmVol = SETTINGS.bgmVol / 100;
+  SFX.sfxVol = SETTINGS.sfxVol / 100;
+}
+
+function saveSettings() {
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(SETTINGS)); } catch (e) {}
+}
+
+function openSettingsModal() {
+  document.getElementById('bgmVolSlider').value = SETTINGS.bgmVol;
+  document.getElementById('bgmVolText').textContent = `${SETTINGS.bgmVol}%`;
+  document.getElementById('sfxVolSlider').value = SETTINGS.sfxVol;
+  document.getElementById('sfxVolText').textContent = `${SETTINGS.sfxVol}%`;
+  document.getElementById('textSpeedSelect').value = String(SETTINGS.textSpeed);
+  document.getElementById('gfxQualitySelect').value = SETTINGS.gfxQuality;
+  document.getElementById('minimapToggle').value = SETTINGS.minimap;
+  openModal('settingsModal');
+}
+
+function updateAudioSettings() {
+  SETTINGS.bgmVol = +document.getElementById('bgmVolSlider').value;
+  SETTINGS.sfxVol = +document.getElementById('sfxVolSlider').value;
+  document.getElementById('bgmVolText').textContent = `${SETTINGS.bgmVol}%`;
+  document.getElementById('sfxVolText').textContent = `${SETTINGS.sfxVol}%`;
+  MUSIC.bgmVol = SETTINGS.bgmVol / 100;
+  SFX.sfxVol = SETTINGS.sfxVol / 100;
+  saveSettings();
+}
+
+function updateMiscSettings() {
+  SETTINGS.textSpeed = +document.getElementById('textSpeedSelect').value;
+  SETTINGS.gfxQuality = document.getElementById('gfxQualitySelect').value;
+  SETTINGS.minimap = document.getElementById('minimapToggle').value;
+  SFX.playClick();
+  saveSettings();
+  drawMinimapRadar();
+}
+
+function testShatterFromSettings() {
+  closeModal('settingsModal');
+  triggerGlassShatter('#4de2c4');
+  showToast('💥 Efek Kaca Pecah Prosedural aktif!');
+}
+
+/* ---- 8 Unlockable Golden Carnival Achievements ---- */
+const ACHIEVEMENTS = [
+  { id: 'first_key', icon: '🗝️', title: 'Pembongkar Pertama', desc: 'Berhasil merebut Kunci Kuningan pertama dari penjaga tenda.' },
+  { id: 'lab_scientist', icon: '⚙️', title: 'Ilmuwan Lab Maya', desc: 'Mengkalibrasi Meja Roda Gigi Lina (Permutasi vs Kombinasi).' },
+  { id: 'rigged_buster', icon: '🎲', title: 'Pembongkar Dadu Curang', desc: 'Membongkar kecurangan Dadu B memakai bukti Frekuensi Harapan.' },
+  { id: 'combo_5', icon: '🔥', title: 'Beruntun Sempurna ×5', desc: 'Menjawab benar 5 soal PG A–E secara berturut-turut tanpa salah.' },
+  { id: 'lore_hunter', icon: '📜', title: 'Detektif Jurnal #013', desc: 'Mengumpulkan seluruh 3 Sobekan Catatan Lina yang hilang.' },
+  { id: 'relic_master', icon: '✨', title: 'Pemburu 3 Relik 1928', desc: 'Menemukan Jam Barnaby, Koin Vespera, dan Lentera Retak Lina.' },
+  { id: 'curse_breaker', icon: '🌅', title: 'Penakluk Kutukan 1928', desc: 'Mengalahkan Viktor Moreau (#001) dan menyambut Fajar 06:00!' },
+  { id: 'endless_ace', icon: '♾️', title: 'Ahli Peluang Tak Terbatas', desc: 'Meraih 3 jawaban benar beruntun di Mode Latihan Soal Acak.' }
+];
+
+let achToastQueue = [], achToastBusy = false;
+function unlockAchievement(id) {
+  const ach = ACHIEVEMENTS.find(a => a.id === id);
+  if (!ach || STATE.achievements[id]) return;
+  STATE.achievements[id] = true;
+  saveProgress();
+  updateHUD();
+  achToastQueue.push(ach);
+  processAchToastQueue();
+}
+
+function processAchToastQueue() {
+  if (achToastBusy || !achToastQueue.length) return;
+  achToastBusy = true;
+  const ach = achToastQueue.shift();
+  const box = document.getElementById('achToast');
+  document.getElementById('achToastIcon').textContent = ach.icon;
+  document.getElementById('achToastTitle').textContent = ach.title;
+  document.getElementById('achToastDesc').textContent = ach.desc;
+  SFX.playKey();
+  box.classList.add('show');
+  setTimeout(() => {
+    box.classList.remove('show');
+    setTimeout(() => { achToastBusy = false; processAchToastQueue(); }, 450);
+  }, 3100);
+}
+
+function openBadgesModal() {
+  const unlockedCount = ACHIEVEMENTS.filter(a => STATE.achievements[a.id]).length;
+  document.getElementById('badgeCountTitle').textContent = `${unlockedCount}/${ACHIEVEMENTS.length}`;
+  document.getElementById('badgesGrid').innerHTML = ACHIEVEMENTS.map(a => {
+    const ok = Boolean(STATE.achievements[a.id]);
+    return `<div class="badge-card ${ok ? 'unlocked' : ''}">
+      <div class="b-ico">${ok ? a.icon : '🔒'}</div>
+      <div>
+        <strong>${a.title}</strong>
+        <span>${a.desc}</span>
+      </div>
+    </div>`;
+  }).join('');
+  openModal('badgesModal');
+}
+
+/* ---- Endless Procedural Probability Question Generator (PG A-E, Exact Fractions) ---- */
+const ENDLESS = { current: null, answered: false, streak: 0, best: 0 };
+try { ENDLESS.best = Math.max(0, +(localStorage.getItem('midnight_midway_endless_best') || 0)); } catch (e) {}
+
+function gcd(a, b) {
+  a = Math.abs(Math.round(a)); b = Math.abs(Math.round(b));
+  while (b) { const t = a % b; a = b; b = t; }
+  return a || 1;
+}
+function fmtFrac(num, den) {
+  if (num === 0) return '0';
+  if (num === den) return '1';
+  const g = gcd(num, den);
+  const rn = num / g, rd = den / g;
+  return rd === 1 ? String(rn) : `${rn}/${rd}`;
+}
+function pickInt(min, max) { return min + Math.floor(Math.random() * (max - min + 1)); }
+function buildFiveUniqueOptions(correctStr, distractors) {
+  const set = [correctStr];
+  for (const d of distractors) {
+    if (d && !set.includes(d)) set.push(d);
+    if (set.length >= 5) break;
+  }
+  let guard = 1;
+  while (set.length < 5) {
+    const fallback = correctStr.includes('/')
+      ? fmtFrac(guard, 12 + guard)
+      : `${Math.max(1, (parseInt(correctStr, 10) || 10) + guard * 3)}${correctStr.replace(/^\d+/, '')}`;
+    if (!set.includes(fallback)) set.push(fallback);
+    guard++;
+  }
+  const shuffled = set.sort(() => Math.random() - 0.5);
+  return { options: shuffled, answer: shuffled.indexOf(correctStr) };
+}
+
+function generateEndlessQuestion(topicChoice = 'all') {
+  const topic = topicChoice === 'all' ? String(pickInt(1, 3)) : String(topicChoice);
+
+  if (topic === '1') {
+    const kind = pickInt(0, 2);
+    if (kind === 0) {
+      // T1-A: Aturan Pengisian Tempat (3 angka berbeda genap/ganjil)
+      const nDigits = pickInt(5, 6);
+      const digits = Array.from({length: nDigits}, (_, i) => i + 1);
+      const wantEven = Math.random() < 0.5;
+      const validUnits = digits.filter(d => wantEven ? d % 2 === 0 : d % 2 === 1);
+      const ans = (nDigits - 1) * (nDigits - 2) * validUnits.length;
+      const correct = `${ans} bilangan`;
+      const pack = buildFiveUniqueOptions(correct, [
+        `${nDigits * (nDigits - 1) * validUnits.length} bilangan`,
+        `${(nDigits - 1) * (nDigits - 1) * validUnits.length} bilangan`,
+        `${ans + 6} bilangan`,
+        `${Math.max(6, ans - 6)} bilangan`,
+        `${fact(nDigits) / fact(nDigits - 3)} bilangan`
+      ]);
+      return {
+        badge: 'PELUANG NO. 1 • ATURAN PENGISIAN TEMPAT',
+        q: `Dari angka {${digits.join(', ')}} akan disusun bilangan 3 angka BERBEDA yang merupakan bilangan ${wantEven ? 'GENAP' : 'GANJIL'}. Berapa banyak bilangan berbeda yang dapat dibentuk?`,
+        options: pack.options, answer: pack.answer,
+        explain: `Langkah 1: Isi kotak satuan dulu (${wantEven ? 'genap' : 'ganjil'}: {${validUnits.join(', ')}}) = <b>${validUnits.length} pilihan</b>.<br>Langkah 2: Sisa untuk ratusan = <b>${nDigits - 1} pilihan</b>, lalu puluhan = <b>${nDigits - 2} pilihan</b>.<br>Langkah 3: Kalikan → ${nDigits - 1} × ${nDigits - 2} × ${validUnits.length} = <b>${ans} bilangan</b>!`
+      };
+    } else if (kind === 1) {
+      // T1-B: Permutasi P(n, r)
+      const n = pickInt(5, 7), r = pickInt(2, 3);
+      const ans = fact(n) / fact(n - r);
+      const comb = fact(n) / (fact(r) * fact(n - r));
+      const correct = `${ans} susunan`;
+      const pack = buildFiveUniqueOptions(correct, [
+        `${comb} susunan`, `${ans / 2} susunan`, `${n * r} susunan`, `${ans + n} susunan`, `${Math.max(6, ans - n)} susunan`
+      ]);
+      return {
+        badge: 'PELUANG NO. 1 • PERMUTASI P(n, r)',
+        q: `Di panggung karnaval tersedia ${n} topeng berbeda. Akan dipajang ${r} topeng berjejer pada posisi terpisah (urutan posisi PENTING). Berapa banyak susunan berbeda yang mungkin?`,
+        options: pack.options, answer: pack.answer,
+        explain: `Langkah 1: Karena urutan posisi dibedakan, gunakan <b>Permutasi P(${n}, ${r})</b>.<br>Langkah 2: P(${n}, ${r}) = ${n}! / (${n} − ${r})! = ${n}! / ${n - r}! = <b>${ans} susunan</b>!`
+      };
+    } else {
+      // T1-C: Kombinasi C(n, r)
+      const n = pickInt(6, 9), r = pickInt(2, 3);
+      const ans = fact(n) / (fact(r) * fact(n - r));
+      const perm = fact(n) / fact(n - r);
+      const correct = `${ans} cara`;
+      const pack = buildFiveUniqueOptions(correct, [
+        `${perm} cara`, `${ans * 2} cara`, `${n * r} cara`, `${ans + r} cara`, `${Math.max(4, ans - r)} cara`
+      ]);
+      return {
+        badge: 'PELUANG NO. 1 • KOMBINASI C(n, r)',
+        q: `Untuk membuka peti kuningan, kamu harus mengambil ${r} kunci SEKALIGUS secara acak dari ${n} kunci berbeda (urutan TIDAK berpengaruh). Berapa banyak cara memilihnya?`,
+        options: pack.options, answer: pack.answer,
+        explain: `Langkah 1: Karena diambil SEKALIGUS tanpa memperhatikan urutan, gunakan <b>Kombinasi C(${n}, ${r})</b>.<br>Langkah 2: C(${n}, ${r}) = ${n}! / (${r}! × ${n - r}!) = <b>${ans} cara</b>!`
+      };
+    }
+  } else if (topic === '2') {
+    const kind = pickInt(0, 2);
+    if (kind === 0) {
+      // T2-A: Ruang Sampel gabungan dadu + koin
+      const dice = pickInt(1, 2), coins = pickInt(1, 3);
+      const ans = Math.pow(6, dice) * Math.pow(2, coins);
+      const correct = `${ans} titik sampel`;
+      const pack = buildFiveUniqueOptions(correct, [
+        `${6 * dice + 2 * coins} titik sampel`,
+        `${ans / 2} titik sampel`,
+        `${ans * 2} titik sampel`,
+        `${Math.pow(6, dice) * coins * 2} titik sampel`,
+        `${ans + 6} titik sampel`
+      ]);
+      return {
+        badge: 'PELUANG NO. 2 • RUANG SAMPEL n(S)',
+        q: `Pada percobaan acak, ${dice} dadu bersisi 6 dan ${coins} koin arwah dilempar bersamaan satu kali. Berapakah banyak titik sampel n(S) seluruhnya?`,
+        options: pack.options, answer: pack.answer,
+        explain: `Langkah 1: Setiap dadu memiliki 6 sisi dan setiap koin memiliki 2 sisi.<br>Langkah 2: Kalikan semua kemungkinan → n(S) = 6<sup>${dice}</sup> × 2<sup>${coins}</sup> = ${Math.pow(6, dice)} × ${Math.pow(2, coins)} = <b>${ans} titik sampel</b>!`
+      };
+    } else if (kind === 1) {
+      // T2-B: Peluang 2 dadu berjumlah k
+      const targetSum = pickInt(5, 10);
+      let fav = 0;
+      for (let i = 1; i <= 6; i++) for (let j = 1; j <= 6; j++) if (i + j === targetSum) fav++;
+      const correct = fmtFrac(fav, 36);
+      const pack = buildFiveUniqueOptions(correct, [
+        fmtFrac(Math.max(1, fav - 1), 36),
+        fmtFrac(Math.min(11, fav + 1), 36),
+        fmtFrac(Math.min(11, fav + 2), 36),
+        fmtFrac(fav, 18),
+        fmtFrac(1, 6)
+      ]);
+      return {
+        badge: 'PELUANG NO. 2 • NILAI PELUANG 2 DADU',
+        q: `Dua dadu tulang dilempar bersamaan satu kali. Berapakah peluang muncul JUMLAH kedua mata dadu sama dengan ${targetSum}?`,
+        options: pack.options, answer: pack.answer,
+        explain: `Langkah 1: Total ruang sampel 2 dadu adalah n(S) = 6 × 6 = <b>36</b>.<br>Langkah 2: Banyak pasangan (d₁, d₂) yang berjumlah ${targetSum} adalah <b>${fav} pasang</b>.<br>Langkah 3: P(A) = ${fav}/36 = <b>${correct}</b>!`
+      };
+    } else {
+      // T2-C: Frekuensi Harapan
+      const mult = pickInt(10, 30);
+      const N = mult * 6;
+      const threshold = pickInt(2, 4);
+      const fav = 6 - threshold; // mata dadu > threshold
+      const ans = (fav * N) / 6;
+      const correct = `${ans} kali`;
+      const pack = buildFiveUniqueOptions(correct, [
+        `${Math.round(((fav + 1) * N) / 6)} kali`,
+        `${Math.max(5, Math.round(((fav - 1) * N) / 6))} kali`,
+        `${Math.round(N / 2)} kali`,
+        `${ans + 10} kali`,
+        `${Math.max(5, ans - 10)} kali`
+      ]);
+      return {
+        badge: 'PELUANG NO. 2 • FREKUENSI HARAPAN (Fh)',
+        q: `Sebuah dadu adil dilempar sebanyak ${N} kali. Berapakah FREKUENSI HARAPAN munculnya mata dadu LEBIH DARI ${threshold}?`,
+        options: pack.options, answer: pack.answer,
+        explain: `Langkah 1: Mata dadu > ${threshold} ada <b>${fav} angka</b> → P(A) = ${fav}/6 = ${fmtFrac(fav, 6)}.<br>Langkah 2: Fh = P(A) × N = (${fav}/6) × ${N} = <b>${ans} kali</b>!`
+      };
+    }
+  } else {
+    const kind = pickInt(0, 1);
+    if (kind === 0) {
+      // T3-A: Tidak Saling Lepas (kartu 1..N, Genap ATAU Kelipatan 3)
+      const N = pickInt(0, 1) === 0 ? 12 : 15;
+      const even = Math.floor(N / 2);
+      const mult3 = Math.floor(N / 3);
+      const both = Math.floor(N / 6);
+      const fav = even + mult3 - both;
+      const correct = fmtFrac(fav, N);
+      const pack = buildFiveUniqueOptions(correct, [
+        fmtFrac(even + mult3, N),
+        fmtFrac(Math.max(1, fav - 1), N),
+        fmtFrac(Math.min(N - 1, fav + 1), N),
+        fmtFrac(even, N),
+        fmtFrac(mult3, N)
+      ]);
+      return {
+        badge: 'PELUANG NO. 3 • KEJADIAN TIDAK SALING LEPAS',
+        q: `Terdapat ${N} kartu tarot bernomor 1 sampai ${N}. Jika diambil 1 kartu secara acak, berapa peluang terambil kartu bernomor GENAP ATAU KELIPATAN 3?`,
+        options: pack.options, answer: pack.answer,
+        explain: `Langkah 1: Ini kejadian <b>Tidak Saling Lepas</b> karena kelipatan 6 masuk kedua syarat (irisan = ${both} kartu).<br>Langkah 2: Genap = ${even}, Kelipatan 3 = ${mult3}, Irisan = ${both}.<br>Langkah 3: P(A ∪ B) = (${even} + ${mult3} − ${both}) / ${N} = ${fav}/${N} = <b>${correct}</b>!`
+      };
+    } else {
+      // T3-B: Kejadian Bersyarat Tanpa Pengembalian
+      const gold = pickInt(3, 6), purple = pickInt(2, 4);
+      const tot = gold + purple;
+      const num = gold * (gold - 1), den = tot * (tot - 1);
+      const correct = fmtFrac(num, den);
+      const pack = buildFiveUniqueOptions(correct, [
+        fmtFrac(gold * gold, tot * tot),
+        fmtFrac(gold, tot),
+        fmtFrac(Math.max(1, num - 2), den),
+        fmtFrac(num + 2, den),
+        fmtFrac(purple * (purple - 1), den)
+      ]);
+      return {
+        badge: 'PELUANG NO. 3 • BERSYARAT (TANPA PENGEMBALIAN)',
+        q: `Kotak terkutuk berisi ${gold} bola emas dan ${purple} bola ungu (total ${tot} bola). Kamu mengambil 2 bola satu per satu TANPA PENGEMBALIAN. Berapakah peluang KEDUANYA bola emas?`,
+        options: pack.options, answer: pack.answer,
+        explain: `Langkah 1: Ambil ke-1 emas = <b>${gold}/${tot}</b>.<br>Langkah 2: Tanpa pengembalian → sisa ${gold - 1} emas dari ${tot - 1} bola → Ambil ke-2 emas = <b>${gold - 1}/${tot - 1}</b>.<br>Langkah 3: Kalikan → (${gold}/${tot}) × (${gold - 1}/${tot - 1}) = ${num}/${den} = <b>${correct}</b>!`
+      };
+    }
+  }
+}
+
+function openEndlessArena() {
+  SFX.init(); SFX.startMusic();
+  openModal('endlessModal');
+  nextEndlessQuestion();
+}
+
+function nextEndlessQuestion() {
+  const topic = document.getElementById('endlessTopicSelect').value;
+  ENDLESS.current = generateEndlessQuestion(topic);
+  ENDLESS.answered = false;
+  document.getElementById('endlessStreak').textContent = ENDLESS.streak;
+  document.getElementById('endlessBest').textContent = ENDLESS.best;
+  document.getElementById('endlessTopicBadge').textContent = ENDLESS.current.badge;
+  document.getElementById('endlessPrompt').textContent = ENDLESS.current.q;
+  const letters = ['A', 'B', 'C', 'D', 'E'], suits = ['♠', '♥', '♦', '♣', '★'];
+  document.getElementById('endlessOptions').innerHTML = ENDLESS.current.options.map((opt, idx) => `
+    <button class="tarot-opt" data-eidx="${idx}" data-suit="${suits[idx]}" onclick="selectEndlessAnswer(${idx})">
+      <span class="tarot-letter">${letters[idx]}</span>
+      <span>${opt}</span>
+    </button>
+  `).join('');
+  const fb = document.getElementById('endlessFeedback');
+  fb.className = 'feedback-box'; fb.innerHTML = '';
+}
+
+function selectEndlessAnswer(idx) {
+  if (ENDLESS.answered || !ENDLESS.current) return;
+  ENDLESS.answered = true;
+  const q = ENDLESS.current;
+  const isCorrect = idx === q.answer;
+  const btns = document.querySelectorAll('#endlessOptions .tarot-opt');
+  btns.forEach(b => b.disabled = true);
+  if (btns[q.answer]) btns[q.answer].classList.add('correct');
+  if (!isCorrect && btns[idx]) btns[idx].classList.add('wrong');
+
+  const fb = document.getElementById('endlessFeedback');
+  if (isCorrect) {
+    ENDLESS.streak++;
+    if (ENDLESS.streak > ENDLESS.best) {
+      ENDLESS.best = ENDLESS.streak;
+      try { localStorage.setItem('midnight_midway_endless_best', String(ENDLESS.best)); } catch (e) {}
+    }
+    if (ENDLESS.streak >= 3) unlockAchievement('endless_ace');
+    SFX.playCorrect();
+    spawnFloatText(`♾️ BENAR! BERUNTUN ×${ENDLESS.streak}`, '#52e59f');
+    fb.className = 'feedback-box show good';
+    fb.innerHTML = `
+      <strong style="color:var(--success); font-family:var(--font-title);">✨ Tepuk Tangan! Jawaban Benar! (Beruntun ×${ENDLESS.streak})</strong>
+      <p style="font-size:0.93rem; line-height:1.48;">${q.explain}</p>
+      <div><button class="btn btn-gold btn-sm" onclick="nextEndlessQuestion()">🔀 Soal Acak Berikutnya (Enter) →</button></div>
+    `;
+  } else {
+    ENDLESS.streak = 0;
+    SFX.playWrong();
+    fb.className = 'feedback-box show bad';
+    fb.innerHTML = `
+      <strong style="color:#ff8095; font-family:var(--font-title);">💔 Kurang Tepat — Pelajari Langkahnya:</strong>
+      <p style="font-size:0.93rem; line-height:1.48;">${q.explain}</p>
+      <div><button class="btn btn-gold btn-sm" onclick="nextEndlessQuestion()">🔀 Coba Soal Acak Baru (Enter) →</button></div>
+    `;
+  }
+  document.getElementById('endlessStreak').textContent = ENDLESS.streak;
+  document.getElementById('endlessBest').textContent = ENDLESS.best;
+}
+
+loadSettings();
 checkSavedGame();
 </script>
 </body>
